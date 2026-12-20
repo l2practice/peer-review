@@ -400,6 +400,74 @@ button.ghost { background: transparent; white-space: nowrap; flex: none; }
 .listen { border: 1px dashed var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 6px; background: var(--surface); }
 .badge-a { font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
 .badge-a.on { background: #dfeee3; color: #2f5d3a; }
+
+/* ---------- v4: trang Buổi học gọn, chọn kiểu buổi ---------- */
+.flabel { font-weight: 600; font-size: .88rem; }
+.mode-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.mode-card { text-align: left; display: grid; gap: 6px; padding: 16px 18px; min-height: 0; border: 2px solid var(--line); background: var(--surface); border-radius: 18px; font-weight: 500; }
+.mode-card b { font-family: var(--display); font-size: 1.1rem; }
+.mode-card span { color: var(--muted); font-size: .88rem; line-height: 1.45; }
+.mode-card.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.mode-card.on b::before { content: "✓ "; }
+.setup-row { align-items: end; }
+.setup-main { background: var(--surface); }
+.big-btn { min-height: 54px; padding: 12px 26px; font-size: 1.05rem; }
+a.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 12px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
+a.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.sync-chip { font-size: .8rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.sync-chip.ok { background: #dfeee3; color: #2f5d3a; }
+.sync-chip.wait { background: var(--accent-soft); color: var(--truffle); }
+details.adv { border-top: 1px solid var(--line); padding-top: 10px; }
+details.adv summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+#planPanel h3 { margin-top: 4px; }
+
+/* ---------- v4: kết quả trực tiếp kiểu Mentimeter ---------- */
+.live-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.lcard { position: relative; overflow: hidden; display: grid; gap: 8px; align-content: start; padding: 16px 18px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); border-top: 6px solid var(--gc); box-shadow: var(--shadow-soft); }
+.lcard.full { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gc) 45%, transparent), var(--shadow-soft); }
+.lc-head, .lc-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.lc-votes { font-weight: 800; font-variant-numeric: tabular-nums; }
+.lc-vbar { height: 6px; } .lc-vbar i { background: var(--gc); transition: width .8s cubic-bezier(.2,.8,.2,1); }
+.lc-name { font-family: var(--display); font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
+.lc-score { display: flex; align-items: baseline; gap: 6px; }
+.lc-num { font-family: var(--display); font-size: clamp(2.6rem, 4.5vw, 3.8rem); font-weight: 800; line-height: 1; color: var(--gc); letter-spacing: -.03em; }
+.lc-score span { color: var(--muted); font-weight: 700; }
+.lc-crits { display: grid; gap: 7px; }
+.cb { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n v" "t t"; gap: 2px 8px; font-size: .8rem; }
+.cb-name { grid-area: n; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cb em { grid-area: v; font-style: normal; font-weight: 700; }
+.cb-track { grid-area: t; height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.cb-track i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--gc); transition: width 1s cubic-bezier(.2,.8,.2,1); }
+.lcard.big { padding: 22px; border-top-width: 8px; }
+.lcard.big .lc-num { font-size: clamp(4rem, 22vw, 6.5rem); }
+.lcard.big .cb { font-size: .92rem; } .lcard.big .cb-track { height: 14px; }
+.lc-comments { display: grid; gap: 8px; }
+.lc-c { padding: 10px 12px; border-radius: 14px; background: var(--surface-2); font-size: .92rem; animation: pop .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+.live-dot { display: inline-flex; align-items: center; gap: 6px; font-size: .75rem; font-weight: 800; letter-spacing: .06em; color: var(--danger); }
+.live-dot::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: blink 1.4s infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+#liveTotal { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .lc-c, .live-dot::before { animation: none; } }
+/* Trình chiếu toàn màn hình khi đang chấm: bảng kết quả chiếm chỗ, đồng hồ thu nhỏ */
+body.fs .lcard { --g1: #9fb4cc; --g2: #e08a6e; --g3: #ffb162; --g4: #8db59a; --g5: #b9a1da; --g6: #8fb8d9; --g7: #d99ab3; --g8: #c9c1b1; background: #233142; color: #eee9df; border-color: #3d4d62; border-top-color: var(--gc); }
+body.fs .lcard .muted, body.fs .lc-score span { color: #c9c1b1; }
+body.fs .cb-track { background: #1b2632; }
+@media (min-width: 761px) {
+  body.fs.scoring #tab-run .stage { grid-template-areas: "clock clock" "movers movers"; grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
+  body.fs.scoring #tab-run .stage > .qrbox { display: none; }
+  body.fs.scoring .clock { grid-template-columns: auto auto 1fr; justify-items: start; align-items: center; text-align: left; }
+  body.fs.scoring .clock .time { font-size: clamp(3rem, 12vh, 7rem); }
+  body.fs.scoring .clock .bar, body.fs.scoring .clock .timeset { grid-column: 1 / -1; }
+  body.fs.scoring .clock > .row:not(.timeset) { grid-column: 1 / -1; }
+  body.fs.scoring #liveWrap { min-height: 0; overflow: auto; }
+  body.fs.scoring .live-board { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 10px; }
+  body.fs.scoring .clock .timeset { display: none; }
+  body.fs.scoring .lcard { padding: 12px 14px; gap: 6px; }
+  body.fs.scoring .lc-name { font-size: 1rem; }
+  body.fs.scoring .cb { font-size: .74rem; } body.fs.scoring .cb-track { height: 7px; }
+  body.fs.scoring .lc-num { font-size: clamp(2.6rem, 8vh, 4.6rem); }
+}
 </style>
 </head>
 <body>
@@ -491,93 +559,99 @@ button.ghost { background: transparent; white-space: nowrap; flex: none; }
       <button type="button" class="ghost" data-logout>Đăng xuất</button>
     </div>
     <nav class="tabs" aria-label="Các bước">
-      <a href="#setup" data-tab="setup">1. Thiết lập</a>
-      <a href="#plan" data-tab="plan">2. Phân công</a>
-      <a href="#run" data-tab="run">3. Trình chiếu</a>
-      <a href="#results" data-tab="results">4. Kết quả</a>
-      <a href="#config" data-tab="config">Cài đặt</a>
+      <a href="#setup" data-tab="setup">1. Buổi học</a>
+      <a href="#run" data-tab="run">2. Trình chiếu</a>
+      <a href="#results" data-tab="results">3. Kết quả</a>
+      <a href="#config" data-tab="config">Lớp &amp; cài đặt</a>
     </nav>
   </header>
 
-  <!-- 1. Thiết lập -->
+  <!-- 1. Buổi học: chọn kiểu → bấm một nút → xem phân công -->
   <section id="tab-setup" class="stack" hidden>
-    <div class="grid2">
-      <div class="panel">
-        <div class="field">
-          <label for="sessionName">Tên buổi</label>
-          <input id="sessionName" placeholder="Buổi 2 – Chatbot cho GV">
-        </div>
-        <div class="field">
-          <label for="students">Danh sách sinh viên</label>
-          <textarea id="students" placeholder="MSSV, Họ tên, Nhóm (mỗi dòng một SV)"></textarea>
-          <p class="muted small">Mỗi dòng: <b>MSSV, Họ tên, Nhóm</b> (dán thẳng 3 cột từ Excel/Google Sheet cũng được). Nhóm ghi số 1, 2, 3… hoặc N1, N2… <span id="studentCount" class="num"></span></p>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="field">
-          <label for="topics">Chủ đề / công cụ (mỗi dòng một chủ đề, theo thứ tự N1, N2…)</label>
-          <textarea id="topics" style="min-height:150px"></textarea>
-        </div>
-        <div class="row">
-          <div class="field"><label for="groupCount">Số nhóm</label><input id="groupCount" type="number" min="2" max="8"></div>
-          <div class="field"><label for="rounds">Số lượt</label><input id="rounds" type="number" min="1" max="7"></div>
-          <div class="field"><label for="presentMin">Trình bày (phút)</label><input id="presentMin" type="number" min="1" max="30" step="0.5"></div>
-          <div class="field"><label for="qaMin">Hỏi đáp (phút)</label><input id="qaMin" type="number" min="0" max="15" step="0.5"></div>
-        </div>
-        <p class="muted small">Số lượt tối đa = số nhóm − 1 (khi đó nhóm nào cũng nghe đủ các chủ đề còn lại). Thành viên có số thứ tự lớn hơn số lượt sẽ ở lại làm <b>chốt</b>.</p>
-      </div>
-    </div>
-    <div class="panel">
+    <div class="panel setup-main">
       <div class="row" style="justify-content:space-between">
-        <h2>Rubric chấm của buổi này</h2>
-        <div class="row">
-          <button id="btnPresetMP" type="button">Mẫu MP (4 tiêu chí)</button>
-          <button id="btnPresetDelivery" type="button">Mẫu MP + kỹ năng trình bày (7 tiêu chí)</button>
-        </div>
+        <h2>Tạo buổi thuyết trình</h2>
+        <span class="sync-chip" id="syncChip">Chưa tạo buổi</span>
       </div>
-      <div class="field">
-        <label for="criteria">Mỗi dòng một tiêu chí: <b>Tên tiêu chí | điểm tối đa</b></label>
-        <textarea id="criteria" style="min-height:150px" placeholder="Time management | 1&#10;Voice clear | 1&#10;Loud enough | 1&#10;Fluency | 1.5"></textarea>
-      </div>
-      <p class="status" id="critStatus"></p>
-      <p class="muted small">Mỗi tiêu chí có 4 mức: Xuất sắc (100%), Tốt (75%), Đạt (50%), Cần cải thiện (25%). Tổng điểm luôn được quy về thang 10. Đổi rubric xong nhớ bấm <b>Đồng bộ</b> ở tab Phân công để trang chấm của SV cập nhật; mỗi buổi giữ rubric riêng của buổi đó.</p>
-    </div>
-    <div class="panel">
-      <h2>Bấm để phân công</h2>
-      <div class="row">
-        <button class="primary" id="btnPullRoster">Lấy danh sách SV đã đăng ký</button>
-        <button id="btnChosenGroups">Dùng nhóm trong danh sách</button>
-        <button id="btnShuffleNumbers">Giữ nhóm, xáo số thứ tự</button>
-        <button id="btnShuffleTopics">Giữ nhóm, bốc thăm chủ đề</button>
-        <button id="btnApplyTopics">Gán chủ đề theo thứ tự</button>
-        <button id="btnRandomGroups">Chia nhóm ngẫu nhiên</button>
-      </div>
-      <p class="muted small"><b>Nhóm cố định cả học kỳ:</b> thêm cột Nhóm vào danh sách (MSSV, Họ tên, Nhóm) rồi bấm “Dùng nhóm SV đã chọn”. Mỗi buổi chỉ cần dán chủ đề mới, bấm “Gán chủ đề theo thứ tự” (hoặc bốc thăm) và “xáo số thứ tự” để người đi, người làm chốt thay đổi. Danh sách và nhóm được lưu trên máy này cho các buổi sau.</p>
-      <p class="status" id="setupStatus"></p>
-    </div>
-  </section>
 
-  <!-- 2. Phân công -->
-  <section id="tab-plan" class="stack" hidden>
-    <div class="panel">
-      <div class="row" style="justify-content:space-between">
-        <h2>Nhóm và số thứ tự</h2>
-        <div class="row"><button class="primary" id="btnSync">Đồng bộ lên Google Sheet</button><span class="status" id="syncStatus"></span></div>
+      <div class="field">
+        <span class="flabel">Kiểu thuyết trình</span>
+        <div class="mode-cards" role="radiogroup" aria-label="Kiểu thuyết trình">
+          <button type="button" class="mode-card" data-mode="jigsaw" role="radio">
+            <b>Jigsaw</b><span>Mỗi nhóm một chủ đề. Mỗi lượt, một bạn của mỗi nhóm sang bàn khác trình bày; sau các lượt, bàn nào cũng nghe đủ chủ đề.</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="ab" role="radio">
+            <b>Hai dãy A – B</b><span>Chỉ 2 chủ đề. Mỗi nhóm dãy A cử một bạn sang một bàn dãy B (bốc thăm) trình bày chủ đề 1; dãy B cử sang dãy A trình bày chủ đề 2.</span>
+          </button>
+        </div>
       </div>
+
+      <div class="row setup-row">
+        <div class="field" style="flex:2;min-width:220px"><label for="sessionName">Tên buổi</label><input id="sessionName" placeholder="Buổi 3 – Công cụ AI cho Speaking"></div>
+        <div class="field"><label for="rounds">Số lượt</label><input id="rounds" type="number" min="1" max="7"></div>
+        <div class="field"><label for="presentMin">Trình bày (phút)</label><input id="presentMin" type="number" min="1" max="30" step="0.5"></div>
+        <div class="field"><label for="qaMin">Hỏi đáp &amp; chấm (phút)</label><input id="qaMin" type="number" min="1" max="15" step="0.5"></div>
+      </div>
+      <p class="muted small" id="roundsHelp"></p>
+
+      <div class="field" id="topicsJigsaw">
+        <label for="topics">Chủ đề (mỗi dòng một chủ đề, theo thứ tự N1, N2…)</label>
+        <textarea id="topics" style="min-height:130px"></textarea>
+        <label class="check"><input type="checkbox" id="shuffleTopicsChk"> Bốc thăm chủ đề cho các nhóm</label>
+      </div>
+      <div id="topicsAB" class="grid2" hidden>
+        <div class="field"><label for="topicA">Chủ đề 1 – dãy A trình bày</label><input id="topicA" placeholder="VD: ElevenLabs cho Listening"><span class="muted small" id="rowALabel"></span></div>
+        <div class="field"><label for="topicB">Chủ đề 2 – dãy B trình bày</label><input id="topicB" placeholder="VD: Speechify cho Pronunciation"><span class="muted small" id="rowBLabel"></span></div>
+      </div>
+
+      <div class="field">
+        <label for="rubricPreset">Rubric chấm</label>
+        <select id="rubricPreset" style="max-width:420px">
+          <option value="mp">Mẫu MP (4 tiêu chí)</option>
+          <option value="delivery">Mẫu MP + kỹ năng trình bày (7 tiêu chí)</option>
+          <option value="custom">Tự soạn rubric…</option>
+        </select>
+        <textarea id="criteria" hidden style="min-height:140px" placeholder="Tên tiêu chí | điểm tối đa&#10;Time management | 1&#10;Fluency | 1.5"></textarea>
+        <p class="status" id="critStatus"></p>
+      </div>
+
+      <div class="row">
+        <button class="primary big-btn" id="btnDraw" type="button">Bốc thăm &amp; tạo buổi</button>
+        <span class="status" id="setupStatus"></span>
+      </div>
+      <p class="muted small">Ứng dụng tự lấy danh sách SV đã đăng ký vào lớp (theo nhóm SV đã chọn), xáo thứ tự trong nhóm, phân công từng lượt và lưu lên Google Sheet. Sửa chủ đề, rubric, thời gian sau đó cũng tự lưu.</p>
+
+      <details class="adv">
+        <summary>Tuỳ chọn nâng cao</summary>
+        <div class="stack" style="margin-top:12px">
+          <label class="check"><input type="checkbox" id="manualRoster"> Dùng danh sách dán tay (không lấy danh sách đăng ký)</label>
+          <div class="field" id="manualBox" hidden>
+            <label for="students">Danh sách sinh viên</label>
+            <textarea id="students" placeholder="MSSV, Họ tên, Nhóm (mỗi dòng một SV)"></textarea>
+            <p class="muted small">Mỗi dòng: <b>MSSV, Họ tên, Nhóm</b> (dán thẳng 3 cột từ Excel/Google Sheet cũng được). Bỏ trống cột Nhóm thì ứng dụng chia nhóm ngẫu nhiên thành <input id="groupCount" type="number" min="2" max="8" style="width:70px;display:inline-block"> nhóm. <span id="studentCount" class="num"></span></p>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="panel" id="planPanel" hidden>
+      <div class="row" style="justify-content:space-between">
+        <h2>Phân công</h2>
+        <div class="row">
+          <button type="button" id="btnRedraw">Bốc thăm lại</button>
+          <a class="btn primary" href="#run">Sang trình chiếu →</a>
+        </div>
+      </div>
+      <p class="muted small" id="planRule"></p>
       <div class="groups" id="groupCards"></div>
-    </div>
-    <div class="panel">
-      <h2>Ai đi đâu ở từng lượt</h2>
-      <p class="muted small">Quy tắc: lượt <b>k</b>, người số <b>k</b> của mỗi nhóm đi sang bàn bên phải <b>k</b> bàn và trình bày chủ đề của nhóm mình.</p>
+      <h3>Ai đi đâu ở từng lượt</h3>
       <div class="tablebox"><table id="rotTable"></table></div>
-    </div>
-    <div class="panel">
-      <h2>Mỗi bàn nghe chủ đề gì</h2>
+      <h3>Mỗi bàn nghe gì</h3>
       <div class="tablebox"><table id="hearTable"></table></div>
     </div>
   </section>
 
-  <!-- 3. Trình chiếu -->
+  <!-- 2. Trình chiếu -->
   <section id="tab-run" class="stack" hidden>
     <div class="stage">
       <div class="stack">
@@ -588,29 +662,36 @@ button.ghost { background: transparent; white-space: nowrap; flex: none; }
           <div class="bar" aria-hidden="true"><i id="runBar"></i></div>
           <div class="row timeset" style="justify-content:center">
             <label class="tfield" for="runPresentMin">Trình bày <input id="runPresentMin" type="number" min="0.5" max="60" step="0.5"> phút</label>
-            <label class="tfield" for="runQaMin">Hỏi đáp <input id="runQaMin" type="number" min="0" max="30" step="0.5"> phút</label>
+            <label class="tfield" for="runQaMin">Hỏi đáp &amp; chấm <input id="runQaMin" type="number" min="1" max="30" step="0.5"> phút</label>
             <button type="button" id="btnMinus" title="Bớt 1 phút ở giai đoạn đang chạy">−1 phút</button>
             <button type="button" id="btnPlus" title="Thêm 1 phút ở giai đoạn đang chạy">+1 phút</button>
+            <button type="button" id="btnReset">Đặt lại giờ</button>
           </div>
-          <div class="row runhide-not" style="justify-content:center">
+          <div class="row" style="justify-content:center">
             <button id="btnPrev">◀ Lượt trước</button>
             <button class="primary" id="btnStart">Bắt đầu</button>
-            <button id="btnReset">Đặt lại giờ</button>
+            <button id="btnOpenNow" title="Người trình bày đã nói xong: mở phiếu chấm ngay">Trình bày xong → mở chấm</button>
             <button class="primary" id="btnNext">Lượt tiếp ▶</button>
             <button id="btnFs">Toàn màn hình</button>
           </div>
           <p class="status" id="runStatus"></p>
         </div>
-        <div>
+        <div id="moversWrap">
           <p class="label" style="margin-bottom:8px" id="moversLabel">Người di chuyển</p>
           <div class="movers" id="movers"></div>
         </div>
+        <div id="liveWrap" hidden>
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <p class="label" id="liveLabel">Kết quả trực tiếp</p>
+            <span class="live-dot" id="liveTotal"></span>
+          </div>
+          <div class="live-board" id="liveBoard"></div>
+        </div>
       </div>
       <div class="qrbox">
-        <h3>Quét để chấm điểm</h3>
-        <div class="qr-wait" id="qrWait"><b id="qrWaitTime">--:--</b><span>Mã QR và phiếu chấm sẽ mở khi còn 2 phút trình bày. Hãy lắng nghe bạn trình bày.</span></div>
-        <div class="qr" id="qr" hidden></div>
-        <p class="small">Đăng nhập an toàn để chấm và xem lịch sử điểm</p>
+        <h3>Quét để vào trang chấm</h3>
+        <div class="qr" id="qr"></div>
+        <p class="small" id="qrHint">Đăng nhập sẵn. Phiếu chấm tự mở khi bạn trình bày xong.</p>
         <p class="url" id="qrUrl"></p>
       </div>
     </div>
@@ -689,7 +770,7 @@ button.ghost { background: transparent; white-space: nowrap; flex: none; }
       <div class="row"><button class="primary" id="btnSaveCfg">Lưu & kiểm tra kết nối</button><span class="status" id="cfgStatus"></span></div>
       <p class="muted small">Không có kết nối thì vẫn dùng được phần phân công và đồng hồ. URL chỉ lưu trên máy này.</p>
     </div>
-    <p class="muted small">Rubric chấm điểm nằm ở tab Thiết lập và có thể đổi theo từng buổi.</p>
+    <p class="muted small">Rubric chấm điểm nằm ở tab Buổi học và có thể đổi theo từng buổi.</p>
   </section>
 </div>
 
@@ -923,7 +1004,7 @@ async function api(action, payload = {}) {
 }
 async function logout() {
   try { await api("auth.logout"); } catch {}
-  AUTH.clear(); clearInterval(ST.poll);
+  AUTH.clear(); clearTimeout(ST.poll); ST.live = null;
   location.hash = ""; route();
 }
 function toast(msg, kind = "", ms = 3500) {
@@ -942,7 +1023,7 @@ const errText = e => ERR[e] || ("Lỗi: " + e);
 /* ======================= LOGIC PHÂN CÔNG ======================= */
 function parseStudents(text) {
   const out = []; const seen = new Set(); let auto = 1;
-  for (const raw of text.split(/\r?\n/)) {
+  for (const raw of String(text || "").split(/\r?\n/)) {
     const line = raw.trim(); if (!line) continue;
     let parts = line.split(/\t|;|,/).map(s => s.trim()).filter(Boolean);
     let id, name, group = null;
@@ -958,23 +1039,53 @@ function parseStudents(text) {
   }
   return out;
 }
-const parseTopics = text => text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+const parseTopics = text => String(text || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
 
-/** rotation[k] = mảng theo bàn đích: { presenterId, fromGroup } — lượt k, người số k của nhóm g đi sang bàn (g+k) mod G */
-function buildRotation(groups, rounds) {
-  const G = groups.length; const rot = {};
+/* Hai kiểu buổi dùng chung một dạng phân công:
+   rotation[k][bàn đích] = { presenterId, fromGroup, topic }  → backend & trang SV không cần biết kiểu. */
+const MODES = {
+  jigsaw: { name: "Jigsaw" },
+  ab: { name: "Hai dãy A – B" }
+};
+const half = G => Math.floor(G / 2);
+const rowOf = (gi, G) => gi < half(G) ? "A" : "B";
+const isAB = () => S.mode === "ab";
+function maxRounds(G) { return isAB() ? 7 : Math.max(1, G - 1); }
+function defaultRounds(G) { return isAB() ? Math.max(1, half(G)) : Math.max(1, G - 1); }
+const presenterOf = (g, k) => g.members.length ? g.members[(k - 1) % g.members.length] : null;
+
+/** Jigsaw: lượt k, người số k của nhóm g sang bàn (g + k) mod G, trình bày chủ đề của nhóm mình */
+function buildRotationJigsaw(groups, rounds) {
+  const G = groups.length, rot = {};
   const R = Math.max(1, Math.min(rounds, G - 1));
   for (let k = 1; k <= R; k++) {
     const slots = new Array(G).fill(null);
     groups.forEach((g, gi) => {
-      if (!g.members.length) return;
-      const m = g.members[(k - 1) % g.members.length];
-      slots[(gi + k) % G] = { presenterId: m.id, fromGroup: gi };
+      const m = presenterOf(g, k); if (!m) return;
+      slots[(gi + k) % G] = { presenterId: m.id, fromGroup: gi, topic: g.topic };
     });
     rot[k] = slots;
   }
   return { rotation: rot, rounds: R };
 }
+/** Hai dãy: nhóm dãy A thứ i sang bàn dãy B (perm.a[i] + k − 1) mod h; dãy B sang dãy A tương tự.
+    Hoán vị bốc thăm một lần cho cả buổi, dịch vòng theo lượt → qua h lượt, mỗi bàn nghe mỗi nhóm bên kia đúng một lần. */
+function buildRotationAB(groups, rounds, perm) {
+  const G = groups.length, h = half(G), rot = {};
+  const R = Math.max(1, Math.min(rounds, 7));
+  for (let k = 1; k <= R; k++) {
+    const slots = new Array(G).fill(null);
+    for (let i = 0; i < h; i++) {
+      const a = groups[i], ma = presenterOf(a, k);
+      if (ma) slots[h + (perm.a[i] + k - 1) % h] = { presenterId: ma.id, fromGroup: i, topic: a.topic };
+      const b = groups[h + i], mb = presenterOf(b, k);
+      if (mb) slots[(perm.b[i] + k - 1) % h] = { presenterId: mb.id, fromGroup: h + i, topic: b.topic };
+    }
+    rot[k] = slots;
+  }
+  return { rotation: rot, rounds: R };
+}
+const randPerm = n => shuffle(Array.from({ length: n }, (_, i) => i));
 function memberById(st, id) {
   const key = String(id || "").trim().toLowerCase();
   for (let gi = 0; gi < st.groups.length; gi++) {
@@ -983,235 +1094,284 @@ function memberById(st, id) {
   }
   return null;
 }
+const slotTopic = (st, slot) => (slot && slot.topic) || (slot && st.groups[slot.fromGroup] ? st.groups[slot.fromGroup].topic : "");
 
 /* ======================= TRANG GIẢNG VIÊN ======================= */
-// Dữ liệu mẫu: MSSV, Họ tên, Nhóm (SV tự chọn nhóm)
-const SAMPLE_STUDENTS = [
-  "2201001, Nguyễn Minh Anh, 1",
-  "2201002, Trần Gia Bảo, 1",
-  "2201003, Lê Thảo Chi, 1",
-  "2201004, Phạm Đức Duy, 1",
-  "2201005, Võ Ngọc Hân, 1",
-  "2201006, Đặng Quốc Huy, 2",
-  "2201007, Bùi Khánh Linh, 2",
-  "2201008, Hồ Thanh Long, 2",
-  "2201009, Đỗ Phương Mai, 2",
-  "2201010, Ngô Hoàng Nam, 2",
-  "2201011, Dương Bảo Ngọc, 3",
-  "2201012, Lý Minh Nhật, 3",
-  "2201013, Mai Thu Phương, 3",
-  "2201014, Trịnh Hữu Phúc, 3",
-  "2201015, Cao Diễm Quỳnh, 3",
-  "2201016, Phan Văn Sơn, 4",
-  "2201017, Lâm Mỹ Tâm, 4",
-  "2201018, Hà Đình Thắng, 4",
-  "2201019, Tạ Anh Thư, 4",
-  "2201020, Châu Minh Trí, 4",
-  "2201021, Vũ Thùy Trang, 5",
-  "2201022, Kiều Quang Trung, 5",
-  "2201023, Lưu Hải Yến, 5",
-  "2201024, Tôn Thất Vinh, 5",
-  "2201025, Quách Ngọc Ánh, 5",
-  "2201026, Thái Gia Hưng, 6",
-  "2201027, Lạc Thu Hà, 6",
-  "2201028, Đoàn Minh Khoa, 6",
-  "2201029, Từ Bảo Trâm, 6",
-  "2201030, Giang Hữu Lộc, 6"
-].join("\n");
-const SAMPLE_TOPICS = ["ChatGPT", "Gemini", "Claude", "Copilot", "Perplexity", "NotebookLM"].join("\n");
-
-/* Mỗi lớp giữ phân công/buổi/rubric riêng trên máy GV: khoá "state_<classId>" */
+/* Mỗi lớp giữ buổi/rubric riêng trên máy GV: khoá "state_<classId>" */
 const CLS = { list: [], current: null };
 const stateKey = () => "state_" + (CLS.current ? CLS.current.classId : "local");
 function freshState(cls) {
   const G = (cls && cls.groups) || 6;
-  return { sessionName: "Buổi 1", studentsText: "", topicsText: SAMPLE_TOPICS, groupCount: G, rounds: G - 1, presentMin: 6, qaMin: 2,
-           groups: [], rotation: {}, roundsEff: 0, currentRound: 0, sessionId: "", criteriaText: CONFIG.PRESETS.mp };
+  return { mode: "jigsaw", sessionName: "", studentsText: "", manual: false, topicsText: "", shuffleTopics: false, topicOrder: null,
+           topicA: "", topicB: "", groupCount: G, rounds: G - 1, roundsTouched: false, presentMin: 6, qaMin: 3,
+           groups: [], rotation: {}, roundsEff: 0, currentRound: 0, openRound: 0, sessionId: "", synced: false,
+           rubricPreset: "mp", criteriaText: CONFIG.PRESETS.mp, perm: null };
 }
-let S = store.get("state", null) || {
-  sessionName: "Buổi 2 – Chatbot cho GV (dữ liệu mẫu)", studentsText: SAMPLE_STUDENTS, topicsText: SAMPLE_TOPICS,
-  groupCount: 6, rounds: 5, presentMin: 6, qaMin: 2, groups: [], rotation: {}, roundsEff: 0, currentRound: 0, sessionId: ""
-};
+/** Trạng thái lưu từ bản cũ thiếu trường mới → bổ sung, không mất dữ liệu */
+function upgradeState(x, cls) {
+  const base = freshState(cls);
+  const o = Object.assign(base, x || {});
+  if (!o.rubricPreset) o.rubricPreset = o.criteriaText === CONFIG.PRESETS.mp ? "mp" : o.criteriaText === CONFIG.PRESETS.delivery ? "delivery" : "custom";
+  if (!(Number(o.qaMin) >= 1)) o.qaMin = 3;
+  return o;
+}
+let S = upgradeState(null, null);
 const save = () => store.set(stateKey(), S);
 
+/* ---------- Đồng bộ tự động (không còn nút "Đồng bộ") ---------- */
+let SYNC_T = null;
+function scheduleSync() {
+  S.synced = false; save(); renderHeader();
+  if (!S.groups.length) return;
+  clearTimeout(SYNC_T); SYNC_T = setTimeout(() => syncState(true), 1200);
+}
+
 function bindSetupInputs() {
-  const map = { sessionName: "sessionName", students: "studentsText", topics: "topicsText", groupCount: "groupCount", rounds: "rounds", presentMin: "presentMin", qaMin: "qaMin" };
+  const map = { sessionName: "sessionName", students: "studentsText", topics: "topicsText", topicA: "topicA", topicB: "topicB",
+                groupCount: "groupCount", rounds: "rounds", presentMin: "presentMin", qaMin: "qaMin" };
   for (const [id, key] of Object.entries(map)) {
     const n = $("#" + id);
-    n.value = S[key];
     n.addEventListener("input", () => {
       S[key] = n.type === "number" ? Number(n.value) : n.value;
       if (key === "studentsText") countStudents();
-      if (key === "presentMin" || key === "qaMin") resetTimer();
-      if (["sessionName","studentsText","topicsText","groupCount","rounds"].includes(key)) { S.synced = false; renderHeader(); }
-      if (key === "rounds" && S.groups.length) { recompute(); }
+      if (key === "presentMin" || key === "qaMin") { $("#run" + (key === "presentMin" ? "PresentMin" : "QaMin")).value = n.value; if (!T.running) resetTimer(); save(); return; }
+      if (key === "rounds") S.roundsTouched = true;
+      if (["topicsText", "topicA", "topicB", "rounds"].includes(key) && S.groups.length) { recompute(); return; }
+      if (key === "sessionName") { scheduleSync(); return; }
       save();
     });
   }
-  countStudents();
+  $("#shuffleTopicsChk").onchange = e => { S.shuffleTopics = e.target.checked; S.topicOrder = null; if (S.groups.length) recompute(); else save(); };
+  $("#manualRoster").onchange = e => { S.manual = e.target.checked; $("#manualBox").hidden = !S.manual; save(); };
+  document.querySelectorAll(".mode-card").forEach(b => b.onclick = () => setMode_(b.dataset.mode));
+  $("#rubricPreset").onchange = e => {
+    S.rubricPreset = e.target.value;
+    if (S.rubricPreset !== "custom") S.criteriaText = CONFIG.PRESETS[S.rubricPreset];
+    $("#criteria").value = S.criteriaText; $("#criteria").hidden = S.rubricPreset !== "custom";
+    applyCriteriaFn(); if (S.groups.length) scheduleSync(); else save();
+  };
+  $("#criteria").addEventListener("input", () => { S.criteriaText = $("#criteria").value; applyCriteriaFn(); if (S.groups.length) scheduleSync(); else save(); });
 }
-function countStudents() { $("#studentCount").textContent = `Đã nhận ${parseStudents(S.studentsText).length} SV.`; }
+function fillSetupInputs() {
+  const v = { sessionName: S.sessionName, students: S.studentsText, topics: S.topicsText, topicA: S.topicA, topicB: S.topicB,
+              groupCount: S.groupCount, rounds: S.rounds, presentMin: S.presentMin, qaMin: S.qaMin };
+  for (const [id, val] of Object.entries(v)) $("#" + id).value = val ?? "";
+  $("#runPresentMin").value = S.presentMin; $("#runQaMin").value = S.qaMin;
+  $("#shuffleTopicsChk").checked = !!S.shuffleTopics;
+  $("#manualRoster").checked = !!S.manual; $("#manualBox").hidden = !S.manual;
+  $("#rubricPreset").value = S.rubricPreset || "mp";
+  $("#criteria").value = S.criteriaText; $("#criteria").hidden = S.rubricPreset !== "custom";
+  renderMode(); countStudents(); applyCriteriaFn();
+}
+function countStudents() { const n = $("#studentCount"); if (n) setText(n, `Đã nhận ${parseStudents(S.studentsText).length} SV.`); }
 
-function recompute() {
-  const r = buildRotation(S.groups, S.rounds || 1);
+function setMode_(mode) {
+  if (!MODES[mode] || S.mode === mode) return;
+  S.mode = mode; S.roundsTouched = false;
+  const G = S.groups.length || S.groupCount || 6;
+  S.rounds = defaultRounds(G); $("#rounds").value = S.rounds;
+  renderMode();
+  if (S.groups.length) {
+    const err = modeError(S.groups.length);
+    if (err) { S.groups = []; S.rotation = {}; S.roundsEff = 0; $("#planPanel").hidden = true; setStatus($("#setupStatus"), err, "err"); save(); renderHeader(); return; }
+    if (S.currentRound || S.openRound) newSession();
+    S.perm = null; recompute();
+    setStatus($("#setupStatus"), "Đã đổi kiểu buổi và phân công lại.", "ok");
+  } else save();
+}
+function renderMode() {
+  document.querySelectorAll(".mode-card").forEach(b => { const on = b.dataset.mode === S.mode; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
+  $("#topicsJigsaw").hidden = isAB(); $("#topicsAB").hidden = !isAB();
+  const G = S.groups.length || (CLS.current && CLS.current.groups) || S.groupCount || 6;
+  const h = half(G);
+  const span = (a, b) => a === b ? gName(a) : `${gName(a)}–${gName(b)}`;
+  setText($("#rowALabel"), h ? `Dãy A: ${span(0, h - 1)}` : "");
+  setText($("#rowBLabel"), h ? `Dãy B: ${span(h, G - 1)}` : "");
+  $("#rounds").max = maxRounds(G);
+  setText($("#roundsHelp"), isAB()
+    ? `Mỗi lượt: một bạn của mỗi nhóm sang dãy bên kia. Gợi ý ${h} lượt: mỗi bàn được nghe mỗi nhóm bên kia đúng một lần.`
+    : `Gợi ý ${G - 1} lượt (= số nhóm − 1): bàn nào cũng nghe đủ các chủ đề còn lại. Ai có số thứ tự lớn hơn số lượt thì ở lại làm chốt.`);
+}
+const modeError = G => isAB() && (G < 2 || G % 2) ? `Hai dãy A – B cần số nhóm chẵn (hiện có ${G} nhóm). Sửa số nhóm của lớp ở “Lớp & cài đặt” hoặc chọn kiểu Jigsaw.` : null;
+
+/** Gán chủ đề theo kiểu buổi (jigsaw: theo thứ tự/bốc thăm; A–B: dãy A chủ đề 1, dãy B chủ đề 2) */
+function applyTopics() {
+  const G = S.groups.length;
+  if (isAB()) { S.groups.forEach((g, i) => { g.topic = rowOf(i, G) === "A" ? (S.topicA || "Chủ đề 1") : (S.topicB || "Chủ đề 2"); }); return; }
+  const list = parseTopics(S.topicsText);
+  if (S.shuffleTopics && (!S.topicOrder || S.topicOrder.length !== G)) S.topicOrder = randPerm(Math.max(G, list.length)).slice(0, G);
+  S.groups.forEach((g, i) => { const j = S.shuffleTopics ? S.topicOrder[i] : i; g.topic = list[j] || ("Chủ đề " + (i + 1)); });
+}
+function recompute(opts = {}) {
+  const G = S.groups.length;
+  if (!G) { S.rotation = {}; S.roundsEff = 0; save(); renderPlan(); renderRun(); return; }
+  applyTopics();
+  const R = Math.max(1, Math.min(Number(S.rounds) || defaultRounds(G), maxRounds(G)));
+  let r;
+  if (isAB()) {
+    const h = half(G);
+    if (!S.perm || S.perm.a.length !== h) S.perm = { a: randPerm(h), b: randPerm(h) };
+    r = buildRotationAB(S.groups, R, S.perm);
+  } else r = buildRotationJigsaw(S.groups, R);
   S.rotation = r.rotation; S.roundsEff = r.rounds;
   S.currentRound = Math.min(S.currentRound, S.roundsEff);
-  save(); renderPlan(); renderRun(); renderGvSelectors();
+  renderMode(); renderPlan(); renderRun(); renderGvSelectors();
+  if (opts.sync === false) { save(); renderHeader(); } else scheduleSync();
 }
-function applyTopicList(list) {
-  S.groups.forEach((g, i) => { g.topic = list[i] || ("Chủ đề " + (i + 1)); });
-}
-const sessionPrefix = () => (CLS.current ? slug(CLS.current.code) + "-" : "") + slug(S.sessionName) + "-";
+const sessionPrefix = () => (CLS.current ? slug(CLS.current.code) + "-" : "") + slug(S.sessionName || "buoi") + "-";
 function newSession() {
-  S.sessionId = sessionPrefix() + today();
-  S.openRound = 0;
-  S.currentRound = 0;
-  S.synced = false;
+  S.sessionId = sessionPrefix() + today() + "-" + Math.random().toString(36).slice(2, 6);
+  S.openRound = 0; S.currentRound = 0; S.synced = false;
   renderHeader();
 }
 
-/** Đặt số lượt = số nhóm − 1 để nhóm nào cũng nghe đủ các chủ đề còn lại */
-function setFullRounds(G) {
-  S.groupCount = G; S.rounds = G - 1;
-  $("#groupCount").value = G; $("#rounds").value = G - 1;
-}
-function useChosenGroups() {
-  const st = parseStudents(S.studentsText);
-  const s = $("#setupStatus");
-  const missing = st.filter(x => !x.group);
-  if (!st.length) return setStatus(s, "Chưa có danh sách sinh viên.", "err");
-  if (missing.length === st.length) return setStatus(s, "Danh sách chưa có cột Nhóm. Mỗi dòng: MSSV, Họ tên, Nhóm (vd: 2201001, Nguyễn An, 3).", "err");
-  if (missing.length) return setStatus(s, "Chưa có nhóm: " + missing.map(x => x.name).join(", "), "err");
-  const G = Math.max(...st.map(x => x.group));
-  if (G > 8) return setStatus(s, "Tối đa 8 nhóm.", "err");
-  const groups = Array.from({ length: G }, () => ({ topic: "", members: [] }));
-  st.forEach(x => groups[x.group - 1].members.push({ id: x.id, name: x.name }));
+/** Danh sách SV → nhóm. Có cột nhóm: theo nhóm SV đã chọn; không có: chia ngẫu nhiên */
+function groupsFromList(list) {
+  const missing = list.filter(x => !x.group);
+  let groups;
+  if (missing.length === list.length) {
+    const G = Math.max(2, Math.min(8, Number(S.groupCount) || (CLS.current && CLS.current.groups) || 6));
+    if (list.length < G * 2) return { error: `Cần ít nhất ${G * 2} SV cho ${G} nhóm.` };
+    groups = Array.from({ length: G }, () => ({ topic: "", members: [] }));
+    shuffle(list).forEach((x, i) => groups[i % G].members.push({ id: x.id, name: x.name }));
+  } else {
+    if (missing.length) return { error: "Chưa có nhóm: " + missing.map(x => x.name).join(", ") };
+    const G = Math.max(...list.map(x => x.group));
+    if (G > 8) return { error: "Tối đa 8 nhóm." };
+    groups = Array.from({ length: G }, () => ({ topic: "", members: [] }));
+    list.forEach(x => groups[x.group - 1].members.push({ id: x.id, name: x.name }));
+  }
   const small = groups.map((g, i) => g.members.length < 2 ? gName(i) : null).filter(Boolean);
-  if (small.length) return setStatus(s, `Nhóm ${small.join(", ")} có dưới 2 SV. Kiểm tra lại số nhóm.`, "err");
-  const old = S.groups;
-  S.groups = groups;
-  S.groups.forEach((g, i) => { g.topic = (old[i] && old[i].topic) || ""; });
-  applyTopicList(parseTopics(S.topicsText));
-  setFullRounds(G);
-  newSession(); recompute();
-  setStatus(s, `Đã xếp ${st.length} SV vào ${G} nhóm theo lựa chọn của SV; ${G - 1} lượt (mỗi nhóm nghe đủ ${G - 1} chủ đề còn lại).`, "ok");
+  if (small.length) return { error: `Nhóm ${small.join(", ")} có dưới 2 SV. Nhắc SV đăng ký đúng nhóm hoặc giảm số nhóm của lớp.` };
+  return { groups };
 }
-function randomGroups() {
-  const st = parseStudents(S.studentsText);
-  const G = Math.max(2, Math.min(8, Number(S.groupCount) || 6));
-  if (st.length < G * 2) { setStatus($("#setupStatus"), `Cần ít nhất ${G * 2} SV cho ${G} nhóm.`, "err"); return; }
-  const groups = Array.from({ length: G }, () => ({ topic: "", members: [] }));
-  shuffle(st).forEach((s, i) => groups[i % G].members.push({ id: s.id, name: s.name }));
-  S.groups = groups;
-  applyTopicList(parseTopics(S.topicsText));
-  setFullRounds(G);
-  newSession(); recompute();
-  setStatus($("#setupStatus"), `Đã chia ngẫu nhiên ${st.length} SV thành ${G} nhóm. Xem tab Phân công.`, "ok");
-}
-function shuffleNumbers() {
-  if (!S.groups.length) return setStatus($("#setupStatus"), "Chưa có nhóm. Bấm “Xáo nhóm ngẫu nhiên” trước.", "err");
-  S.groups.forEach(g => { g.members = shuffle(g.members); });
-  newSession(); recompute();
-  setStatus($("#setupStatus"), "Đã xáo số thứ tự trong từng nhóm.", "ok");
-}
-function shuffleTopics() {
-  if (!S.groups.length) return setStatus($("#setupStatus"), "Chưa có nhóm.", "err");
-  applyTopicList(shuffle(parseTopics(S.topicsText)).slice(0, S.groups.length));
-  newSession(); recompute();
-  setStatus($("#setupStatus"), "Đã bốc thăm chủ đề cho các nhóm.", "ok");
-}
-function applyTopicsInOrder() {
-  if (!S.groups.length) return setStatus($("#setupStatus"), "Chưa có nhóm.", "err");
-  applyTopicList(parseTopics(S.topicsText));
-  newSession(); recompute();
-  setStatus($("#setupStatus"), "Đã gán chủ đề theo thứ tự N1, N2…", "ok");
+
+/** Một nút: lấy danh sách → nhóm → xáo thứ tự → gán chủ đề → phân công → lưu lên Sheet */
+async function drawSession() {
+  const st = $("#setupStatus"), btn = $("#btnDraw");
+  const crit = parseCriteria(S.criteriaText);
+  if (crit.error) return setStatus(st, "Rubric chưa hợp lệ: " + crit.error, "err");
+  if (!CLS.current) return setStatus(st, "Chưa chọn lớp (góc trên). Tạo lớp ở tab “Lớp & cài đặt”.", "err");
+  if (!S.sessionName.trim()) { S.sessionName = "Buổi " + new Date().toLocaleDateString("vi-VN"); $("#sessionName").value = S.sessionName; }
+  if (isAB() && (!S.topicA.trim() || !S.topicB.trim())) return setStatus(st, "Nhập đủ 2 chủ đề cho dãy A và dãy B.", "err");
+  if (!isAB() && !parseTopics(S.topicsText).length) return setStatus(st, "Nhập chủ đề cho các nhóm (mỗi dòng một chủ đề).", "err");
+  let list;
+  btn.disabled = true;
+  try {
+    if (S.manual) list = parseStudents(S.studentsText);
+    else {
+      setStatus(st, "Đang lấy danh sách SV đã đăng ký…");
+      const r = await api("accounts", { classId: CLS.current.classId });
+      if (!r.ok) throw new Error(errText(r.error));
+      list = r.rows.map(x => ({ id: String(x.studentId), name: x.name, group: Number(x.group) || null }));
+    }
+    if (!list.length) throw new Error(S.manual ? "Chưa có danh sách sinh viên." : `Lớp ${CLS.current.name} chưa có SV nào đăng ký. Gửi mã lớp ${CLS.current.code} cho SV đăng ký trước.`);
+    const res = groupsFromList(list);
+    if (res.error) throw new Error(res.error);
+    const err = modeError(res.groups.length);
+    if (err) throw new Error(err);
+    res.groups.forEach(g => { g.members = shuffle(g.members); });   // mỗi lần bốc thăm: thứ tự trình bày mới
+    S.groups = res.groups; S.perm = null; S.topicOrder = null;
+    if (!S.roundsTouched || !(S.rounds >= 1)) { S.rounds = defaultRounds(S.groups.length); $("#rounds").value = S.rounds; }
+    // Chưa chạy lượt nào → giữ mã buổi; đã chạy → buổi mới để điểm cũ không lẫn
+    if (!S.sessionId || S.currentRound || S.openRound || !S.sessionId.startsWith(sessionPrefix())) newSession();
+    recompute();
+    clearTimeout(SYNC_T);
+    const ok = await syncState(false);
+    $("#planPanel").hidden = false;
+    const n = S.groups.reduce((a, g) => a + g.members.length, 0);
+    setStatus(st, `Đã bốc thăm: ${n} SV, ${S.groups.length} nhóm, ${S.roundsEff} lượt.` + (ok ? " Đã lưu lên Google Sheet." : ""), ok ? "ok" : "err");
+    $("#planPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) { setStatus(st, e.message || "Không bốc thăm được.", "err"); }
+  finally { btn.disabled = false; }
 }
 
 function renderHeader() {
-  const sync = S.sessionId ? ` · mã buổi: ${S.sessionId} · ${S.synced ? "Đã đồng bộ" : "Chưa đồng bộ"}` : " · Chưa đồng bộ";
-  setText($("#sessionLine"), (S.sessionName || "") + sync);
+  const chip = $("#syncChip");
+  if (!S.groups.length) { setText(chip, "Chưa tạo buổi"); chip.className = "sync-chip"; }
+  else { setText(chip, S.synced ? "Đã lưu lên Google Sheet" : "Đang chờ lưu…"); chip.className = "sync-chip " + (S.synced ? "ok" : "wait"); }
+  const line = S.groups.length ? `${S.sessionName || ""} · ${MODES[S.mode].name} · ${S.groups.length} nhóm · ${S.roundsEff} lượt` : "Chưa có buổi nào. Vào “Buổi học” để bốc thăm.";
+  setText($("#sessionLine"), line);
 }
 
+function roundsOfMember(mi, size, R) { const out = []; for (let k = 1; k <= R; k++) if ((k - 1) % size === mi) out.push(k); return out; }
 function renderPlan() {
   const box = $("#groupCards"); box.replaceChildren();
-  const R = S.roundsEff;
-  if (!S.groups.length) { box.append(el("p", { class: "muted" }, "Chưa có nhóm. Vào tab Thiết lập và bấm “Xáo nhóm ngẫu nhiên”.")); }
+  const R = S.roundsEff, G = S.groups.length;
+  $("#planPanel").hidden = !G;
+  if (!G) return;
+  setText($("#planRule"), isAB()
+    ? `Lượt k: người số k của mỗi nhóm dãy A sang một bàn dãy B (đã bốc thăm) trình bày “${S.topicA}”; cùng lúc người số k của mỗi nhóm dãy B sang dãy A trình bày “${S.topicB}”. Bàn nghe xong mới chấm.`
+    : "Lượt k: người số k của mỗi nhóm sang bàn bên phải k bàn, trình bày chủ đề của nhóm mình. Bàn nghe xong mới chấm.");
   S.groups.forEach((g, gi) => {
     const ol = el("ol");
     g.members.forEach((m, mi) => {
-      const no = mi + 1;
-      const role = no <= R ? `đi lượt ${no}` : "chốt";
-      ol.append(el("li", {}, el("span", { class: "no num" }, no + "."), el("span", {}, m.name), el("span", { class: "tag" }, role)));
+      const ks = roundsOfMember(mi, g.members.length, R);
+      ol.append(el("li", {}, el("span", { class: "no num" }, (mi + 1) + "."), el("span", {}, m.name), el("span", { class: "tag" }, ks.length ? "đi lượt " + ks.join(", ") : "chốt")));
     });
     box.append(el("div", { class: "gcard", style: `--gc:${gColor(gi)}` },
-      el("div", { class: "row", style: "justify-content:space-between" }, el("span", { class: "chip", style: `--gc:${gColor(gi)}` }, "Bàn " + gName(gi)), el("span", { class: "muted small" }, g.members.length + " SV")),
+      el("div", { class: "row", style: "justify-content:space-between" },
+        el("span", { class: "chip", style: `--gc:${gColor(gi)}` }, (isAB() ? `Dãy ${rowOf(gi, G)} · ` : "") + "Bàn " + gName(gi)),
+        el("span", { class: "muted small" }, g.members.length + " SV")),
       el("div", { class: "topic" }, g.topic), ol));
   });
 
-  // Bảng ai đi đâu
   const t = $("#rotTable"); t.replaceChildren();
-  if (!S.groups.length) return;
-  const head = el("tr", {}, el("th", {}, "Lượt"), S.groups.map((g, gi) => el("th", {}, `Từ ${gName(gi)} (${g.topic})`)));
-  t.append(el("thead", {}, head));
+  t.append(el("thead", {}, el("tr", {}, el("th", {}, "Lượt"), S.groups.map((g, gi) => el("th", {}, `Từ ${gName(gi)}`)))));
   const tb = el("tbody");
   for (let k = 1; k <= R; k++) {
     const cells = S.groups.map((g, gi) => {
-      const slot = S.rotation[k].find(s => s && s.fromGroup === gi);
-      const dest = S.rotation[k].indexOf(slot);
-      const m = memberById(S, slot.presenterId);
+      const dest = S.rotation[k].findIndex(s => s && s.fromGroup === gi);
+      if (dest === -1) return el("td", { class: "muted" }, "—");
+      const m = memberById(S, S.rotation[k][dest].presenterId);
       return el("td", { class: "mover" }, el("div", {}, m.name), el("span", { class: "chip", style: `--gc:${gColor(dest)}` }, "→ " + gName(dest)));
     });
     tb.append(el("tr", {}, el("td", { class: "num" }, el("b", {}, k)), cells));
   }
   t.append(tb);
 
-  // Bảng mỗi bàn nghe gì
   const h = $("#hearTable"); h.replaceChildren();
-  const hh = el("tr", {}, el("th", {}, "Bàn"), Array.from({ length: R }, (_, i) => el("th", {}, "Lượt " + (i + 1))), el("th", {}, "Không nghe"));
-  h.append(el("thead", {}, hh));
+  h.append(el("thead", {}, el("tr", {}, el("th", {}, "Bàn"), Array.from({ length: R }, (_, i) => el("th", {}, "Lượt " + (i + 1))), isAB() ? null : el("th", {}, "Không nghe"))));
   const hb = el("tbody");
   S.groups.forEach((g, gi) => {
-    const heard = new Set([gi]);
-    const cells = [];
+    const heard = new Set([gi]); const cells = [];
     for (let k = 1; k <= R; k++) {
       const s = S.rotation[k][gi];
-      if (s) { heard.add(s.fromGroup); cells.push(el("td", {}, S.groups[s.fromGroup].topic, el("span", { class: "muted small" }, " (" + gName(s.fromGroup) + ")"))); }
+      if (s) { heard.add(s.fromGroup); cells.push(el("td", {}, slotTopic(S, s), el("span", { class: "muted small" }, " (" + gName(s.fromGroup) + ")"))); }
       else cells.push(el("td", { class: "muted" }, "—"));
     }
     const missed = S.groups.map((x, i) => heard.has(i) ? null : x.topic).filter(Boolean);
-    hb.append(el("tr", {}, el("td", {}, el("span", { class: "chip", style: `--gc:${gColor(gi)}` }, gName(gi)), " ", g.topic), cells, el("td", { class: "muted" }, missed.join(", ") || "—")));
+    hb.append(el("tr", {}, el("td", {}, el("span", { class: "chip", style: `--gc:${gColor(gi)}` }, gName(gi)), " ", g.topic), cells,
+      isAB() ? null : el("td", { class: "muted" }, missed.join(", ") || "—")));
   });
   h.append(hb);
+  applyTranslations($("#planPanel"));
 }
 
 async function syncState(quiet) {
-  const st = $("#syncStatus");
-  if (!S.groups.length) return setStatus(st, "Chưa có phân công.", "err");
-  if (!apiUrl()) return setStatus(st, "Chưa có URL Web App (tab Cài đặt).", "err");
+  if (!S.groups.length) return false;
+  if (!apiUrl() || !CLS.current) { renderHeader(); return false; }
   const crit = parseCriteria(S.criteriaText);
-  if (crit.error) return setStatus(st, "Rubric chưa hợp lệ (tab Thiết lập): " + crit.error, "err");
+  if (crit.error) { if (!quiet) toast("Rubric chưa hợp lệ: " + crit.error, "err"); return false; }
   CONFIG.CRITERIA = crit.list;
-  // Đổi tên buổi (tuần mới) → mã buổi mới, điểm tuần mới không lẫn với tuần cũ
-  if (!CLS.current) return setStatus(st, "Chưa chọn lớp (góc trên). Tạo lớp ở tab Cài đặt.", "err");
   if (!S.sessionId || !S.sessionId.startsWith(sessionPrefix())) { newSession(); renderRun(); }
   const payload = {
-    classId: CLS.current.classId, className: CLS.current.name,
+    classId: CLS.current.classId, className: CLS.current.name, mode: S.mode,
     sessionId: S.sessionId, sessionName: S.sessionName, rounds: S.roundsEff, currentRound: S.currentRound, openRound: S.openRound || 0,
     criteria: CONFIG.CRITERIA, rotation: S.rotation,
     groups: S.groups.map(g => ({ topic: g.topic, members: g.members.map(m => ({ id: m.id, name: m.name })) }))
   };
-  if (!quiet) setStatus(st, "Đang đồng bộ…");
   try {
     const r = await api("setState", { state: payload });
     if (!r.ok) throw new Error(errText(r.error));
     S.synced = true; save(); renderHeader();
-    setStatus(st, "Đã đồng bộ lúc " + new Date().toLocaleTimeString("vi-VN"), "ok");
     return true;
-  } catch (e) { setStatus(st, e.message || "Không kết nối được.", "err"); return false; }
+  } catch (e) { renderHeader(); if (!quiet) toast(e.message || "Không lưu được lên Google Sheet.", "err"); return false; }
 }
 
 /* ---------- Trình chiếu + đồng hồ ---------- */
-const T = { phase: "idle", endAt: 0, remain: 0, running: false, tick: null };
+/* Giai đoạn: present (trình bày, phiếu chấm khoá) → qa (hỏi đáp & chấm, phiếu mở, kết quả chạy trực tiếp) → done */
+const T = { phase: "present", endAt: 0, remain: 0, running: false, tick: null, openedRound: 0 };
 let audioCtx = null;
 function beep(times = 1) {
   try {
@@ -1226,12 +1386,8 @@ function beep(times = 1) {
   } catch {}
 }
 const presentSec = () => Math.round((Number(S.presentMin) || 6) * 60);
-const QR_LEAD = 120;   // mở QR + phiếu chấm khi còn 2 phút trình bày
-function scoringGateOpen() {
-  if (!S.currentRound) return false;
-  if (T.phase === "qa" || T.phase === "done") return true;
-  return T.phase === "present" && T.remain <= Math.min(QR_LEAD, presentSec()) && (T.running || T.remain < presentSec());
-}
+const qaSec = () => Math.max(60, Math.round((Number(S.qaMin) || 3) * 60));
+const scoringOpen = () => !!S.currentRound && ((S.openRound || 0) >= S.currentRound || T.phase !== "present");
 function adjustMinutes(delta) {
   if (T.phase === "done") return;
   T.remain = Math.max(5, T.remain + delta * 60);
@@ -1246,9 +1402,10 @@ async function openScoringNow() {
   try { const r = await api("openScoring", { sessionId: S.sessionId, round: S.currentRound }); if (!r.ok) T.openedRound = 0; }
   catch { T.openedRound = 0; }
 }
-const qaSec = () => Math.round((Number(S.qaMin) || 0) * 60);
 function resetTimer() {
-  clearInterval(T.tick); T.running = false; T.phase = "present"; T.remain = presentSec();
+  clearInterval(T.tick); T.running = false;
+  const opened = S.currentRound && (S.openRound || 0) >= S.currentRound;
+  T.phase = opened ? "qa" : "present"; T.remain = opened ? qaSec() : presentSec();
   renderClock();
 }
 function startPause() {
@@ -1258,50 +1415,55 @@ function startPause() {
   else { beep(1); T.endAt = Date.now() + T.remain * 1000; T.running = true; clearInterval(T.tick); T.tick = setInterval(tick, 250); }
   renderClock();
 }
+/** Người trình bày nói xong sớm: chuyển ngay sang hỏi đáp & chấm */
+function finishPresenting() {
+  if (!S.currentRound) return;
+  T.phase = "qa"; T.remain = qaSec();
+  T.endAt = Date.now() + T.remain * 1000; T.running = true; clearInterval(T.tick); T.tick = setInterval(tick, 250);
+  beep(2); renderClock();
+}
 function tick() {
   const left = (T.endAt - Date.now()) / 1000;
   if (left <= 0) {
-    if (T.phase === "present" && qaSec() > 0) { T.phase = "qa"; T.remain = qaSec(); T.endAt = Date.now() + T.remain * 1000; beep(2); }
+    if (T.phase === "present") { T.phase = "qa"; T.remain = qaSec(); T.endAt = Date.now() + T.remain * 1000; beep(2); }
     else { T.phase = "done"; T.remain = 0; T.running = false; clearInterval(T.tick); beep(3); }
   } else T.remain = left;
   renderClock();
 }
 function renderClock() {
   const ph = $("#runPhase");
-  const labels = { present: "Trình bày", qa: "Hỏi đáp & chấm điểm", done: "Hết giờ – về bàn / chuyển lượt", idle: "Chưa bắt đầu" };
+  const labels = { present: "Đang trình bày · phiếu chấm khoá", qa: "Hỏi đáp & chấm điểm", done: "Hết giờ – về bàn / chuyển lượt" };
   setText(ph, S.currentRound === 0 ? "Chưa bắt đầu" : labels[T.phase]);
   ph.className = "phase " + (T.phase === "qa" ? "qa" : T.phase === "done" ? "done" : "");
   $("#runTime").textContent = fmt(T.remain);
   const total = T.phase === "qa" ? qaSec() : presentSec();
   $("#runBar").style.width = (T.phase === "done" ? 100 : total ? (100 * (1 - T.remain / total)) : 0) + "%";
   setText($("#btnStart"), T.running ? "Tạm dừng" : (S.currentRound === 0 ? "Bắt đầu lượt 1" : "Bắt đầu"));
-  // QR + phiếu chấm chỉ mở khi còn 2 phút trình bày
-  const open = scoringGateOpen();
-  $("#qr").hidden = !open; $("#qrUrl").hidden = !open; $("#qrWait").hidden = open;
-  if (!open) {
-    const lead = Math.min(QR_LEAD, presentSec());
-    $("#qrWaitTime").textContent = S.currentRound && T.phase === "present" ? fmt(Math.max(0, T.remain - lead)) : "--:--";
-  }
-  if (open) openScoringNow();
+  const open = scoringOpen();
+  $("#btnOpenNow").hidden = !S.currentRound || open;
+  $("#moversWrap").hidden = open; $("#liveWrap").hidden = !open;
+  document.body.classList.toggle("scoring", open);
+  if (open) { openScoringNow(); startLive(); } else stopLive();
 }
 async function goRound(k) {
-  S.currentRound = Math.max(0, Math.min(k, S.roundsEff)); save();
+  const next = Math.max(0, Math.min(k, S.roundsEff));
+  if (next === S.currentRound && k !== 0) return;
+  S.currentRound = next; save();
   T.openedRound = (S.openRound || 0) >= S.currentRound ? S.currentRound : 0;
+  LIVE.cards = new Map();
   resetTimer(); renderRun();
   if (apiUrl() && S.synced) {
     try {
       const r = await api("setRound", { sessionId: S.sessionId, round: S.currentRound });
-      setStatus($("#runStatus"), r.ok ? `Đã mở lượt ${S.currentRound}. Phiếu chấm mở khi còn 2 phút.` : errText(r.error), r.ok ? "ok" : "err");
+      setStatus($("#runStatus"), r.ok ? `Đã mở lượt ${S.currentRound}. Phiếu chấm mở khi người trình bày nói xong.` : errText(r.error), r.ok ? "ok" : "err");
     } catch { setStatus($("#runStatus"), "Không gửi được lượt lên Google Sheet.", "err"); }
-  } else if (apiUrl()) {
-    setStatus($("#runStatus"), "Chưa đồng bộ phân công: vào tab Phân công → Đồng bộ.", "err");
-  }
+  } else if (apiUrl()) setStatus($("#runStatus"), "Buổi chưa lưu lên Google Sheet. Vào “Buổi học” → Bốc thăm & tạo buổi.", "err");
 }
 function renderRun() {
   const k = S.currentRound, R = S.roundsEff;
   setText($("#runRound"), k === 0 ? `Chuẩn bị · ${R} lượt` : `Lượt ${k} / ${R}`);
   const box = $("#movers"); box.replaceChildren();
-  if (!S.groups.length) { box.append(el("p", { class: "muted" }, "Chưa có phân công.")); return; }
+  if (!S.groups.length || !R) { box.append(el("p", { class: "muted" }, "Chưa có phân công. Vào “Buổi học” → Bốc thăm & tạo buổi.")); renderClock(); return; }
   const show = k === 0 ? 1 : k;
   setText($("#moversLabel"), k === 0 ? "Lượt 1 sẽ di chuyển" : `Lượt ${k}: người số ${k} của mỗi nhóm di chuyển`);
   S.rotation[show].forEach((slot, dest) => {
@@ -1310,11 +1472,93 @@ function renderRun() {
     box.append(el("div", { class: "mv", style: `--gc:${gColor(dest)}` },
       el("div", { class: "path" }, `${gName(slot.fromGroup)} → ${gName(dest)}`),
       el("div", { class: "who" }, m.name),
-      el("span", { class:"chip", style:`--gc:${gColor(dest)}` }, `Nhóm mục tiêu ${gName(dest)}`),
-      el("div", { class: "muted small" }, S.groups[slot.fromGroup].topic)));
+      el("span", { class: "chip", style: `--gc:${gColor(dest)}` }, `Nhóm mục tiêu ${gName(dest)}`),
+      el("div", { class: "muted small" }, slotTopic(S, slot))));
   });
   renderClock();
 }
+
+/* ---------- Kết quả trực tiếp kiểu Mentimeter (dùng chung GV & SV) ---------- */
+const LIVE = { timer: null, cards: new Map(), busy: false };
+function animateNum(node, to, digits = 1) {
+  const from = Number(node.dataset.v) || 0; node.dataset.v = to === null ? 0 : to;
+  if (to === null || isNaN(to)) { node.textContent = "–"; return; }
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const t0 = performance.now(), dur = reduce ? 0 : 900;
+  const step = now => {
+    const p = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - p, 3);
+    node.textContent = (from + (to - from) * e).toFixed(digits);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+/** Thẻ kết quả: điểm TB đếm lên, thanh số phiếu, thanh từng tiêu chí, (tuỳ chọn) góp ý ẩn danh */
+function liveCard(row, { big = false, comments = false, head = null } = {}) {
+  const score = el("b", { class: "num lc-num", "data-v": "0" }, "0.0");
+  const votesText = el("span", { class: "num" }, "0");
+  const votesBar = el("i");
+  const crits = el("div", { class: "lc-crits" });
+  const cm = comments ? el("div", { class: "lc-comments", "aria-live": "polite" }) : null;
+  const card = el("div", { class: "lcard" + (big ? " big" : ""), style: `--gc:${gColor(row.dest)}` },
+    head || el("div", { class: "lc-head" },
+      el("span", { class: "chip", style: `--gc:${gColor(row.fromGroup)}` }, `${gName(row.fromGroup)} → ${gName(row.dest)}`),
+      el("span", { class: "lc-votes" }, "👤 ", votesText)),
+    head ? el("div", { class: "lc-head" }, el("span", { class: "label" }, "Số phiếu"), el("span", { class: "lc-votes" }, "👤 ", votesText)) : null,
+    el("div", { class: "bar lc-vbar", "aria-hidden": "true" }, votesBar),
+    head ? null : el("div", { class: "lc-name" }, row.name),
+    head ? null : el("div", { class: "lc-topic muted small" }, row.topic),
+    el("div", { class: "lc-score" }, score, el("span", {}, "/ 10")),
+    crits, cm);
+  card._ui = { score, votesText, votesBar, crits, cm, critRows: [], seen: 0 };
+  return card;
+}
+function updateLiveCard(card, row) {
+  const u = card._ui;
+  u.votesText.textContent = `${row.n}/${row.expected}`;
+  u.votesBar.style.width = (row.expected ? Math.min(100, 100 * row.n / row.expected) : 0) + "%";
+  card.classList.toggle("full", row.expected > 0 && row.n >= row.expected);
+  animateNum(u.score, row.avg === null ? 0 : row.avg);
+  if (!u.critRows.length) {
+    row.crit.forEach(c => {
+      const fill = el("i"), val = el("em", { class: "num" }, "–");
+      u.crits.append(el("div", { class: "cb" }, el("span", { class: "cb-name" }, c.name), el("div", { class: "cb-track" }, fill), val));
+      u.critRows.push({ fill, val });
+    });
+  }
+  row.crit.forEach((c, i) => {
+    const r = u.critRows[i]; if (!r) return;
+    r.fill.style.width = (c.avg === null ? 0 : 100 * c.avg / c.max) + "%";
+    r.val.textContent = c.avg === null ? "–" : `${c.avg}/${c.max}`;
+  });
+  if (u.cm && row.comments) {
+    for (let i = u.seen; i < row.comments.length; i++) u.cm.prepend(el("p", { class: "lc-c" }, "“" + row.comments[i] + "”"));
+    u.seen = row.comments.length;
+  }
+}
+function startLive() { if (LIVE.timer) return; pollLive(); LIVE.timer = setInterval(pollLive, 3000); }
+function stopLive() { clearInterval(LIVE.timer); LIVE.timer = null; }
+async function pollLive() {
+  if (LIVE.busy || document.hidden || location.hash !== "#run" || !apiUrl() || !S.synced || !S.currentRound) return;
+  LIVE.busy = true;
+  try {
+    const r = await api("live", { sessionId: S.sessionId, round: S.currentRound });
+    if (r.ok && r.round === S.currentRound) renderLiveBoard(r.rows);
+  } catch {} finally { LIVE.busy = false; }
+}
+function renderLiveBoard(rows) {
+  const board = $("#liveBoard");
+  if (!LIVE.cards.size || [...LIVE.cards.keys()].some(id => !rows.some(r => r.presenterId === id))) {
+    board.replaceChildren(); LIVE.cards = new Map();
+    rows.forEach(r => { const c = liveCard(r); LIVE.cards.set(r.presenterId, c); board.append(c); });
+    board.style.setProperty("--cols", rows.length <= 8 ? Math.max(1, rows.length) : 4);
+    applyTranslations(board);
+  }
+  rows.forEach(r => { const c = LIVE.cards.get(r.presenterId); if (c) updateLiveCard(c, r); });
+  const n = rows.reduce((a, r) => a + r.n, 0), e = rows.reduce((a, r) => a + r.expected, 0);
+  setText($("#liveTotal"), `${n}/${e} phiếu`);
+  setText($("#liveLabel"), `Kết quả trực tiếp · lượt ${S.currentRound}`);
+}
+
 function studentUrl() {
   const u = new URL(location.href);
   u.hash = "score";
@@ -1463,7 +1707,7 @@ function fillGvPresenters() {
   (S.rotation[k] || []).forEach((slot, dest) => {
     if (!slot) return;
     const m = memberById(S, slot.presenterId);
-    ps.append(el("option", { value: m.id }, `${m.name} · ${S.groups[slot.fromGroup].topic} (tại ${gName(dest)})`));
+    ps.append(el("option", { value: m.id }, `${m.name} · ${slotTopic(S, slot)} (tại ${gName(dest)})`));
   });
 }
 async function submitGv() {
@@ -1490,10 +1734,11 @@ async function saveCfg() {
 }
 
 /* ---------- Điều hướng ---------- */
-const TABS = ["setup", "plan", "run", "results", "config"];
+const TABS = ["setup", "run", "results", "config"];
 function route() {
   const sess = AUTH.get();
-  const h = location.hash.replace("#", "");
+  let h = location.hash.replace("#", "");
+  if (h === "plan") h = "setup";                       // liên kết cũ
   $("#login").hidden = !!sess; $("#appWrap").hidden = !sess;
   if (!sess) { $("#teacher").hidden = true; $("#student").hidden = true; initLogin(); applyTranslations(); return; }
   if (sess.role === "student") { $("#teacher").hidden = true; $("#student").hidden = false; initStudent(); applyTranslations(); return; }
@@ -1503,7 +1748,7 @@ function route() {
   TABS.forEach(t => { $("#tab-" + t).hidden = t !== tab; });
   document.querySelectorAll("nav.tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
   if (tab === "run") { renderRun(); renderQr(); }
-  if (tab === "plan") renderPlan();
+  if (tab === "setup") renderPlan();
   if (tab === "results") renderResults();
   applyTranslations();
 }
@@ -1514,30 +1759,19 @@ function initTeacher() {
   teacherReady = true;
   bindSetupInputs();
   $("#apiUrl").value = store.get("api", CONFIG.API_URL);
-  // Rubric theo buổi
-  if (!S.criteriaText) S.criteriaText = CONFIG.PRESETS.mp;
-  const critBox = $("#criteria");
-  const applyCriteria = applyCriteriaFn = () => {
+  applyCriteriaFn = () => {
     const { list, error } = parseCriteria(S.criteriaText);
     if (error) return setStatus($("#critStatus"), error, "err");
     CONFIG.CRITERIA = list;
     const sum = round2(critTotal(list));
-    setStatus($("#critStatus"), `${list.length} tiêu chí, tổng ${sum} điểm` + (sum === 10 ? "." : ` → quy về thang 10.`), "ok");
+    setStatus($("#critStatus"), `${list.length} tiêu chí, tổng ${sum} điểm` + (sum === 10 ? "." : ` → quy về thang 10.`) + " Mỗi tiêu chí 4 mức: 100% · 75% · 50% · 25%.", "ok");
     if (typeof gvPicks !== "undefined" && $("#gvForm")) gvPicks = rubricForm($("#gvForm"));
   };
-  critBox.value = S.criteriaText;
-  critBox.addEventListener("input", () => { S.criteriaText = critBox.value; S.synced = false; renderHeader(); save(); applyCriteria(); });
-  $("#btnPresetMP").onclick = () => { S.criteriaText = critBox.value = CONFIG.PRESETS.mp; S.synced = false; renderHeader(); save(); applyCriteria(); };
-  $("#btnPresetDelivery").onclick = () => { S.criteriaText = critBox.value = CONFIG.PRESETS.delivery; S.synced = false; renderHeader(); save(); applyCriteria(); };
-  applyCriteria();
-  $("#btnRandomGroups").onclick = randomGroups;
-  $("#btnChosenGroups").onclick = useChosenGroups;
-  $("#btnShuffleNumbers").onclick = shuffleNumbers;
-  $("#btnShuffleTopics").onclick = shuffleTopics;
-  $("#btnApplyTopics").onclick = applyTopicsInOrder;
-  $("#btnSync").onclick = () => syncState(false);
+  $("#btnDraw").onclick = drawSession;
+  $("#btnRedraw").onclick = drawSession;
   $("#btnStart").onclick = startPause;
   $("#btnReset").onclick = resetTimer;
+  $("#btnOpenNow").onclick = finishPresenting;
   $("#btnNext").onclick = () => goRound(S.currentRound + 1);
   $("#btnPrev").onclick = () => goRound(S.currentRound - 1);
   $("#btnFs").onclick = () => {
@@ -1555,22 +1789,20 @@ function initTeacher() {
   $("#btnLoadAcc").onclick = loadAccounts;
   $("#btnSaveClass").onclick = saveClassForm;
   $("#btnNewClass").onclick = () => editClass(null);
-  $("#btnPullRoster").onclick = pullRoster;
   $("#btnGenCode").onclick = () => { $("#clsCode").value = "MP-" + Math.random().toString(36).slice(2, 7).toUpperCase(); };
   $("#classSelect").onchange = e => selectClass(e.target.value);
   $("#btnMinus").onclick = () => adjustMinutes(-1);
   $("#btnPlus").onclick = () => adjustMinutes(1);
   ["runPresentMin", "runQaMin"].forEach(id => $("#" + id).addEventListener("input", e => {
     const key = id === "runPresentMin" ? "presentMin" : "qaMin";
-    const v = Number(e.target.value); if (!(v >= 0)) return;
+    const v = Number(e.target.value); if (!(v > 0)) return;
     S[key] = v; $("#" + key).value = v; save();
-    if (!T.running && T.phase === "present" && (key === "presentMin")) resetTimer();
+    if (!T.running) resetTimer();
   }));
   $("#resSession").onchange = loadScores;
+  fillSetupInputs();
   loadClasses();
-  if (!S.groups.length) useChosenGroups();  // mở ra đã có phân công mẫu
-  else recompute();
-  renderHeader(); resetTimer(); renderGvSelectors();
+  recompute({ sync: false }); renderHeader(); resetTimer(); renderGvSelectors();
 }
 
 /* ======================= ĐĂNG NHẬP / ĐĂNG KÝ ======================= */
@@ -1714,14 +1946,9 @@ function selectClass(classId, quiet) {
   CLS.current = c; store.set("classId", classId); $("#classSelect").value = classId;
   let saved = store.get(stateKey(), null);
   if (!saved && first && store.get("state", null) && !store.get("legacyMoved", false)) { saved = store.get("state", null); store.set("legacyMoved", true); }
-  S = saved || freshState(c);
-  ["sessionName", "students", "topics", "groupCount", "rounds", "presentMin", "qaMin"].forEach(id => {
-    const key = { students: "studentsText", topics: "topicsText" }[id] || id; $("#" + id).value = S[key] ?? "";
-  });
-  $("#runPresentMin").value = S.presentMin; $("#runQaMin").value = S.qaMin;
-  if (!S.criteriaText) S.criteriaText = CONFIG.PRESETS.mp;
-  $("#criteria").value = S.criteriaText; applyCriteriaFn();
-  countStudents(); recompute(); renderHeader(); resetTimer(); renderGvSelectors();
+  S = upgradeState(saved, c);
+  fillSetupInputs();
+  recompute({ sync: false }); renderHeader(); resetTimer(); renderGvSelectors();
   SCORES = []; RES.sessionId = ""; renderResults(); loadResultSessions();
   $("#accTable").replaceChildren(); setStatus($("#accStatus"), "");
   renderClassTable();
@@ -1764,19 +1991,6 @@ async function saveClassForm() {
     await loadClasses(r.cls.classId);
   } catch (e) { setStatus(st, e.message || "Không lưu được.", "err"); }
 }
-async function pullRoster() {
-  const st = $("#setupStatus"); setStatus(st, "Đang lấy danh sách đăng ký…");
-  try {
-    if (!CLS.current) return setStatus(st, "Chưa chọn lớp (góc trên).", "err");
-    const r = await api("accounts", { classId: CLS.current.classId }); if (!r.ok) throw new Error(errText(r.error));
-    if (!r.rows.length) return setStatus(st, `Lớp ${CLS.current.name} chưa có SV nào đăng ký.`, "err");
-    const rows = r.rows.slice().sort((a, b) => (a.group - b.group) || String(a.name).localeCompare(String(b.name), "vi"));
-    S.studentsText = rows.map(x => `${x.studentId}, ${x.name}, ${x.group || ""}`).join("\n");
-    $("#students").value = S.studentsText; countStudents(); save();
-    useChosenGroups();
-  } catch (e) { setStatus(st, e.message || "Không lấy được danh sách.", "err"); }
-}
-
 /* ---------- GV: tài khoản SV ---------- */
 async function loadAccounts() {
   const st = $("#accStatus"); setStatus(st, "Đang tải…");
@@ -1802,13 +2016,33 @@ async function loadAccounts() {
 }
 
 /* ======================= TRANG SINH VIÊN ======================= */
-let ST = { state: null, me: null, poll: null, round: -1, picks: [], dirty: false, pendingState: null, historyRows: [], historyLoaded: false, lastSent: null };
+let ST = { state: null, me: null, poll: null, round: -1, picks: [], dirty: false, pendingState: null, historyRows: [], historyLoaded: false, lastSent: null,
+           live: null, liveCard: null };
+/* Một vòng hỏi máy chủ duy nhất: đang xem kết quả trực tiếp → 4 giây/lần ("live" trả kèm lượt hiện tại);
+   đang chờ mở phiếu → 5 giây; còn lại → 10 giây. */
 function initStudent() {
   const s = AUTH.get();
   ST.me = { id: s.id, name: s.name };
   $("#stSession").textContent = s.name + " · MSSV " + s.id;
   refreshStudent();
-  clearInterval(ST.poll); ST.poll = setInterval(pollState, 10000);
+  schedulePoll();
+}
+function schedulePoll() {
+  clearTimeout(ST.poll);
+  const st = ST.state, k = st ? Number(st.currentRound) : 0;
+  const waiting = k && Number(st.openRound || 0) < k;
+  const ms = ST.live ? 4000 : waiting ? 5000 : 10000;
+  ST.poll = setTimeout(async () => { await (ST.live ? pollLiveStudent() : pollState()); if (AUTH.get()) schedulePoll(); }, ms + Math.random() * 800);
+}
+async function pollLiveStudent() {
+  const s = AUTH.get(); if (!s || s.role !== "student" || !ST.live) return;
+  if (document.hidden) return;
+  try {
+    const r = await api("live", { sessionId: ST.live.sessionId, round: ST.live.round });
+    if (!r.ok) return;
+    if (r.sessionId !== ST.state.sessionId || r.currentRound !== Number(ST.state.currentRound)) { ST.live = null; return pollState(true); }
+    if (r.rows[0] && ST.liveCard && ST.liveCard.isConnected) updateLiveCard(ST.liveCard, r.rows[0]);
+  } catch {}
 }
 async function fetchState() {
   const r = await api("state", { classId: ST.classId || "" });
@@ -1838,9 +2072,10 @@ async function refreshStudent() {
     applyTranslations(box);
   }
 }
-async function pollState() {
+async function pollState(force) {
   const s = AUTH.get();
-  if (!s || s.role !== "student") { clearInterval(ST.poll); return; }
+  if (!s || s.role !== "student") { clearTimeout(ST.poll); return; }
+  if (document.hidden && !force) return;
   try {
     const state = await fetchState();
     if (!ST.state) { ST.state = state; renderStudent(); return; }
@@ -1902,7 +2137,7 @@ function renderStudentHistory() {
 }
 function renderStudent({ carry = null } = {}) {
   const st = ST.state, me = memberById(st, ST.me.id);
-  const box = $("#stMain"); box.replaceChildren(); ST.dirty = false;
+  const box = $("#stMain"); box.replaceChildren(); ST.dirty = false; ST.live = null; ST.liveCard = null;
   $("#stSession").textContent = st.sessionName;
   if (!me) { box.append(el("div", { class: "notice" }, "Buổi hiện tại không có MSSV của bạn.")); return; }
   ST.me = me;
@@ -1923,12 +2158,29 @@ function renderStudent({ carry = null } = {}) {
 
   const slots = st.rotation[String(k)] || [];
   const myTrip = slots.findIndex(s => s && String(s.presenterId).toLowerCase() === String(me.id).toLowerCase());
+  const open = st.openRound === undefined || Number(st.openRound) >= k;
   if (myTrip !== -1) {
+    const slotMine = slots[myTrip];
     box.append(el("div", { class: "visitor", style: `--gc:${gColor(myTrip)}` },
       el("span", { class: "label" }, `Lượt ${k} / ${st.rounds}`),
-      el("p", { class: "name" }, `Bạn đi trình bày ở bàn ${gName(myTrip)}`),
-      el("p", { class: "muted" }, `Chủ đề: ${g.topic}. Lượt này bạn không chấm điểm.`)));
-    box.append(refresh); return;
+      el("p", { class: "name" }, `Bạn trình bày ở bàn ${gName(myTrip)}`),
+      el("p", { class: "muted" }, `Chủ đề: ${slotTopic(st, slotMine)}. Lượt này bạn không chấm điểm.`)));
+    if (!open) {
+      box.append(el("div", { class: "listen", role: "status" },
+        el("p", { class: "big" }, "Chúc bạn trình bày tốt!"),
+        el("p", { class: "muted small" }, "Khi bạn trình bày xong, các bạn ở bàn sẽ chấm. Điểm sẽ hiện trực tiếp ở đây.")), refresh);
+      return;
+    }
+    // Kết quả trực tiếp cho người trình bày (kèm góp ý ẩn danh)
+    const row = { dest: myTrip, fromGroup: me.groupIndex, presenterId: me.id, name: me.name, topic: slotTopic(st, slotMine), n: 0,
+                  expected: st.groups[myTrip].members.filter(m => !slots.some(x => x && String(x.presenterId) === String(m.id))).length,
+                  avg: null, crit: (st.criteria || CONFIG.CRITERIA).map(c => ({ name: c.name, max: c.max, avg: null })), comments: [] };
+    const card = liveCard(row, { big: true, comments: true, head: el("div", { class: "lc-title" }, el("span", { class: "label" }, "Điểm của bạn · trực tiếp"), el("span", { class: "live-dot" }, "LIVE")) });
+    updateLiveCard(card, row);
+    box.append(card);
+    ST.liveCard = card; ST.live = { sessionId: st.sessionId, round: k };
+    pollLiveStudent(); schedulePoll();
+    return;
   }
   const slot = slots[me.groupIndex];
   if (!slot) { box.append(el("div", { class: "notice" }, `Lượt ${k}: không có khách đến bàn bạn.`), refresh); return; }
@@ -1937,13 +2189,13 @@ function renderStudent({ carry = null } = {}) {
     el("span", { class: "label" }, "Đang trình bày tại bàn bạn"),
     el("span", { class: "muted small" }, `Lượt ${k} / ${st.rounds} · khách từ bàn ${gName(slot.fromGroup)}`),
     el("p", { class: "name" }, p.name),
-    el("p", { class: "muted" }, "Chủ đề: " + st.groups[slot.fromGroup].topic)));
+    el("p", { class: "muted" }, "Chủ đề: " + slotTopic(st, slot))));
 
-  // Phiếu chấm chỉ mở khi còn 2 phút trình bày (GV mở) → SV phải nghe trước
-  if (st.openRound !== undefined && Number(st.openRound) < k) {
+  // Phiếu chấm chỉ mở khi bạn ấy trình bày xong → SV phải nghe hết trước
+  if (!open) {
     box.append(el("div", { class: "listen", role: "status" },
       el("p", { class: "big" }, "Hãy lắng nghe bạn trình bày."),
-      el("p", { class: "muted small" }, "Phiếu chấm sẽ tự mở khi còn 2 phút. Không cần tải lại trang.")));
+      el("p", { class: "muted small" }, "Phiếu chấm sẽ tự mở khi bạn ấy trình bày xong. Không cần tải lại trang.")));
     return;
   }
 
@@ -1974,11 +2226,24 @@ function renderStudent({ carry = null } = {}) {
       if (!r.ok) throw new Error(errText(r.error));
       ST.lastSent = { sessionId:st.sessionId, round:k, presenterId:p.id, total:r.total }; ST.dirty = false;
       setStatus(status, `Đã gửi ${r.total} điểm. Cảm ơn bạn!`, "ok");
+      showRaterLive();
       loadStudentHistory();
     } catch (e) { setStatus(status, e.message || "Gửi không được, thử lại.", "err"); }
     send.disabled = false;
   };
-  box.append(el("div", { class: "field" }, el("label", { for: "stComment" }, "Góp ý"), cmt), el("div", { class:"st-submitbar" }, send), status);
+  const liveBox = el("div", { id: "stLiveBox" });
+  box.append(el("div", { class: "field" }, el("label", { for: "stComment" }, "Góp ý"), cmt), el("div", { class:"st-submitbar" }, send), status, liveBox);
+  // Đã gửi phiếu → xem điểm của bàn mình chạy trực tiếp (không kèm góp ý)
+  function showRaterLive() {
+    if (ST.liveCard && ST.liveCard.isConnected) return;
+    const row = { dest: me.groupIndex, fromGroup: slot.fromGroup, presenterId: p.id, name: p.name, topic: slotTopic(st, slot), n: 0, expected: 0,
+                  avg: null, crit: CONFIG.CRITERIA.map(c => ({ name: c.name, max: c.max, avg: null })) };
+    const card = liveCard(row, { head: el("div", { class: "lc-title" }, el("span", { class: "label" }, "Cả bàn chấm bạn ấy · trực tiếp"), el("span", { class: "live-dot" }, "LIVE")) });
+    liveBox.replaceChildren(card); applyTranslations(liveBox);
+    ST.liveCard = card; ST.live = { sessionId: st.sessionId, round: k };
+    pollLiveStudent(); schedulePoll();
+  }
+  if (prev) showRaterLive();
 }
 
 /* ======================= KHỞI ĐỘNG ======================= */
