@@ -1394,13 +1394,18 @@ function adjustMinutes(delta) {
   if (T.running) T.endAt = Date.now() + T.remain * 1000;
   renderClock();
 }
+/** Gọi từ renderClock (4 lần/giây) → lỗi mạng thì thử lại sau 3 giây, không dội request.
+    Buổi chưa lưu: setState mang theo openRound nên lưu luôn buổi thay vì bỏ qua (trước đây SV bị kẹt ở “Hãy lắng nghe”). */
 async function openScoringNow() {
-  if (!S.currentRound || T.openedRound === S.currentRound) return;
-  T.openedRound = S.currentRound;
-  S.openRound = Math.max(S.openRound || 0, S.currentRound); save();
-  if (!apiUrl() || !S.synced) return;
-  try { const r = await api("openScoring", { sessionId: S.sessionId, round: S.currentRound }); if (!r.ok) T.openedRound = 0; }
-  catch { T.openedRound = 0; }
+  if (!S.currentRound || T.openedRound === S.currentRound || Date.now() < (T.openRetryAt || 0)) return;
+  const k = S.currentRound;
+  T.openedRound = k;
+  S.openRound = Math.max(S.openRound || 0, k); save();
+  if (!apiUrl()) return;
+  let ok = false;
+  try { ok = S.synced ? !!(await api("openScoring", { sessionId: S.sessionId, round: k })).ok : await syncState(true); }
+  catch { ok = false; }
+  if (!ok && T.openedRound === k) { T.openedRound = 0; T.openRetryAt = Date.now() + 3000; }
 }
 function resetTimer() {
   clearInterval(T.tick); T.running = false;

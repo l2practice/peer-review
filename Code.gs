@@ -8,6 +8,8 @@
  *   - Action "live": điểm trung bình chạy trực tiếp kiểu Mentimeter (GV: mọi bàn; SV trình bày: điểm của mình;
  *     SV đã chấm: điểm của khách tại bàn mình). Đọc từ CacheService, chỉ dựng lại từ Sheet khi cache trống.
  *   - Mã buổi có hậu tố ngẫu nhiên → bốc thăm lại / dạy lại cùng ngày không lẫn điểm.
+ * v4.1: submitScore / live chỉ đọc các dòng của buổi hiện tại (TextFinder) thay vì cả sheet Scores,
+ *   để cả lớp gửi phiếu cùng lúc sau phần trình bày mà không bị "Lock timeout"; cache lớp của SV 2 phút.
  *
  * CÀI ĐẶT / CẬP NHẬT:
  * 1. Mở Google Sheet → Tiện ích mở rộng → Apps Script → dán đè toàn bộ file này → Lưu.
@@ -84,7 +86,7 @@ function onOpen() {
 /* ================= HTTP ================= */
 
 function doGet(e) {
-  return json_({ ok: true, app: 'jigsaw', version: 4 });
+  return json_({ ok: true, app: 'jigsaw', version: 4.1 });
 }
 
 function doPost(e) {
@@ -201,13 +203,19 @@ function classInfo_(code) {
   return { ok: true, name: c.name, groups: groups };
 }
 
-function membershipsOf_(studentId) {
+/** SV gọi "state" mỗi 5–10 giây → cache 2 phút, khỏi đọc Classes + Members mỗi lần. fresh = bỏ qua cache. */
+const memKey_ = id => 'mem_' + normId_(id);
+function membershipsOf_(studentId, fresh) {
   const key = normId_(studentId);
+  const cache = CacheService.getScriptCache();
+  if (!fresh) { const hit = cache.get(memKey_(key)); if (hit) { try { return JSON.parse(hit); } catch (e) {} } }
   const classes = listClasses_();
-  return ensureSheet_(SH.members, MEM_HEADERS).getDataRange().getValues().slice(1)
+  const out = ensureSheet_(SH.members, MEM_HEADERS).getDataRange().getValues().slice(1)
     .filter(r => normId_(r[1]) === key)
     .map(r => { const c = classes.find(x => x.classId === String(r[0])); return c ? { classId: c.classId, name: c.name, group: Number(r[3]) || 0, status: c.status } : null; })
     .filter(Boolean);
+  cache.put(memKey_(key), JSON.stringify(out), 120);
+  return out;
 }
 
 function listMembers_(classId) {
@@ -226,7 +234,9 @@ function removeMember_(classId, studentId) {
   const sh = ensureSheet_(SH.members, MEM_HEADERS);
   const v = sh.getDataRange().getValues();
   for (let i = v.length - 1; i >= 1; i--) {
-    if (String(v[i][0]) === String(classId) && normId_(v[i][1]) === normId_(studentId)) { sh.deleteRow(i + 1); return { ok: true }; }
+    if (String(v[i][0]) === String(classId) && normId_(v[i][1]) === normId_(studentId)) {
+      sh.deleteRow(i + 1); CacheService.getScriptCache().remove(memKey_(studentId)); return { ok: true };
+    }
   }
   return { ok: false, error: 'Không tìm thấy SV trong lớp.' };
 }
@@ -246,7 +256,7 @@ function studentSignup_(b) {
   if (name.length < 3) return { ok: false, error: 'Nhập đầy đủ họ và tên.' };
   if (!(group >= 1 && group <= c.groups)) return { ok: false, error: 'Chọn nhóm.' };
   if (pw.trim().length < MIN_PW) return { ok: false, error: 'Mật khẩu phải có ít nhất 6 ký tự.' };
-  if (membershipsOf_(id).some(m => m.classId === c.classId)) return { ok: false, error: 'Bạn đã ở trong lớp này. Hãy đăng nhập.' };
+  if (membershipsOf_(id, true).some(m => m.classId === c.classId)) return { ok: false, error: 'Bạn đã ở trong lớp này. Hãy đăng nhập.' };
   if (c.maxPerGroup && (groupCounts_(c.classId)[group] || 0) >= c.maxPerGroup) return { ok: false, error: 'Nhóm ' + group + ' đã đủ người. Chọn nhóm khác.' };
   const ash = ensureSheet_(SH.accounts, ACC_HEADERS);
   const hit = findRow_(ash, 0, id);
@@ -257,6 +267,7 @@ function studentSignup_(b) {
     ash.appendRow([id, name, hash_(salt, pw), salt, new Date(), new Date(), '']);
   }
   ensureSheet_(SH.members, MEM_HEADERS).appendRow([c.classId, id, name, group, new Date()]);
+  CacheService.getScriptCache().remove(memKey_(id));
   return loginResult_('student', { id: hit ? String(hit.values[0]) : id, name: hit ? hit.values[1] : name });
 }
 
@@ -467,14 +478,16 @@ function submitScore_(b, role, ctx) {
     JSON.stringify(detail), total, String(b.comment || '').slice(0, 300), role
   ];
 
+  // Chỉ đọc khối dòng của buổi này (không đọc cả sheet điểm của học kỳ) → giữ khoá ngắn khi cả lớp gửi cùng lúc
   const sh = ensureSheet_(SH.scores, SCORE_HEADERS);
-  const values = sh.getDataRange().getValues();
+  const blk = sessionBlock_(sh, st.sessionId);
+  const values = blk.values;
   let updated = false;
-  for (let i = 1; i < values.length; i++) {
+  for (let i = 0; i < values.length; i++) {
     const v = values[i];
     if (v[COL.sessionId] === st.sessionId && Number(v[COL.round]) === round &&
         String(v[COL.raterId]) === String(rater.id) && String(v[COL.presenterId]) === String(presenter.id)) {
-      sh.getRange(i + 1, 1, 1, row.length).setValues([row]);
+      sh.getRange(blk.start + i, 1, 1, row.length).setValues([row]);
       values[i] = row; updated = true;
       break;
     }
@@ -492,11 +505,25 @@ function putLive_(sid, round, agg) {
   try { CacheService.getScriptCache().put(liveKey_(sid, round), JSON.stringify(agg), 21600); } catch (e) {}
 }
 
-/** { presenterId(normalized): { n, sum, c:[tổng theo tiêu chí], cm:[góp ý], r:[người đã chấm] } } – chỉ phiếu SV */
+/** Các dòng điểm của một buổi: { start: số dòng (1-based) của values[0], values } (không có dòng tiêu đề).
+ *  TextFinder tìm trên cột sessionId ở phía Sheet; chỉ đọc khối từ dòng đầu đến dòng cuối của buổi. */
+function sessionBlock_(sh, sid) {
+  const last = sh.getLastRow();
+  if (last < 2 || !sid) return { start: last + 1, values: [] };
+  const hits = sh.getRange(2, COL.sessionId + 1, last - 1, 1)
+    .createTextFinder(String(sid)).matchEntireCell(true).matchCase(true).findAll();
+  if (!hits.length) return { start: last + 1, values: [] };
+  let start = Infinity, end = 0;
+  hits.forEach(r => { const n = r.getRow(); if (n < start) start = n; if (n > end) end = n; });
+  return { start: start, values: sh.getRange(start, 1, end - start + 1, SCORE_HEADERS.length).getValues() };
+}
+
+/** { presenterId(normalized): { n, sum, c:[tổng theo tiêu chí], cm:[góp ý], r:[người đã chấm] } } – chỉ phiếu SV.
+ *  values: các dòng điểm, không có dòng tiêu đề. */
 function buildLive_(st, round, values) {
   const crit = st.criteria || [];
   const out = {};
-  for (let i = 1; i < values.length; i++) {
+  for (let i = 0; i < values.length; i++) {
     const v = values[i];
     if (v[COL.sessionId] !== st.sessionId || Number(v[COL.round]) !== round || v[COL.role] !== 'peer') continue;
     const pid = normId_(v[COL.presenterId]);
@@ -512,11 +539,19 @@ function buildLive_(st, round, values) {
 }
 
 function getLive_(st, round) {
-  const hit = CacheService.getScriptCache().get(liveKey_(st.sessionId, round));
-  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
-  const agg = buildLive_(st, round, ensureSheet_(SH.scores, SCORE_HEADERS).getDataRange().getValues());
-  putLive_(st.sessionId, round, agg);
-  return agg;
+  const cache = CacheService.getScriptCache(), key = liveKey_(st.sessionId, round);
+  const read = () => { const hit = cache.get(key); if (hit) { try { return JSON.parse(hit); } catch (e) {} } return null; };
+  let agg = read();
+  if (agg) return agg;
+  // Cache trống: dựng lại từ Sheet. Phải giữ khoá, nếu không một phiếu gửi đúng lúc này có thể bị bản cũ ghi đè trong cache.
+  const lock = LockService.getScriptLock();
+  const locked = lock.tryLock(5000);
+  try {
+    if (locked && (agg = read())) return agg;
+    agg = buildLive_(st, round, sessionBlock_(ensureSheet_(SH.scores, SCORE_HEADERS), st.sessionId).values);
+    if (locked) putLive_(st.sessionId, round, agg);
+    return agg;
+  } finally { if (locked) lock.releaseLock(); }
 }
 
 /** GV: mọi người trình bày của lượt. SV trình bày: điểm của mình (kèm góp ý ẩn danh).
