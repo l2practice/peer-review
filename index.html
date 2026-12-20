@@ -453,20 +453,48 @@ details.adv summary { cursor: pointer; font-weight: 600; color: var(--muted); }
 body.fs .lcard { --g1: #9fb4cc; --g2: #e08a6e; --g3: #ffb162; --g4: #8db59a; --g5: #b9a1da; --g6: #8fb8d9; --g7: #d99ab3; --g8: #c9c1b1; background: #233142; color: #eee9df; border-color: #3d4d62; border-top-color: var(--gc); }
 body.fs .lcard .muted, body.fs .lc-score span { color: #c9c1b1; }
 body.fs .cb-track { background: #1b2632; }
+/* ---------- v4.2: khi đang chấm, màn chiếu là biểu đồ cột kiểu Mentimeter; đồng hồ thu gọn thành dải trên cùng ---------- */
+body.scoring #tab-run .stage { display: block; height: auto; }
+body.scoring #tab-run .stage > .qrbox { display: none; }
+body.scoring #tab-run .stage > .stack:first-child { display: flex; flex-direction: column; gap: 12px; }
+body.scoring .clock { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 14px; padding: 10px 18px; text-align: left; border-radius: 18px; }
+body.scoring .clock .round { order: 1; font-size: 1.25rem; }
+body.scoring .clock .phase { order: 2; font-size: 1rem; padding: 4px 14px; }
+body.scoring .clock > .row:not(.timeset) { order: 3; flex: 1 1 auto; justify-content: flex-start !important; gap: 8px; }
+body.scoring .clock > .row:not(.timeset) button { min-height: 36px; padding: 6px 12px; font-size: .9rem; }
+body.scoring .clock .time { order: 4; margin-left: auto; font-size: clamp(2.2rem, 5.5vh, 3.4rem); line-height: 1; letter-spacing: -.04em; }
+body.scoring .clock .bar { order: 5; flex: 1 1 100%; height: 4px; }
+body.scoring .clock .timeset, body.scoring #runStatus { display: none; }
+body.scoring #liveWrap { display: flex; flex-direction: column; gap: 10px; padding: clamp(14px, 2vw, 26px); border-radius: 22px; background: #1b2632; color: #eee9df; box-shadow: 0 24px 60px rgba(27, 38, 50, .28);
+  --g1: #9fb4cc; --g2: #e08a6e; --g3: #ffb162; --g4: #8db59a; --g5: #b9a1da; --g6: #8fb8d9; --g7: #d99ab3; --g8: #c9c1b1; }
+body.scoring #liveWrap .label { color: #c9c1b1; font-size: .95rem; }
+body.scoring #liveTotal { color: #c9c1b1; font-size: .95rem; }
+.m-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.m-head .label { margin: 0; flex: 1 1 auto; }
+.m-head button, .m-head button.primary { min-height: 40px; background: #ffb162; color: #1b2632; border-color: #ffb162; font-weight: 800; }
+.menti { position: relative; height: clamp(320px, 62vh, 720px); --n: 6; }
+.m-col { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% / var(--n)); padding: 0 clamp(6px, 1.1vw, 18px); display: flex; flex-direction: column; transition: left .9s cubic-bezier(.2,.8,.2,1); }
+.m-plot { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; border-bottom: 2px solid #3d4d62; }
+.m-score { text-align: center; font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 6.5vh, 4.4rem); line-height: 1.15; letter-spacing: -.03em; color: var(--gc); font-variant-numeric: tabular-nums; }
+.m-bar { height: calc((100% - 5.6rem) * var(--h, 0)); min-height: 6px; border-radius: 16px 16px 4px 4px; background: linear-gradient(180deg, color-mix(in srgb, var(--gc), #fff 18%), var(--gc)); transition: height 1.1s cubic-bezier(.2,.8,.2,1), box-shadow .6s; }
+.m-foot { display: grid; justify-items: center; gap: 3px; padding-top: 10px; text-align: center; min-width: 0; }
+.m-name { font-family: var(--display); font-size: clamp(.95rem, 2.3vh, 1.35rem); line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-topic { font-size: clamp(.72rem, 1.6vh, .9rem); color: #c9c1b1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-votes { margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: #2c3b4d; font-weight: 800; font-size: clamp(.8rem, 1.9vh, 1.05rem); }
+.m-col.full .m-votes { background: color-mix(in srgb, var(--gc) 35%, #2c3b4d); }
+.m-rank { min-height: 0; font-weight: 800; font-size: clamp(1rem, 2.6vh, 1.5rem); color: var(--gc); }
+.m-rank:empty { display: none; }
+.m-col.first .m-bar { box-shadow: 0 0 0 3px #ffb162, 0 0 46px rgb(255 177 98 / .55); }
+@media (prefers-reduced-motion: reduce) { .m-col, .m-bar { transition: none; } }
+/* Toàn màn hình: biểu đồ lấp đầy phần còn lại của màn hình */
 @media (min-width: 761px) {
-  body.fs.scoring #tab-run .stage { grid-template-areas: "clock clock" "movers movers"; grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
-  body.fs.scoring #tab-run .stage > .qrbox { display: none; }
-  body.fs.scoring .clock { grid-template-columns: auto auto 1fr; justify-items: start; align-items: center; text-align: left; }
-  body.fs.scoring .clock .time { font-size: clamp(3rem, 12vh, 7rem); }
-  body.fs.scoring .clock .bar, body.fs.scoring .clock .timeset { grid-column: 1 / -1; }
-  body.fs.scoring .clock > .row:not(.timeset) { grid-column: 1 / -1; }
-  body.fs.scoring #liveWrap { min-height: 0; overflow: auto; }
-  body.fs.scoring .live-board { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 10px; }
-  body.fs.scoring .clock .timeset { display: none; }
-  body.fs.scoring .lcard { padding: 12px 14px; gap: 6px; }
-  body.fs.scoring .lc-name { font-size: 1rem; }
-  body.fs.scoring .cb { font-size: .74rem; } body.fs.scoring .cb-track { height: 7px; }
-  body.fs.scoring .lc-num { font-size: clamp(2.6rem, 8vh, 4.6rem); }
+  body.fs.scoring #tab-run .stage, body.fs.scoring #tab-run .stage > .stack:first-child { height: 100%; min-height: 0; }
+  body.fs.scoring #liveWrap { flex: 1 1 auto; min-height: 0; }
+  body.fs.scoring .menti { flex: 1 1 auto; height: auto; min-height: 0; }
+}
+@media (max-width: 760px) {
+  .m-topic { display: none; }
+  .menti { height: 52vh; }
 }
 </style>
 </head>
@@ -681,11 +709,12 @@ body.fs .cb-track { background: #1b2632; }
           <div class="movers" id="movers"></div>
         </div>
         <div id="liveWrap" hidden>
-          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <div class="m-head">
             <p class="label" id="liveLabel">Kết quả trực tiếp</p>
             <span class="live-dot" id="liveTotal"></span>
+            <button type="button" class="primary" id="btnRank" hidden>Xếp hạng</button>
           </div>
-          <div class="live-board" id="liveBoard"></div>
+          <div class="menti" id="liveBoard" role="img" aria-label="Biểu đồ cột điểm trung bình của từng người trình bày"></div>
         </div>
       </div>
       <div class="qrbox">
@@ -879,6 +908,7 @@ const EN = {
   "Số phiếu":"Ratings","TB đồng đẳng":"Peer average","Nhóm":"Group","Họ tên":"Name","Chủ đề":"Topic","Lượt":"Round","Không nghe":"Not heard","GV":"Teacher","Điểm MP":"Micro-present score"
 };
 Object.assign(EN, {
+  "Xếp hạng":"Rank","Thứ tự bàn":"Table order","Biểu đồ cột điểm trung bình của từng người trình bày":"Bar chart of each presenter's average score",
   "Tiến độ chấm":"Rating progress","Bản nháp điểm của bạn vẫn được giữ.":"Your rating draft is saved.","Sang lượt mới, hãy kiểm tra lại các mức điểm trước khi gửi cho người trình bày mới.":"When you move to the new round, review the saved levels before sending them for the new presenter.","Sang lượt mới, giữ lựa chọn":"Move to new round and keep choices",
   "Đã xếp":"Assigned "," SV vào ":" students to "," nhóm theo lựa chọn của SV; ":" groups as selected; "," lượt (mỗi nhóm nghe đủ ":" rounds (each group hears all "," chủ đề còn lại).":" remaining topics).",
   "Đã chia ngẫu nhiên ":"Randomly assigned "," thành ":" into "," nhóm. Xem tab Phân công.":" groups. See Plan.","Đã xáo số thứ tự trong từng nhóm.":"Shuffled presenter order within each group.","Đã bốc thăm chủ đề cho các nhóm.":"Randomly assigned topics to groups.","Đã gán chủ đề theo thứ tự N1, N2…":"Assigned topics in N1, N2… order.",
@@ -1449,13 +1479,14 @@ function renderClock() {
   $("#moversWrap").hidden = open; $("#liveWrap").hidden = !open;
   document.body.classList.toggle("scoring", open);
   if (open) { openScoringNow(); startLive(); } else stopLive();
+  updateRankBtn();
 }
 async function goRound(k) {
   const next = Math.max(0, Math.min(k, S.roundsEff));
   if (next === S.currentRound && k !== 0) return;
   S.currentRound = next; save();
   T.openedRound = (S.openRound || 0) >= S.currentRound ? S.currentRound : 0;
-  LIVE.cards = new Map();
+  LIVE.cards = new Map(); LIVE.ranked = false; LIVE.allIn = false; $("#liveBoard").replaceChildren();
   resetTimer(); renderRun();
   if (apiUrl() && S.synced) {
     try {
@@ -1484,7 +1515,7 @@ function renderRun() {
 }
 
 /* ---------- Kết quả trực tiếp kiểu Mentimeter (dùng chung GV & SV) ---------- */
-const LIVE = { timer: null, cards: new Map(), busy: false };
+const LIVE = { timer: null, cards: new Map(), busy: false, ranked: false, allIn: false };
 function animateNum(node, to, digits = 1) {
   const from = Number(node.dataset.v) || 0; node.dataset.v = to === null ? 0 : to;
   if (to === null || isNaN(to)) { node.textContent = "–"; return; }
@@ -1550,16 +1581,61 @@ async function pollLive() {
     if (r.ok && r.round === S.currentRound) renderLiveBoard(r.rows);
   } catch {} finally { LIVE.busy = false; }
 }
+/* Màn chiếu GV: biểu đồ cột dọc kiểu Mentimeter. Mỗi người trình bày một cột màu theo nhóm của họ,
+   cột cao theo điểm TB (thang 10), số điểm lớn trên đỉnh, số phiếu dưới chân.
+   Cột đặt tuyệt đối theo vị trí (left) → bấm “Xếp hạng” các cột trượt sang chỗ mới theo điểm. */
+function mentiCol(r) {
+  const score = el("b", { class: "num m-score", "data-v": "0" }, "–");
+  const bar = el("div", { class: "m-bar" });
+  const votes = el("span", { class: "m-votes num" }, "");
+  const rank = el("span", { class: "m-rank num" }, "");
+  const col = el("div", { class: "m-col", style: `--gc:${gColor(r.fromGroup)}` },
+    el("div", { class: "m-plot" }, score, bar),
+    el("div", { class: "m-foot" }, rank,
+      el("b", { class: "m-name" }, r.name),
+      el("span", { class: "m-topic" }, `${gName(r.fromGroup)} → ${gName(r.dest)} · ${r.topic}`),
+      votes));
+  col._ui = { score, bar, votes, rank };
+  return col;
+}
+function updateMentiCol(col, r) {
+  const u = col._ui; col._row = r;
+  u.votes.textContent = `👤 ${r.n}/${r.expected}`;
+  col.classList.toggle("full", r.expected > 0 && r.n >= r.expected);
+  col.style.setProperty("--h", r.avg === null ? 0 : Math.max(0, Math.min(1, r.avg / 10)));
+  if (Number(u.score.dataset.v) !== (r.avg ?? 0) || u.score.textContent === "–") animateNum(u.score, r.avg);
+}
+function layoutMenti() {
+  const cols = [...LIVE.cards.values()], n = cols.length;
+  const order = LIVE.ranked ? cols.slice().sort((a, b) => (b._row?.avg ?? -1) - (a._row?.avg ?? -1)) : cols;
+  order.forEach((c, i) => {
+    c.style.left = (100 * i / n) + "%";
+    const scored = c._row && c._row.avg !== null;
+    c._ui.rank.textContent = LIVE.ranked && scored ? (i === 0 ? "🏆 1" : "#" + (i + 1)) : "";
+    c.classList.toggle("first", LIVE.ranked && i === 0 && scored);
+  });
+  $("#liveBoard").classList.toggle("ranked", !!LIVE.ranked);
+  updateRankBtn();
+}
+/** Nút “Xếp hạng” hiện khi đã chấm xong: hết giờ hỏi đáp, hoặc bàn nào cũng đủ phiếu */
+function updateRankBtn() {
+  const b = $("#btnRank"); if (!b) return;
+  b.hidden = !LIVE.cards.size || !(LIVE.ranked || LIVE.allIn || T.phase === "done");
+  setText(b, LIVE.ranked ? "Thứ tự bàn" : "Xếp hạng");
+}
+function toggleRank() { LIVE.ranked = !LIVE.ranked; layoutMenti(); }
 function renderLiveBoard(rows) {
   const board = $("#liveBoard");
-  if (!LIVE.cards.size || [...LIVE.cards.keys()].some(id => !rows.some(r => r.presenterId === id))) {
-    board.replaceChildren(); LIVE.cards = new Map();
-    rows.forEach(r => { const c = liveCard(r); LIVE.cards.set(r.presenterId, c); board.append(c); });
-    board.style.setProperty("--cols", rows.length <= 8 ? Math.max(1, rows.length) : 4);
+  if (!LIVE.cards.size || LIVE.cards.size !== rows.length || [...LIVE.cards.keys()].some(id => !rows.some(r => r.presenterId === id))) {
+    board.replaceChildren(); LIVE.cards = new Map(); LIVE.ranked = false;
+    rows.forEach(r => { const c = mentiCol(r); LIVE.cards.set(r.presenterId, c); board.append(c); });
+    board.style.setProperty("--n", Math.max(1, rows.length));
     applyTranslations(board);
   }
-  rows.forEach(r => { const c = LIVE.cards.get(r.presenterId); if (c) updateLiveCard(c, r); });
+  rows.forEach(r => { const c = LIVE.cards.get(r.presenterId); if (c) updateMentiCol(c, r); });
   const n = rows.reduce((a, r) => a + r.n, 0), e = rows.reduce((a, r) => a + r.expected, 0);
+  LIVE.allIn = e > 0 && rows.every(r => r.n >= r.expected);
+  layoutMenti();
   setText($("#liveTotal"), `${n}/${e} phiếu`);
   setText($("#liveLabel"), `Kết quả trực tiếp · lượt ${S.currentRound}`);
 }
@@ -1775,6 +1851,7 @@ function initTeacher() {
   $("#btnDraw").onclick = drawSession;
   $("#btnRedraw").onclick = drawSession;
   $("#btnStart").onclick = startPause;
+  $("#btnRank").onclick = toggleRank;
   $("#btnReset").onclick = resetTimer;
   $("#btnOpenNow").onclick = finishPresenting;
   $("#btnNext").onclick = () => goRound(S.currentRound + 1);
