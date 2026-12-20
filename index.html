@@ -235,10 +235,15 @@ input, textarea, select { border-color: var(--line); }
 #tab-setup > .panel:nth-child(3) { background: var(--butter); }
 #tab-plan > .panel:nth-child(2) { background: var(--coral); }
 #tab-plan > .panel:nth-child(3) { background: var(--mint); }
-#tab-results > .panel:first-child { background: #1b2632; color: #eee9df; border: 0; }
-#tab-results > .panel:first-child .muted { color: #c9c1b1; }
-#tab-results > .panel:nth-child(2) { background: var(--coral); }
-#tab-results > .panel:nth-child(3) { background: var(--butter); }
+/* v4.3: các khối ít dùng thu gọn được; trang SV: chân trang chọn ngôn ngữ/giao diện */
+details.adv-panel > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+details.adv-panel > summary::-webkit-details-marker { display: none; }
+details.adv-panel > summary h2 { margin: 0; }
+details.adv-panel > summary h2::before { content: "▸ "; color: var(--muted); }
+details.adv-panel[open] > summary h2::before { content: "▾ "; }
+.st-foot { justify-content: center; margin-top: 18px; opacity: .85; }
+.st-foot select { width: auto; min-width: 0; }
+.st-me .row { gap: 14px; }
 .student { padding-top: 8px; }
 .student .panel { box-shadow: var(--shadow-soft); }
 .visitor { background: var(--mint); border-top: 0; }
@@ -582,21 +587,13 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
     <div class="toolbar-controls" aria-label="Giao diện">
       <label class="sr-only" for="classSelect">Lớp đang dạy</label>
       <select id="classSelect" class="class-select" aria-label="Lớp đang dạy"><option value="">Đang tải lớp…</option></select>
-      <label class="sr-only" for="languageSelect">Ngôn ngữ</label>
-      <select id="languageSelect" aria-label="Ngôn ngữ">
-        <option value="vi">Tiếng Việt</option><option value="en">English</option>
-      </select>
-      <label class="sr-only" for="themeSelect">Giao diện sáng tối</label>
-      <select id="themeSelect" aria-label="Giao diện sáng tối">
-        <option value="auto">Theo thiết bị</option><option value="light">Sáng</option><option value="dark">Tối</option>
-      </select>
       <button type="button" class="ghost" data-logout>Đăng xuất</button>
     </div>
     <nav class="tabs" aria-label="Các bước">
       <a href="#setup" data-tab="setup">1. Buổi học</a>
       <a href="#run" data-tab="run">2. Trình chiếu</a>
       <a href="#results" data-tab="results">3. Kết quả</a>
-      <a href="#config" data-tab="config">Lớp &amp; cài đặt</a>
+      <a href="#config" data-tab="config">⚙ Lớp &amp; cài đặt</a>
     </nav>
   </header>
 
@@ -604,7 +601,7 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
   <section id="tab-setup" class="stack" hidden>
     <div class="panel setup-main">
       <div class="row" style="justify-content:space-between">
-        <h2>Tạo buổi thuyết trình</h2>
+        <h2>Buổi mới</h2>
         <span class="sync-chip" id="syncChip">Chưa tạo buổi</span>
       </div>
 
@@ -612,10 +609,10 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
         <span class="flabel">Kiểu thuyết trình</span>
         <div class="mode-cards" role="radiogroup" aria-label="Kiểu thuyết trình">
           <button type="button" class="mode-card" data-mode="jigsaw" role="radio">
-            <b>Jigsaw</b><span>Mỗi nhóm một chủ đề. Mỗi lượt, một bạn của mỗi nhóm sang bàn khác trình bày; sau các lượt, bàn nào cũng nghe đủ chủ đề.</span>
+            <b>Jigsaw</b><span>Mỗi nhóm 1 chủ đề, xoay vòng sang các bàn.</span>
           </button>
           <button type="button" class="mode-card" data-mode="ab" role="radio">
-            <b>Hai dãy A – B</b><span>Chỉ 2 chủ đề. Mỗi nhóm dãy A cử một bạn sang một bàn dãy B (bốc thăm) trình bày chủ đề 1; dãy B cử sang dãy A trình bày chủ đề 2.</span>
+            <b>Hai dãy A – B</b><span>2 chủ đề: dãy A sang dãy B, dãy B sang dãy A.</span>
           </button>
         </div>
       </div>
@@ -629,7 +626,7 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
       <p class="muted small" id="roundsHelp"></p>
 
       <div class="field" id="topicsJigsaw">
-        <label for="topics">Chủ đề (mỗi dòng một chủ đề, theo thứ tự N1, N2…)</label>
+        <label for="topics">Chủ đề — mỗi dòng một chủ đề (dòng 1 → N1, dòng 2 → N2…)</label>
         <textarea id="topics" style="min-height:130px"></textarea>
         <label class="check"><input type="checkbox" id="shuffleTopicsChk"> Bốc thăm chủ đề cho các nhóm</label>
       </div>
@@ -653,7 +650,7 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
         <button class="primary big-btn" id="btnDraw" type="button">Bốc thăm &amp; tạo buổi</button>
         <span class="status" id="setupStatus"></span>
       </div>
-      <p class="muted small">Ứng dụng tự lấy danh sách SV đã đăng ký vào lớp (theo nhóm SV đã chọn), xáo thứ tự trong nhóm, phân công từng lượt và lưu lên Google Sheet. Sửa chủ đề, rubric, thời gian sau đó cũng tự lưu.</p>
+      <p class="muted small">Lấy danh sách SV đã đăng ký, chia lượt và tự lưu lên Google Sheet.</p>
 
       <details class="adv">
         <summary>Tuỳ chọn nâng cao</summary>
@@ -677,11 +674,15 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
         </div>
       </div>
       <p class="muted small" id="planRule"></p>
-      <div class="groups" id="groupCards"></div>
       <h3>Ai đi đâu ở từng lượt</h3>
       <div class="tablebox"><table id="rotTable"></table></div>
-      <h3>Mỗi bàn nghe gì</h3>
-      <div class="tablebox"><table id="hearTable"></table></div>
+      <details class="adv">
+        <summary>Xem chi tiết: thành viên từng nhóm · mỗi bàn nghe gì</summary>
+        <div class="stack" style="margin-top:12px">
+          <div class="groups" id="groupCards"></div>
+          <div class="tablebox"><table id="hearTable"></table></div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -695,18 +696,17 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
           <div class="time" id="runTime">06:00</div>
           <div class="bar" aria-hidden="true"><i id="runBar"></i></div>
           <div class="row timeset" style="justify-content:center">
-            <label class="tfield" for="runPresentMin">Trình bày <input id="runPresentMin" type="number" min="0.5" max="60" step="0.5"> phút</label>
-            <label class="tfield" for="runQaMin">Hỏi đáp &amp; chấm <input id="runQaMin" type="number" min="1" max="30" step="0.5"> phút</label>
+            <input id="runPresentMin" type="hidden"><input id="runQaMin" type="hidden">
             <button type="button" id="btnMinus" title="Bớt 1 phút ở giai đoạn đang chạy">−1 phút</button>
             <button type="button" id="btnPlus" title="Thêm 1 phút ở giai đoạn đang chạy">+1 phút</button>
             <button type="button" id="btnReset">Đặt lại giờ</button>
           </div>
           <div class="row" style="justify-content:center">
-            <button id="btnPrev">◀ Lượt trước</button>
+            <button id="btnPrev" title="Lượt trước">◀</button>
             <button class="primary" id="btnStart">Bắt đầu</button>
-            <button id="btnOpenNow" title="Người trình bày đã nói xong: mở phiếu chấm ngay">Trình bày xong → mở chấm</button>
-            <button class="primary" id="btnNext">Lượt tiếp ▶</button>
-            <button id="btnFs">Toàn màn hình</button>
+            <button class="primary" id="btnOpenNow" title="Người trình bày đã nói xong: mở phiếu chấm ngay">Mở chấm</button>
+            <button id="btnNext">Lượt tiếp ▶</button>
+            <button id="btnFs" title="Toàn màn hình">⛶</button>
           </div>
           <p class="status" id="runStatus"></p>
         </div>
@@ -732,43 +732,37 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
     </div>
   </section>
 
-  <!-- 4. Kết quả -->
+  <!-- 3. Kết quả -->
   <section id="tab-results" class="stack" hidden>
     <div class="panel">
       <div class="row" style="justify-content:space-between">
-        <h2>Điểm micro-present</h2>
+        <h2>Điểm</h2>
         <div class="row">
           <label class="sr-only" for="resSession">Chọn buổi</label>
           <select id="resSession" aria-label="Chọn buổi" style="min-width:240px"><option value="">Buổi hiện tại</option></select>
-          <button class="primary" id="btnLoadScores">Tải điểm</button>
+          <button id="btnLoadScores" title="Tải lại điểm">↻</button>
           <button id="btnCsv">Xuất CSV</button>
           <span class="status" id="resStatus"></span>
         </div>
       </div>
-      <p class="muted small">Điểm MP = 60% trung bình điểm đồng đẳng + 40% điểm GV (nếu GV có chấm người đó; nếu không, lấy 100% điểm đồng đẳng). Thang 10.</p>
+      <p class="muted small">Điểm = 60% TB bạn chấm + 40% GV (chưa có điểm GV thì lấy 100% bạn chấm). Thang 10.</p>
       <div class="tablebox"><table id="resTable"></table></div>
     </div>
-    <div class="panel">
-      <h2>Số phiếu theo lượt</h2>
-      <div class="tablebox"><table id="countTable"></table></div>
-    </div>
-    <div class="panel">
-      <h2>GV chấm xác suất</h2>
-      <div class="row">
-        <div class="field" style="min-width:120px"><label for="gvRound">Lượt</label><select id="gvRound"></select></div>
-        <div class="field" style="flex:1;min-width:220px"><label for="gvPresenter">Người trình bày</label><select id="gvPresenter"></select></div>
+    <details class="panel adv-panel">
+      <summary><h2>GV chấm thêm</h2><span class="muted small">chọn lượt, người trình bày rồi chấm</span></summary>
+      <div class="stack" style="margin-top:12px">
+        <div class="row">
+          <div class="field" style="min-width:120px"><label for="gvRound">Lượt</label><select id="gvRound"></select></div>
+          <div class="field" style="flex:1;min-width:220px"><label for="gvPresenter">Người trình bày</label><select id="gvPresenter"></select></div>
+        </div>
+        <div id="gvForm" class="stack"></div>
+        <div class="row"><button class="primary" id="btnGvSubmit">Lưu điểm GV</button><span class="status" id="gvStatus"></span></div>
       </div>
-      <div id="gvForm" class="stack"></div>
-      <div class="row"><button class="primary" id="btnGvSubmit">Lưu điểm GV</button><span class="status" id="gvStatus"></span></div>
-    </div>
-    <div class="panel">
-      <div class="row" style="justify-content:space-between">
-        <h2>Tài khoản sinh viên</h2>
-        <div class="row"><button id="btnLoadAcc">Tải danh sách</button><span class="status" id="accStatus"></span></div>
-      </div>
-      <p class="muted small">Danh sách SV đã đăng ký vào <b>lớp đang chọn</b>. SV quên mật khẩu: bấm “Đặt lại mật khẩu” → mật khẩu tạm là chính MSSV; SV đăng nhập sẽ được yêu cầu đổi mật khẩu.</p>
-      <div class="tablebox"><table id="accTable"></table></div>
-    </div>
+    </details>
+    <details class="panel adv-panel">
+      <summary><h2>Số phiếu theo lượt</h2><span class="muted small">kiểm tra bàn nào còn thiếu phiếu</span></summary>
+      <div class="tablebox" style="margin-top:12px"><table id="countTable"></table></div>
+    </details>
   </section>
 
   <!-- Cài đặt -->
@@ -778,10 +772,10 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
         <h2>Lớp học của tôi</h2>
         <button type="button" class="primary" id="btnNewClass">+ Tạo lớp mới</button>
       </div>
-      <p class="muted small">Mỗi lớp có mã đăng ký riêng. SV đăng ký bằng mã lớp và tự chọn nhóm; một SV học nhiều lớp dùng chung một tài khoản. Chọn lớp đang dạy ở góc trên.</p>
+      <p class="muted small">Gửi <b>mã lớp</b> cho SV để các bạn tự đăng ký và chọn nhóm.</p>
       <div class="tablebox"><table id="clsTable"></table></div>
     </div>
-    <div class="panel" id="clsFormPanel">
+    <div class="panel" id="clsFormPanel" hidden>
       <h2 id="clsFormTitle">Tạo lớp mới</h2>
       <div class="row">
         <div class="field" style="flex:2;min-width:220px"><label for="clsName">Tên lớp</label><input id="clsName" placeholder="Công nghệ trong giảng dạy – SPA K21"></div>
@@ -797,15 +791,30 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
         <label class="check"><input type="checkbox" id="clsOpen" checked> Mở đăng ký</label>
         <label class="check"><input type="checkbox" id="clsArchived"> Lưu trữ (kết thúc lớp)</label>
       </div>
-      <div class="row"><button class="primary" id="btnSaveClass">Lưu lớp</button><span class="status" id="clsStatus"></span></div>
+      <div class="row"><button class="primary" id="btnSaveClass">Lưu lớp</button><button type="button" id="btnCloseClass">Đóng</button><span class="status" id="clsStatus"></span></div>
     </div>
     <div class="panel">
-      <h2>Kết nối Google Sheet</h2>
-      <div class="field"><label for="apiUrl">URL Web App (Apps Script, kết thúc bằng /exec)</label><input id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
-      <div class="row"><button class="primary" id="btnSaveCfg">Lưu & kiểm tra kết nối</button><span class="status" id="cfgStatus"></span></div>
-      <p class="muted small">Không có kết nối thì vẫn dùng được phần phân công và đồng hồ. URL chỉ lưu trên máy này.</p>
+      <div class="row" style="justify-content:space-between">
+        <h2>Tài khoản sinh viên</h2>
+        <div class="row"><button id="btnLoadAcc">Tải danh sách</button><span class="status" id="accStatus"></span></div>
+      </div>
+      <p class="muted small">SV quên mật khẩu: bấm “Đặt lại mật khẩu”, mật khẩu tạm là MSSV.</p>
+      <div class="tablebox"><table id="accTable"></table></div>
     </div>
-    <p class="muted small">Rubric chấm điểm nằm ở tab Buổi học và có thể đổi theo từng buổi.</p>
+    <div class="panel">
+      <h2>Giao diện</h2>
+      <div class="row">
+        <div class="field"><label for="languageSelect">Ngôn ngữ</label><select id="languageSelect"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></div>
+        <div class="field"><label for="themeSelect">Sáng / tối</label><select id="themeSelect"><option value="auto">Theo thiết bị</option><option value="light">Sáng</option><option value="dark">Tối</option></select></div>
+      </div>
+    </div>
+    <details class="panel adv-panel">
+      <summary><h2>Kết nối Google Sheet</h2><span class="muted small">chỉ cần khi đổi Apps Script</span></summary>
+      <div class="stack" style="margin-top:12px">
+        <div class="field"><label for="apiUrl">URL Web App (Apps Script, kết thúc bằng /exec)</label><input id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
+        <div class="row"><button class="primary" id="btnSaveCfg">Lưu & kiểm tra kết nối</button><span class="status" id="cfgStatus"></span></div>
+      </div>
+    </details>
   </section>
 </div>
 
@@ -813,18 +822,14 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
 <div id="student" class="student" hidden>
   <header class="top">
     <div><h1>Chấm micro-present</h1><p class="muted small" id="stSession"></p></div>
-    <div class="toolbar-controls" aria-label="Giao diện">
-      <label class="sr-only" for="stLanguageSelect">Ngôn ngữ</label>
-      <select id="stLanguageSelect" aria-label="Ngôn ngữ">
-        <option value="vi">Tiếng Việt</option><option value="en">English</option>
-      </select>
-      <label class="sr-only" for="stThemeSelect">Giao diện sáng tối</label>
-      <select id="stThemeSelect" aria-label="Giao diện sáng tối">
-        <option value="auto">Theo thiết bị</option><option value="light">Sáng</option><option value="dark">Tối</option>
-      </select>
-    </div>
   </header>
   <div id="stMain" class="stack"></div>
+  <div class="row st-foot" aria-label="Giao diện">
+    <label class="sr-only" for="stLanguageSelect">Ngôn ngữ</label>
+    <select id="stLanguageSelect" aria-label="Ngôn ngữ"><option value="vi">Tiếng Việt</option><option value="en">English</option></select>
+    <label class="sr-only" for="stThemeSelect">Giao diện sáng tối</label>
+    <select id="stThemeSelect" aria-label="Giao diện sáng tối"><option value="auto">Theo thiết bị</option><option value="light">Sáng</option><option value="dark">Tối</option></select>
+  </div>
 </div>
 </div>
 
@@ -914,6 +919,12 @@ const EN = {
   "Số phiếu":"Ratings","TB đồng đẳng":"Peer average","Nhóm":"Group","Họ tên":"Name","Chủ đề":"Topic","Lượt":"Round","Không nghe":"Not heard","GV":"Teacher","Điểm MP":"Micro-present score"
 };
 Object.assign(EN, {
+  "Buổi mới":"New session","Mỗi nhóm 1 chủ đề, xoay vòng sang các bàn.":"One topic per group, rotating across tables.","2 chủ đề: dãy A sang dãy B, dãy B sang dãy A.":"Two topics: row A visits row B, row B visits row A.",
+  "Lấy danh sách SV đã đăng ký, chia lượt và tự lưu lên Google Sheet.":"Loads registered students, builds the rounds and saves to Google Sheet.","Chủ đề — mỗi dòng một chủ đề (dòng 1 → N1, dòng 2 → N2…)":"Topics — one per line (line 1 → N1, line 2 → N2…)",
+  "Xem chi tiết: thành viên từng nhóm · mỗi bàn nghe gì":"Details: group members · what each table hears","Mở chấm":"Open rating","Điểm":"Scores","GV chấm thêm":"Teacher rating","chọn lượt, người trình bày rồi chấm":"pick a round and presenter, then rate",
+  "kiểm tra bàn nào còn thiếu phiếu":"see which tables are missing ratings","Gửi ":"Send ","mã lớp":"class code"," cho SV để các bạn tự đăng ký và chọn nhóm.":" to students so they can sign up and choose a group.","Đóng":"Close",
+  "SV quên mật khẩu: bấm “Đặt lại mật khẩu”, mật khẩu tạm là MSSV.":"Forgotten password: click “Reset password”; the temporary password is the student ID.","Sáng / tối":"Light / dark","chỉ cần khi đổi Apps Script":"only needed when the Apps Script changes",
+  "Điểm = 60% TB bạn chấm + 40% GV (chưa có điểm GV thì lấy 100% bạn chấm). Thang 10.":"Score = 60% peer average + 40% teacher (100% peer if no teacher score). Out of 10.",
   "Xếp hạng":"Rank","Thứ tự bàn":"Table order","Biểu đồ cột điểm trung bình của từng người trình bày":"Bar chart of each presenter's average score",
   "Tiến độ chấm":"Rating progress","Bản nháp điểm của bạn vẫn được giữ.":"Your rating draft is saved.","Sang lượt mới, hãy kiểm tra lại các mức điểm trước khi gửi cho người trình bày mới.":"When you move to the new round, review the saved levels before sending them for the new presenter.","Sang lượt mới, giữ lựa chọn":"Move to new round and keep choices",
   "Đã xếp":"Assigned "," SV vào ":" students to "," nhóm theo lựa chọn của SV; ":" groups as selected; "," lượt (mỗi nhóm nghe đủ ":" rounds (each group hears all "," chủ đề còn lại).":" remaining topics).",
@@ -1514,7 +1525,6 @@ function renderRun() {
     box.append(el("div", { class: "mv", style: `--gc:${gColor(dest)}` },
       el("div", { class: "path" }, `${gName(slot.fromGroup)} → ${gName(dest)}`),
       el("div", { class: "who" }, m.name),
-      el("span", { class: "chip", style: `--gc:${gColor(dest)}` }, `Nhóm mục tiêu ${gName(dest)}`),
       el("div", { class: "muted small" }, slotTopic(S, slot))));
   });
   renderClock();
@@ -1836,7 +1846,7 @@ function route() {
   document.querySelectorAll("nav.tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
   if (tab === "run") { renderRun(); renderQr(); }
   if (tab === "setup") renderPlan();
-  if (tab === "results") renderResults();
+  if (tab === "results") { renderResults(); if (apiUrl() && CLS.current) loadResultSessions().then(() => { if ($("#resSession").value || S.sessionId) loadScores(); }); }
   applyTranslations();
 }
 
@@ -1877,6 +1887,7 @@ function initTeacher() {
   $("#btnLoadAcc").onclick = loadAccounts;
   $("#btnSaveClass").onclick = saveClassForm;
   $("#btnNewClass").onclick = () => editClass(null);
+  $("#btnCloseClass").onclick = () => { $("#clsFormPanel").hidden = true; };
   $("#btnGenCode").onclick = () => { $("#clsCode").value = "MP-" + Math.random().toString(36).slice(2, 7).toUpperCase(); };
   $("#classSelect").onchange = e => selectClass(e.target.value);
   $("#btnMinus").onclick = () => adjustMinutes(-1);
@@ -2065,6 +2076,7 @@ function editClass(c) {
   $("#clsCode").value = c ? c.code : ""; $("#clsGroups").value = c ? c.groups : 6; $("#clsMax").value = c ? c.maxPerGroup : 6;
   $("#clsOpen").checked = c ? c.open : true; $("#clsArchived").checked = c ? c.status === "archived" : false;
   setStatus($("#clsStatus"), "");
+  $("#clsFormPanel").hidden = false;
   $("#clsFormPanel").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 async function saveClassForm() {
@@ -2230,12 +2242,13 @@ function renderStudent({ carry = null } = {}) {
   if (!me) { box.append(el("div", { class: "notice" }, "Buổi hiện tại không có MSSV của bạn.")); return; }
   ST.me = me;
   const g = st.groups[me.groupIndex];
-  box.append(el("div", { class: "panel" },
+  // Việc chính (đang trình bày / phiếu chấm) hiện trước; thẻ tên và lịch sử nằm dưới (order trong grid)
+  box.append(el("div", { class: "panel st-me", style: "order:2" },
     el("div", { class: "row", style: "justify-content:space-between" }, el("b", {}, me.name), el("span", { class: "chip", style: `--gc:${gColor(me.groupIndex)}` }, "Bàn " + gName(me.groupIndex))),
     el("p", { class: "muted small" }, `Nhóm bạn trình bày: ${g.topic}`),
     classSwitcher(),
-    el("div", { class: "row" }, el("button", { type: "button", onclick: () => openPwModal(false) }, "Đổi mật khẩu"), el("button", { type: "button", onclick: studentLogout }, "Đăng xuất"))));
-  box.append(el("details", { class:"panel", id:"studentHistory" },
+    el("div", { class: "row" }, el("button", { type: "button", class: "link", onclick: () => openPwModal(false) }, "Đổi mật khẩu"), el("button", { type: "button", class: "link", onclick: studentLogout }, "Đăng xuất"))));
+  box.append(el("details", { class:"panel", id:"studentHistory", style: "order:3" },
     el("summary", { class:"row history-toggle", style:"justify-content:space-between" }, el("h2", {}, "Lịch sử qua các tuần"), el("span", { class:"status", id:"historyStatus" }, "Đang tải lịch sử từ Google Sheet…")),
     el("div", { id:"studentHistoryContent" })));
   renderStudentHistory();
