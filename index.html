@@ -527,6 +527,84 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
   .m-topic { display: none; }
   .menti { height: 52vh; }
 }
+
+/* ---------- v5: trang chủ (GV & SV) ---------- */
+.home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.home-card { display: grid; gap: 10px; align-content: start; padding: 26px; border-radius: 24px; background: var(--surface); color: var(--ink); text-decoration: none;
+  border: 1px solid var(--line); border-top: 8px solid var(--gc); box-shadow: var(--shadow-soft); transition: transform .15s ease, box-shadow .15s ease; }
+.home-card:hover { transform: translateY(-2px); }
+.home-card:focus-visible { outline: 3px solid var(--gc); outline-offset: 3px; }
+.home-card b { font-family: var(--display); font-size: 1.6rem; letter-spacing: -.02em; }
+.home-card span { color: var(--muted); line-height: 1.5; }
+.home-card .home-ico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-size: 1.5rem; font-weight: 800; color: #fff; background: var(--gc); }
+.home-link { min-height: 40px; }
+#tab-home a:not(.home-card) { color: var(--accent); font-weight: 600; }
+.days { display: flex; flex-wrap: wrap; gap: 6px; }
+.days label { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); font-weight: 600; font-size: .86rem; cursor: pointer; }
+.days label:has(input:checked) { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.days input { width: auto; min-height: 0; margin: 0; }
+
+/* ---------- v5: điểm danh – bảng điều khiển / màn chiếu ---------- */
+.att-date { width: auto; }
+.att-modes .seg button { min-height: 40px; font-size: .9rem; }
+.att-hero { border-radius: 24px; padding: 22px 26px; background: var(--surface); border: 1px solid var(--line); border-left: 10px solid var(--line); box-shadow: var(--shadow-soft); }
+.att-hero.present { border-left-color: var(--ok); } .att-hero.late { border-left-color: var(--flame); }
+.att-hero.flash { animation: heroIn .6s cubic-bezier(.2,.8,.2,1); }
+@keyframes heroIn { from { transform: scale(.98); opacity: .4; } to { transform: none; opacity: 1; } }
+.att-kicker { font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.att-hname { font-family: var(--display); font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin: 4px 0; }
+.att-hmeta { color: var(--muted); font-weight: 600; }
+.att-count { font-family: var(--display); font-size: 1.8rem; }
+.att-break { color: var(--muted); font-weight: 600; }
+.att-bar-track { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
+.att-bar-track i { display: block; height: 100%; width: 0; transition: width .6s ease; }
+.att-bar-track .p { background: var(--ok); } .att-bar-track .l { background: var(--flame); }
+.att-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.att-legend .lg { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+.lg.present, .acell.present { --st: var(--ok); } .lg.late, .acell.late { --st: var(--flame); } .lg.absent, .acell.absent { --st: var(--danger); }
+.lg.excused, .acell.excused { --st: var(--g6); } .lg.wait, .acell.wait { --st: var(--line); }
+.att-legend .lg { background: var(--st); }
+.att-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.acell { text-align: left; display: grid; gap: 2px; padding: 10px 12px; min-height: 64px; border-radius: 14px; border: 1px solid var(--line); border-left: 6px solid var(--st);
+  background: var(--surface); font-weight: 500; }
+.acell b { font-size: .95rem; line-height: 1.2; }
+.acell small { color: var(--muted); font-size: .76rem; }
+.acell.present, .acell.late { background: color-mix(in srgb, var(--st) 14%, var(--surface)); }
+.acell.absent { background: color-mix(in srgb, var(--st) 10%, var(--surface)); }
+.acell.wait { opacity: .78; }
+.acell.fresh { animation: heroIn .7s ease; box-shadow: 0 0 0 3px color-mix(in srgb, var(--st) 40%, transparent); }
+body.attfs header.top, body.attfs .att-bar .att-modes, body.attfs #attSemPanel { display: none; }
+body.attfs .wrap { max-width: none; }
+body.attfs .att-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.att-menu { position: fixed; inset: 0; z-index: 40; background: rgb(27 38 50 / .4); display: grid; place-items: center; padding: 16px; }
+.att-menu > div { background: var(--surface); border-radius: 20px; padding: 20px; display: grid; gap: 8px; width: min(360px, 100%); box-shadow: var(--shadow-soft); }
+.att-menu h3 { margin: 0; } .att-menu .muted { margin: 0 0 6px; }
+.att-menu button { text-align: left; }
+
+/* ---------- v5: quét mã bằng điện thoại ---------- */
+#tab-scan { max-width: 560px; margin-inline: auto; width: 100%; }
+.reader-wrap { position: relative; border-radius: 20px; overflow: hidden; background: #111; min-height: 260px; }
+#reader { width: 100%; } #reader video { display: block; width: 100% !important; height: auto !important; object-fit: cover; }
+.scan-ov { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 12px 14px; border-radius: 16px; background: rgb(248 245 239 / .96); color: #1b2632;
+  display: grid; gap: 6px; transform: translateY(130%); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.scan-ov.show { transform: none; }
+.so-name { font-family: var(--display); font-weight: 800; font-size: 1.35rem; line-height: 1.15; }
+.scan-ov .chip.present { --gc: #3d6b45; } .scan-ov .chip.late { --gc: #b26e22; } .scan-ov .chip.err { --gc: #9e2a1e; } .scan-ov .chip.wait { --gc: #6b6255; } .scan-ov .chip.dup { --gc: #3f6c8f; }
+.scanlog { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.scanlog li { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.scanlog li small { color: var(--muted); }
+
+/* ---------- v5: mã QR của sinh viên ---------- */
+.qr-card { justify-items: center; text-align: center; }
+.att-qr { background: #fff; padding: 14px; border-radius: 18px; line-height: 0; }
+.att-qr img, .att-qr canvas { width: min(72vw, 320px) !important; height: auto !important; image-rendering: pixelated; }
+.qr-timer { width: min(72vw, 320px); height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.qr-timer i { display: block; height: 100%; width: 100%; background: var(--ok); }
+.qr-name { font-family: var(--display); font-weight: 800; font-size: 1.3rem; margin: 0; }
+.att-ok { border-radius: 20px; padding: 16px 18px; background: color-mix(in srgb, var(--ok) 16%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent); font-weight: 600; display: grid; gap: 4px; }
+.att-ok b { font-size: 1.15rem; color: var(--ok); }
+.att-sum { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+.att-sum b { margin-right: 4px; }
 </style>
 </head>
 <body>
@@ -605,6 +683,7 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
       <p class="muted small" id="sessionLine"></p>
     </div>
     <div class="toolbar-controls" aria-label="Giao diện">
+      <a class="btn ghost home-link" href="#home" id="homeLink">⌂ Trang chủ</a>
       <label class="sr-only" for="classSelect">Lớp đang dạy</label>
       <select id="classSelect" class="class-select" aria-label="Lớp đang dạy"><option value="">Đang tải lớp…</option></select>
       <button type="button" class="ghost" data-logout>Đăng xuất</button>
@@ -613,9 +692,160 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
       <a href="#setup" data-tab="setup">1. Buổi học</a>
       <a href="#run" data-tab="run">2. Trình chiếu</a>
       <a href="#results" data-tab="results">3. Kết quả</a>
-      <a href="#config" data-tab="config">⚙ Lớp &amp; cài đặt</a>
     </nav>
   </header>
+
+  <!-- Trang chủ GV: chọn Điểm danh hoặc Thuyết trình -->
+  <section id="tab-home" class="stack" hidden>
+    <div class="home-grid">
+      <a class="home-card" href="#att" style="--gc:var(--g4)">
+        <span class="home-ico" aria-hidden="true">✓</span>
+        <b>Điểm danh</b>
+        <span>Quét mã QR trên điện thoại sinh viên. Màn chiếu cho cả lớp thấy ai đã có mặt, tự tính đi muộn theo giờ vào lớp.</span>
+      </a>
+      <a class="home-card" href="#setup" style="--gc:var(--g2)">
+        <span class="home-ico" aria-hidden="true">▶</span>
+        <b>Thuyết trình</b>
+        <span>Jigsaw hoặc hai dãy A – B. Bốc thăm, đồng hồ, chấm chéo và điểm hiện trực tiếp.</span>
+      </a>
+    </div>
+    <p class="muted small">Lớp và tài khoản sinh viên dùng chung cho điểm danh và thuyết trình: sửa ở đây là cả hai cùng đổi.</p>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h2>Lớp học của tôi</h2>
+        <button type="button" class="primary" id="btnNewClass">+ Tạo lớp mới</button>
+      </div>
+      <p class="muted small">Gửi <b>mã lớp</b> cho SV để các bạn tự đăng ký và chọn nhóm.</p>
+      <div class="tablebox"><table id="clsTable"></table></div>
+    </div>
+    <div class="panel" id="clsFormPanel" hidden>
+      <h2 id="clsFormTitle">Tạo lớp mới</h2>
+      <div class="row">
+        <div class="field" style="flex:2;min-width:220px"><label for="clsName">Tên lớp</label><input id="clsName" placeholder="Công nghệ trong giảng dạy – SPA K21"></div>
+        <div class="field" style="flex:1;min-width:150px"><label for="clsSemester">Học kỳ</label><input id="clsSemester" placeholder="HK1 2026–2027"></div>
+      </div>
+      <div class="row">
+        <div class="field" style="flex:1;min-width:150px"><label for="clsCode">Mã lớp</label><input id="clsCode" style="text-transform:uppercase" placeholder="VD: CNGD-K21"></div>
+        <button type="button" id="btnGenCode" style="align-self:end">Tạo mã</button>
+        <div class="field"><label for="clsGroups">Số nhóm</label><input id="clsGroups" type="number" min="2" max="8" value="6"></div>
+        <div class="field"><label for="clsMax">Tối đa SV/nhóm (0 = không giới hạn)</label><input id="clsMax" type="number" min="0" max="20" value="6"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="clsStart">Giờ vào lớp (để tính đi muộn)</label><input id="clsStart" type="time" style="width:150px"></div>
+        <div class="field"><span class="flabel">Thứ học</span>
+          <div class="days" id="clsDays">
+            <label><input type="checkbox" value="1">T2</label><label><input type="checkbox" value="2">T3</label><label><input type="checkbox" value="3">T4</label>
+            <label><input type="checkbox" value="4">T5</label><label><input type="checkbox" value="5">T6</label><label><input type="checkbox" value="6">T7</label><label><input type="checkbox" value="0">CN</label>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="clsOpen" checked> Mở đăng ký</label>
+        <label class="check"><input type="checkbox" id="clsArchived"> Lưu trữ (kết thúc lớp)</label>
+      </div>
+      <div class="row"><button class="primary" id="btnSaveClass">Lưu lớp</button><button type="button" id="btnCloseClass">Đóng</button><span class="status" id="clsStatus"></span></div>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h2>Tài khoản sinh viên</h2>
+        <div class="row"><button id="btnLoadAcc">Tải danh sách</button><span class="status" id="accStatus"></span></div>
+      </div>
+      <p class="muted small">SV quên mật khẩu: bấm “Đặt lại mật khẩu”, mật khẩu tạm là MSSV.</p>
+      <div class="tablebox"><table id="accTable"></table></div>
+    </div>
+    <div class="panel">
+      <h2>Giao diện</h2>
+      <div class="row">
+        <div class="field"><label for="languageSelect">Ngôn ngữ</label><select id="languageSelect"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></div>
+        <div class="field"><label for="themeSelect">Sáng / tối</label><select id="themeSelect"><option value="auto">Theo thiết bị</option><option value="light">Sáng</option><option value="dark">Tối</option></select></div>
+      </div>
+    </div>
+    <details class="panel adv-panel">
+      <summary><h2>Kết nối Google Sheet</h2><span class="muted small">chỉ cần khi đổi Apps Script</span></summary>
+      <div class="stack" style="margin-top:12px">
+        <div class="field"><label for="apiUrl">URL Web App (Apps Script, kết thúc bằng /exec)</label><input id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
+        <div class="row"><button class="primary" id="btnSaveCfg">Lưu & kiểm tra kết nối</button><span class="status" id="cfgStatus"></span></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Điểm danh: màn chiếu / bảng điều khiển -->
+  <section id="tab-att" class="stack" hidden>
+    <div class="panel att-bar">
+      <div class="row" style="justify-content:space-between">
+        <div><h2 id="attTitle">Điểm danh</h2><p class="muted small" id="attSub"></p></div>
+        <div class="row">
+          <label class="sr-only" for="attDate">Ngày</label><input type="date" id="attDate" class="att-date">
+          <a class="btn primary" href="#scan" id="btnAttScan">📷 Quét mã</a>
+          <button type="button" id="btnAttFs">Toàn màn hình</button>
+        </div>
+      </div>
+      <div class="row att-modes">
+        <div class="seg" role="group" aria-label="Kiểu điểm danh" style="min-width:320px">
+          <button type="button" data-attmode="late">Đầu giờ · tính đi muộn</button>
+          <button type="button" data-attmode="roll">Điểm danh · chỉ ghi có mặt</button>
+        </div>
+        <span class="muted small" id="attModeNote"></span>
+      </div>
+      <p class="status" id="attStatus"></p>
+    </div>
+
+    <div class="att-hero" id="attHero" aria-live="polite">
+      <p class="att-kicker" id="attHeroKicker">Sẵn sàng</p>
+      <p class="att-hname" id="attHeroName">Chờ lượt quét đầu tiên…</p>
+      <p class="att-hmeta" id="attHeroMeta">Sinh viên mở app → Điểm danh → đưa mã QR cho giảng viên quét</p>
+    </div>
+
+    <div class="panel att-prog">
+      <div class="row" style="justify-content:space-between">
+        <b class="num att-count" id="attCount">0 / 0</b>
+        <span class="att-break" id="attBreak"></span>
+      </div>
+      <div class="att-bar-track" aria-hidden="true"><i class="p" id="attBarP"></i><i class="l" id="attBarL"></i></div>
+      <div class="row">
+        <button type="button" id="btnAttDone">Xong – ai chưa quét tính vắng</button>
+        <button type="button" id="btnAttCsv">Xuất CSV buổi này</button>
+        <span class="muted small" id="attDoneNote"></span>
+      </div>
+    </div>
+
+    <div class="att-legend muted small" aria-hidden="true">
+      <span><i class="lg present"></i>Có mặt</span><span><i class="lg late"></i>Đi muộn</span><span><i class="lg wait"></i>Chưa quét</span>
+      <span><i class="lg absent"></i>Vắng</span><span><i class="lg excused"></i>Có phép</span><span>Bấm vào tên để sửa tay</span>
+    </div>
+    <div class="att-grid" id="attGrid"></div>
+
+    <details class="panel adv-panel" id="attSemPanel">
+      <summary><h2>Tổng hợp điểm danh học kỳ</h2><span class="muted small">cũng có ở tab “ĐD – tên lớp” trong Google Sheet</span></summary>
+      <div class="stack" style="margin-top:12px">
+        <div class="row"><button type="button" id="btnAttSemLoad">Tải lại</button><button type="button" id="btnAttSemCsv">Xuất CSV học kỳ</button><span class="status" id="attSemStatus"></span></div>
+        <div class="tablebox"><table id="attSemTable"></table></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Điểm danh: quét bằng camera điện thoại -->
+  <section id="tab-scan" class="stack" hidden>
+    <div class="row" style="justify-content:space-between">
+      <a class="btn" href="#att">← Xong</a>
+      <div style="text-align:right"><b id="scanClass"></b><br><span class="muted small" id="scanMode"></span></div>
+    </div>
+    <div class="reader-wrap">
+      <div id="reader"></div>
+      <div class="scan-ov" id="scanOv" aria-live="polite">
+        <div class="so-name" id="soName">—</div>
+        <div class="row"><span class="num" id="soId"></span><span class="chip" id="soChip"></span></div>
+      </div>
+    </div>
+    <p class="status" id="camMsg"></p>
+    <div class="row" style="justify-content:space-between"><b class="num" id="scanCount">0 / 0</b><span class="muted small" id="scanQueue"></span></div>
+    <div class="panel">
+      <h3>Sinh viên không có điện thoại? Nhập MSSV</h3>
+      <div class="row"><input id="manualId" inputmode="text" autocomplete="off" placeholder="VD: 1254030104" style="flex:1;min-width:160px"><button class="primary" type="button" id="btnManual">Ghi có mặt</button></div>
+    </div>
+    <h3>Vừa quét</h3>
+    <ul class="scanlog" id="scanLog"></ul>
+  </section>
 
   <!-- 1. Buổi học: chọn kiểu → bấm một nút → xem phân công -->
   <section id="tab-setup" class="stack" hidden>
@@ -812,63 +1042,32 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
   </section>
 
   <!-- Cài đặt -->
-  <section id="tab-config" class="stack" hidden>
-    <div class="panel">
-      <div class="row" style="justify-content:space-between">
-        <h2>Lớp học của tôi</h2>
-        <button type="button" class="primary" id="btnNewClass">+ Tạo lớp mới</button>
-      </div>
-      <p class="muted small">Gửi <b>mã lớp</b> cho SV để các bạn tự đăng ký và chọn nhóm.</p>
-      <div class="tablebox"><table id="clsTable"></table></div>
-    </div>
-    <div class="panel" id="clsFormPanel" hidden>
-      <h2 id="clsFormTitle">Tạo lớp mới</h2>
-      <div class="row">
-        <div class="field" style="flex:2;min-width:220px"><label for="clsName">Tên lớp</label><input id="clsName" placeholder="Công nghệ trong giảng dạy – SPA K21"></div>
-        <div class="field" style="flex:1;min-width:150px"><label for="clsSemester">Học kỳ</label><input id="clsSemester" placeholder="HK1 2026–2027"></div>
-      </div>
-      <div class="row">
-        <div class="field" style="flex:1;min-width:150px"><label for="clsCode">Mã lớp</label><input id="clsCode" style="text-transform:uppercase" placeholder="VD: CNGD-K21"></div>
-        <button type="button" id="btnGenCode" style="align-self:end">Tạo mã</button>
-        <div class="field"><label for="clsGroups">Số nhóm</label><input id="clsGroups" type="number" min="2" max="8" value="6"></div>
-        <div class="field"><label for="clsMax">Tối đa SV/nhóm (0 = không giới hạn)</label><input id="clsMax" type="number" min="0" max="20" value="6"></div>
-      </div>
-      <div class="row">
-        <label class="check"><input type="checkbox" id="clsOpen" checked> Mở đăng ký</label>
-        <label class="check"><input type="checkbox" id="clsArchived"> Lưu trữ (kết thúc lớp)</label>
-      </div>
-      <div class="row"><button class="primary" id="btnSaveClass">Lưu lớp</button><button type="button" id="btnCloseClass">Đóng</button><span class="status" id="clsStatus"></span></div>
-    </div>
-    <div class="panel">
-      <div class="row" style="justify-content:space-between">
-        <h2>Tài khoản sinh viên</h2>
-        <div class="row"><button id="btnLoadAcc">Tải danh sách</button><span class="status" id="accStatus"></span></div>
-      </div>
-      <p class="muted small">SV quên mật khẩu: bấm “Đặt lại mật khẩu”, mật khẩu tạm là MSSV.</p>
-      <div class="tablebox"><table id="accTable"></table></div>
-    </div>
-    <div class="panel">
-      <h2>Giao diện</h2>
-      <div class="row">
-        <div class="field"><label for="languageSelect">Ngôn ngữ</label><select id="languageSelect"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></div>
-        <div class="field"><label for="themeSelect">Sáng / tối</label><select id="themeSelect"><option value="auto">Theo thiết bị</option><option value="light">Sáng</option><option value="dark">Tối</option></select></div>
-      </div>
-    </div>
-    <details class="panel adv-panel">
-      <summary><h2>Kết nối Google Sheet</h2><span class="muted small">chỉ cần khi đổi Apps Script</span></summary>
-      <div class="stack" style="margin-top:12px">
-        <div class="field"><label for="apiUrl">URL Web App (Apps Script, kết thúc bằng /exec)</label><input id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
-        <div class="row"><button class="primary" id="btnSaveCfg">Lưu & kiểm tra kết nối</button><span class="status" id="cfgStatus"></span></div>
-      </div>
-    </details>
-  </section>
 </div>
 
 <!-- ===================== TRANG SINH VIÊN ===================== -->
 <div id="student" class="student" hidden>
   <header class="top">
-    <div><h1>Chấm micro-present</h1><p class="muted small" id="stSession"></p></div>
+    <div><h1 id="stTitle">Chấm micro-present</h1><p class="muted small" id="stSession"></p></div>
+    <a class="btn ghost" href="#home" id="stHomeLink" hidden>⌂ Trang chủ</a>
   </header>
+  <div id="stHome" class="stack" hidden>
+    <div class="home-grid">
+      <a class="home-card" href="#qr" style="--gc:var(--g4)"><span class="home-ico" aria-hidden="true">✓</span><b>Điểm danh</b><span>Hiện mã QR để giảng viên quét.</span></a>
+      <a class="home-card" href="#score" style="--gc:var(--g2)"><span class="home-ico" aria-hidden="true">▶</span><b>Chấm thuyết trình</b><span>Nghe bạn trình bày, chấm điểm và xem điểm của mình.</span></a>
+    </div>
+    <div class="panel" id="stAttSummary" hidden><h2>Điểm danh của bạn</h2><div id="stAttRows" class="stack"></div></div>
+    <div class="row"><button type="button" data-logout>Đăng xuất</button></div>
+  </div>
+  <div id="stAtt" class="stack" hidden>
+    <div class="att-ok" id="stAttOk" hidden></div>
+    <div class="panel qr-card">
+      <p class="label">Đưa màn hình này cho giảng viên quét</p>
+      <div class="att-qr" id="stQr" aria-label="Mã QR điểm danh"></div>
+      <div class="qr-timer" aria-hidden="true"><i id="stQrBar"></i></div>
+      <p class="qr-name" id="stQrName"></p>
+      <p class="muted small" id="stQrNote">Mã tự đổi sau mỗi 20 giây. Ảnh chụp màn hình sẽ không dùng được.</p>
+    </div>
+  </div>
   <div id="stMain" class="stack"></div>
   <div class="row st-foot" aria-label="Giao diện">
     <label class="sr-only" for="stLanguageSelect">Ngôn ngữ</label>
@@ -921,6 +1120,12 @@ const to10 = (picks, list) => Math.round(picks.reduce((a, x) => a + x, 0) / crit
 /* ======================= TIỆN ÍCH ======================= */
 const $ = (s, r = document) => r.querySelector(s);
 const EN = {
+  "Trang chủ":"Home","Điểm danh hôm nay":"Today's attendance","Điểm danh":"Attendance","Thuyết trình":"Presentations","Chấm thuyết trình":"Rate presentations","Quét mã":"Scan","Xong":"Done",
+  "Đầu giờ · tính đi muộn":"Start of class · track lateness","Điểm danh · chỉ ghi có mặt":"Roll call · present only","Vừa điểm danh":"Just checked in","Sẵn sàng":"Ready","Chờ lượt quét đầu tiên…":"Waiting for the first scan…",
+  "Xong – ai chưa quét tính vắng":"Done – mark the rest absent","Mở lại buổi (bỏ đánh vắng)":"Reopen session","Xuất CSV buổi này":"Export this session (CSV)","Tổng hợp điểm danh học kỳ":"Semester attendance","Xuất CSV học kỳ":"Export semester (CSV)",
+  "Có mặt":"Present","Đi muộn":"Late","Chưa quét":"Not scanned","Vắng":"Absent","Có phép":"Excused","Bấm vào tên để sửa tay":"Tap a name to edit","Đang ghi…":"Saving…","Vừa quét":"Recently scanned","Ghi có mặt":"Mark present",
+  "Đưa màn hình này cho giảng viên quét":"Show this screen to your teacher","Mã tự đổi sau mỗi 20 giây. Ảnh chụp màn hình sẽ không dùng được.":"The code changes every 20 seconds. Screenshots will not work.",
+  "Đã điểm danh":"Checked in","Điểm danh của bạn":"Your attendance","Hiện mã QR để giảng viên quét.":"Show your QR code to the teacher.","Giờ vào lớp (để tính đi muộn)":"Class start time (for lateness)","Thứ học":"Class days","Lịch học":"Schedule",
   "Lớp đang dạy":"Current class","Đang tải lớp…":"Loading classes…","Chưa có lớp – tạo ở Cài đặt":"No class yet – create one in Settings","Đã lưu trữ":"Archived",
   "Lớp học của tôi":"My classes","+ Tạo lớp mới":"+ New class","Tạo lớp mới":"New class","Sửa lớp: ":"Edit class: ","Học kỳ":"Semester","Lưu trữ (kết thúc lớp)":"Archive (class ended)",
   "Mã QR và phiếu chấm sẽ mở khi còn 2 phút trình bày. Hãy lắng nghe bạn trình bày.":"The QR code and rating form open when 2 minutes of the presentation remain. Please listen first.",
@@ -1138,7 +1343,7 @@ async function api(action, payload = {}) {
 }
 async function logout() {
   try { await api("auth.logout"); } catch {}
-  AUTH.clear(); clearTimeout(ST.poll); ST.live = null;
+  AUTH.clear(); clearTimeout(ST.poll); ST.live = null; stopAttQr(); leaveScan(); leaveAtt(); stPane = ""; curTab = ""; ATQ.keyObj = null;
   location.hash = ""; route();
 }
 function toast(msg, kind = "", ms = 3500) {
@@ -1334,7 +1539,7 @@ function renderMode() {
     ? `Mỗi lượt: một bạn của mỗi nhóm sang dãy bên kia. Gợi ý ${h} lượt: mỗi bàn được nghe mỗi nhóm bên kia đúng một lần.`
     : `Gợi ý ${G - 1} lượt (= số nhóm − 1): bàn nào cũng nghe đủ các chủ đề còn lại. Ai có số thứ tự lớn hơn số lượt thì ở lại làm chốt.`);
 }
-const modeError = G => isAB() && (G < 2 || G % 2) ? `Hai dãy A – B cần số nhóm chẵn (hiện có ${G} nhóm). Sửa số nhóm của lớp ở “Lớp & cài đặt” hoặc chọn kiểu Jigsaw.` : null;
+const modeError = G => isAB() && (G < 2 || G % 2) ? `Hai dãy A – B cần số nhóm chẵn (hiện có ${G} nhóm). Sửa số nhóm của lớp ở Trang chủ hoặc chọn kiểu Jigsaw.` : null;
 
 /** Gán chủ đề theo kiểu buổi (jigsaw: theo thứ tự/bốc thăm; A–B: dãy A chủ đề 1, dãy B chủ đề 2) */
 function applyTopics() {
@@ -1476,7 +1681,7 @@ async function drawSession() {
   const st = $("#setupStatus"), btn = $("#btnDraw");
   const crit = parseCriteria(S.criteriaText);
   if (crit.error) return setStatus(st, "Rubric chưa hợp lệ: " + crit.error, "err");
-  if (!CLS.current) return setStatus(st, "Chưa chọn lớp (góc trên). Tạo lớp ở tab “Lớp & cài đặt”.", "err");
+  if (!CLS.current) return setStatus(st, "Chưa chọn lớp (góc trên). Tạo lớp ở Trang chủ.", "err");
   if (!S.sessionName.trim()) { S.sessionName = "Buổi " + new Date().toLocaleDateString("vi-VN"); $("#sessionName").value = S.sessionName; }
   if (isAB() && (!S.topicA.trim() || !S.topicB.trim())) return setStatus(st, "Nhập đủ 2 chủ đề cho dãy A và dãy B.", "err");
   if (!isAB() && !parseTopics(S.topicsText).length) return setStatus(st, "Nhập chủ đề cho các nhóm (mỗi dòng một chủ đề).", "err");
@@ -2191,19 +2396,30 @@ async function saveCfg() {
 }
 
 /* ---------- Điều hướng ---------- */
-const TABS = ["setup", "run", "results", "config"];
+const TABS = ["home", "att", "scan", "setup", "run", "results"];
+const PRES_TABS = ["setup", "run", "results"];
+let curTab = "";
 function route() {
   const sess = AUTH.get();
   let h = location.hash.replace("#", "");
   if (h === "plan") h = "setup";                       // liên kết cũ
+  if (h === "config") h = "home";                      // Lớp & cài đặt nay nằm ở trang chủ
   $("#login").hidden = !!sess; $("#appWrap").hidden = !sess;
-  if (!sess) { $("#teacher").hidden = true; $("#student").hidden = true; initLogin(); applyTranslations(); return; }
-  if (sess.role === "student") { $("#teacher").hidden = true; $("#student").hidden = false; initStudent(); applyTranslations(); return; }
+  if (!sess) { stopAttQr(); leaveScan(); leaveAtt(); $("#teacher").hidden = true; $("#student").hidden = true; initLogin(); applyTranslations(); return; }
+  if (sess.role === "student") { $("#teacher").hidden = true; $("#student").hidden = false; studentRoute(h); applyTranslations(); return; }
   if (!teacherReady) initTeacher();
   $("#teacher").hidden = false; $("#student").hidden = true;
-  const tab = TABS.includes(h) ? h : "setup";
+  const tab = TABS.includes(h) ? h : "home";
+  if (curTab === "scan" && tab !== "scan") leaveScan();
+  if (curTab === "att" && tab !== "att") leaveAtt();
+  curTab = tab;
   TABS.forEach(t => { $("#tab-" + t).hidden = t !== tab; });
+  $("nav.tabs").hidden = !PRES_TABS.includes(tab);
+  $("#sessionLine").hidden = !PRES_TABS.includes(tab);
+  $("#homeLink").hidden = tab === "home";
   document.querySelectorAll("nav.tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
+  if (tab === "att") enterAtt();
+  if (tab === "scan") enterScan();
   if (tab === "run") { renderRun(); renderQr(); }
   if (tab === "setup") renderPlan();
   if (tab === "results") { renderResults(); if (apiUrl() && CLS.current) loadResultSessions().then(() => { if ($("#resSession").value || S.sessionId) loadScores(); }); }
@@ -2265,6 +2481,7 @@ function initTeacher() {
     if (!T.running) resetTimer();
   }));
   $("#resSession").onchange = loadScores;
+  initAttendance();
   fillSetupInputs();
   loadClasses();
   recompute({ sync: false }); renderHeader(); resetTimer(); renderGvSelectors();
@@ -2331,7 +2548,8 @@ function initLogin() {
       AUTH.set({ role: "student", ...res.data }, !signupMode && $("#liRemember").checked);
       const mustChange = !signupMode && pw === id;      // mật khẩu tạm do GV đặt lại
       $("#liPw").value = ""; $("#liPw2").value = "";
-      location.hash = ""; route();
+      if (!["#score", "#qr"].includes(location.hash)) location.hash = "";   // vào từ QR thuyết trình → vào thẳng trang chấm
+      route();
       if (mustChange) openPwModal(true, pw);
     } catch (err) { toast(err.message || "Không kết nối được máy chủ.", "err", 5000); }
     finally { busy = false; overlay(false); }
@@ -2350,7 +2568,7 @@ function initLogin() {
       if (!res.ok) throw new Error(res.error || "Đăng nhập thất bại.");
       AUTH.set({ role: "teacher", ...res.data }, $("#liRemember").checked);
       $("#tPw").value = ""; $("#tModal").hidden = true;
-      location.hash = "#setup"; route();
+      location.hash = "#home"; route();
     } catch (err) { toast(err.message || "Không kết nối được máy chủ.", "err", 5000); }
     finally { tBusy = false; overlay(false); }
   };
@@ -2401,7 +2619,7 @@ async function loadClasses(selectId) {
     renderClassTable();
     const want = selectId || store.get("classId", "");
     const pick = CLS.list.find(c => c.classId === want) || active[0] || CLS.list[0];
-    if (pick) selectClass(pick.classId, true); else { CLS.current = null; editClass(null); location.hash = "#config"; }
+    if (pick) selectClass(pick.classId, true); else { CLS.current = null; editClass(null); location.hash = "#home"; }
   } catch (e) { toast(e.message || "Không tải được danh sách lớp.", "err"); }
 }
 function selectClass(classId, quiet) {
@@ -2417,17 +2635,21 @@ function selectClass(classId, quiet) {
   SCORES = []; RES.sessionId = ""; renderResults(); loadResultSessions();
   $("#accTable").replaceChildren(); setStatus($("#accStatus"), "");
   renderClassTable();
+  ATT.date = ""; ATT.roster = []; ATT.recs = {}; ATT.hist = null; ATT.modeManual = false; ATT.lastU = 0;
+  if (curTab === "att") enterAtt();
   if (!quiet) toast(`Đang làm việc với lớp ${c.name}.`, "ok");
   applyTranslations();
 }
 function renderClassTable() {
   const t = $("#clsTable"); if (!t) return; t.replaceChildren();
-  t.append(el("thead", {}, el("tr", {}, ["Tên lớp", "Học kỳ", "Mã lớp", "Nhóm", "SV", "Đăng ký", "Trạng thái", ""].map(h => el("th", {}, h)))));
+  t.append(el("thead", {}, el("tr", {}, ["Tên lớp", "Học kỳ", "Lịch học", "Mã lớp", "Nhóm", "SV", "Đăng ký", "Trạng thái", ""].map(h => el("th", {}, h)))));
   const tb = el("tbody");
-  if (!CLS.list.length) tb.append(el("tr", {}, el("td", { colspan: "8", class: "muted" }, "Chưa có lớp nào. Bấm “+ Tạo lớp mới”.")));
+  if (!CLS.list.length) tb.append(el("tr", {}, el("td", { colspan: "9", class: "muted" }, "Chưa có lớp nào. Bấm “+ Tạo lớp mới”.")));
   CLS.list.forEach(c => tb.append(el("tr", {},
     el("td", {}, el("b", {}, c.name), CLS.current && CLS.current.classId === c.classId ? el("span", { class: "badge-a on", style: "margin-left:6px" }, "đang chọn") : ""),
-    el("td", {}, c.semester || "—"), el("td", { class: "num" }, c.code), el("td", { class: "num" }, c.groups), el("td", { class: "num" }, c.students),
+    el("td", {}, c.semester || "—"),
+    el("td", { class: "num" }, [(c.days || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY_VI[d]).join(" "), c.start].filter(Boolean).join(" · ") || "—"),
+    el("td", { class: "num" }, c.code), el("td", { class: "num" }, c.groups), el("td", { class: "num" }, c.students),
     el("td", {}, el("span", { class: "badge-a" + (c.open ? " on" : "") }, c.open ? "Đang mở" : "Khoá")),
     el("td", {}, c.status === "archived" ? "Lưu trữ" : "Đang dạy"),
     el("td", {}, el("div", { class: "row" },
@@ -2441,6 +2663,8 @@ function editClass(c) {
   $("#clsName").value = c ? c.name : ""; $("#clsSemester").value = c ? (c.semester || "") : "";
   $("#clsCode").value = c ? c.code : ""; $("#clsGroups").value = c ? c.groups : 6; $("#clsMax").value = c ? c.maxPerGroup : 6;
   $("#clsOpen").checked = c ? c.open : true; $("#clsArchived").checked = c ? c.status === "archived" : false;
+  $("#clsStart").value = c ? (c.start || "") : "";
+  document.querySelectorAll("#clsDays input").forEach(x => { x.checked = !!c && (c.days || []).includes(Number(x.value)); });
   setStatus($("#clsStatus"), "");
   $("#clsFormPanel").hidden = false;
   $("#clsFormPanel").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2450,7 +2674,8 @@ async function saveClassForm() {
   try {
     const cls = { classId: $("#clsFormPanel").dataset.classId || "", name: $("#clsName").value, semester: $("#clsSemester").value, code: $("#clsCode").value,
                   groups: Number($("#clsGroups").value), maxPerGroup: Number($("#clsMax").value), open: $("#clsOpen").checked,
-                  status: $("#clsArchived").checked ? "archived" : "active" };
+                  status: $("#clsArchived").checked ? "archived" : "active", start: $("#clsStart").value,
+                  days: [...document.querySelectorAll("#clsDays input:checked")].map(x => Number(x.value)) };
     const r = await api("saveClass", { cls }); if (!r.ok) throw new Error(errText(r.error));
     setStatus(st, r.cls.open ? `Đã lưu. SV đăng ký bằng mã ${r.cls.code}.` : "Đã lưu. Đăng ký đang khoá.", "ok");
     $("#clsFormPanel").dataset.classId = r.cls.classId;
@@ -2482,6 +2707,22 @@ async function loadAccounts() {
 }
 
 /* ======================= TRANG SINH VIÊN ======================= */
+/** SV: "" / #home → chọn chức năng; #qr → mã điểm danh; #score (QR trên màn chiếu thuyết trình) → chấm */
+let stPane = "";
+function studentRoute(h) {
+  const pane = h === "qr" ? "att" : (h === "score" || h === "state") ? "score" : "home";
+  const s = AUTH.get();
+  if (pane !== "att") stopAttQr();
+  if (pane !== "score") { clearTimeout(ST.poll); ST.live = null; }
+  $("#stHome").hidden = pane !== "home"; $("#stAtt").hidden = pane !== "att"; $("#stMain").hidden = pane !== "score";
+  $("#stHomeLink").hidden = pane === "home";
+  setText($("#stTitle"), pane === "att" ? "Điểm danh" : pane === "score" ? "Chấm micro-present" : "Xin chào, " + s.name.split(" ").pop());
+  if (pane !== "score") $("#stSession").textContent = s.name + " · MSSV " + s.id;
+  if (pane === "att") startAttQr();
+  else if (pane === "score") { if (stPane !== "score") initStudent(); }
+  else renderStudentHome();
+  stPane = pane;
+}
 let ST = { state: null, me: null, poll: null, round: -1, picks: [], dirty: false, pendingState: null, historyRows: [], historyLoaded: false, lastSent: null,
            live: null, liveCard: null };
 /* Một vòng hỏi máy chủ duy nhất: đang xem kết quả trực tiếp → 4 giây/lần ("live" trả kèm lượt hiện tại);
@@ -2711,6 +2952,386 @@ function renderStudent({ carry = null } = {}) {
     pollLiveStudent(); schedulePoll();
   }
   if (prev) showRaterLive();
+}
+
+/* ======================= ĐIỂM DANH (GIẢNG VIÊN) ======================= */
+/* Dùng chung lớp + SV đã đăng ký. Màn chiếu hỏi "att.day" 2,5 giây/lần (backend đọc từ cache);
+   điện thoại GV quét mã đổi 20 giây của SV → "att.scan" (backend kiểm chữ ký). */
+const ATT = { date: "", today: "", roster: [], recs: {}, done: false, start: "", mode: "", modeManual: false,
+              timer: null, busy: false, lastU: 0, scanner: null, scanning: false, recent: new Map(), log: [], pending: 0, hist: null };
+const ATT_LABEL = { present: "Có mặt", late: "Đi muộn", absent: "Vắng", excused: "Có phép" };
+const LATE_LABEL = { late10: "Muộn ≤10′", late20: "Muộn ≤20′", "late>20": "Muộn >20′" };
+const recText = r => !r ? "Chưa quét" : r.s === "late" ? (LATE_LABEL[r.l] || "Đi muộn") : (ATT_LABEL[r.s] || r.s);
+const DAY_VI = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+Object.assign(ERR, {
+  bad_code: "Mã không hợp lệ. SV mở app → Điểm danh để hiện mã mới.", code_expired: "Mã đã hết hạn (ảnh chụp cũ?). SV mở lại mã trên app.",
+  not_in_class: "SV này chưa đăng ký lớp đang chọn."
+});
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const minOf = hhmm => { const m = String(hhmm || "").match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+
+/** Mặc định: trong khoảng 30 phút trước/sau giờ vào lớp → tính đi muộn; ngoài khoảng đó → chỉ ghi có mặt */
+function autoAttMode() {
+  const st = minOf(CLS.current && CLS.current.start);
+  if (st === null) return "roll";
+  const n = nowMin();
+  return n >= st - 30 && n <= st + 30 ? "late" : "roll";
+}
+function renderAttMode() {
+  if (!ATT.modeManual) ATT.mode = autoAttMode();
+  document.querySelectorAll("[data-attmode]").forEach(b => b.classList.toggle("on", b.dataset.attmode === ATT.mode));
+  const st = CLS.current && CLS.current.start;
+  setText($("#attModeNote"), ATT.mode === "late"
+    ? (st ? `Vào lớp ${st}: quét sau giờ này ghi đi muộn (≤10′, ≤20′, >20′).` : "Lớp chưa có giờ vào lớp nên chưa tính được đi muộn. Đặt giờ ở Trang chủ → Lớp học của tôi.")
+    : "Quét đến đâu ghi có mặt đến đó, không tính đi muộn.");
+  setText($("#scanMode"), ATT.mode === "late" ? "Đầu giờ · tính đi muộn" : "Điểm danh · chỉ ghi có mặt");
+}
+
+function attHeaderText() {
+  const c = CLS.current;
+  if (!c) return "Chưa chọn lớp.";
+  const days = (c.days || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY_VI[d]).join(", ");
+  return [c.name, days && "Học " + days, c.start && "vào lớp " + c.start].filter(Boolean).join(" · ");
+}
+function enterAtt() {
+  setText($("#attSub"), attHeaderText());
+  // Lớp đang chọn không học hôm nay nhưng có lớp khác học → gợi ý đổi
+  const dow = new Date().getDay();
+  const todays = CLS.list.filter(c => c.status !== "archived" && (c.days || []).includes(dow));
+  if (CLS.current && todays.length && !todays.some(c => c.classId === CLS.current.classId))
+    setStatus($("#attStatus"), `Hôm nay (${DAY_VI[dow]}) có lớp: ${todays.map(c => c.name).join(", ")}. Đổi lớp ở góc trên nếu cần.`);
+  renderAttMode();
+  loadAttDay(true);
+  clearInterval(ATT.timer); ATT.timer = setInterval(() => loadAttDay(false), 2500);
+}
+function leaveAtt() { clearInterval(ATT.timer); ATT.timer = null; document.body.classList.remove("attfs"); }
+
+async function loadAttDay(first) {
+  if (ATT.busy || document.hidden || !CLS.current || !apiUrl()) return;
+  ATT.busy = true;
+  try {
+    const r = await api("att.day", { classId: CLS.current.classId, date: ATT.date });
+    if (!r.ok) { if (first) setStatus($("#attStatus"), r.error === "unknown_action" ? "Apps Script chưa lên bản v5 (có điểm danh): dán Code.gs mới → Deploy → New version." : errText(r.error), "err"); return; }
+    ATT.today = r.today; ATT.roster = r.roster; ATT.done = r.done; ATT.start = r.start;
+    if (!ATT.date) { ATT.date = r.date; $("#attDate").value = r.date; }
+    const before = ATT.recs; ATT.recs = r.recs;
+    renderAttDay(before, first);
+  } catch (e) { if (first) setStatus($("#attStatus"), "Không kết nối được Google Sheet.", "err"); }
+  finally { ATT.busy = false; }
+}
+function attCounts() {
+  const c = { present: 0, late: 0, absent: 0, excused: 0, wait: 0 };
+  ATT.roster.forEach(s => { const r = ATT.recs[s.id.toLowerCase()]; if (r) c[r.s]++; else if (ATT.done) c.absent++; else c.wait++; });
+  return c;
+}
+function renderAttDay(before = {}, first = false) {
+  const c = attCounts(), n = ATT.roster.length, here = c.present + c.late;
+  $("#attCount").textContent = `${here} / ${n}`;
+  setText($("#attBreak"), `${c.present} có mặt · ${c.late} muộn · ${c.absent} vắng` + (c.excused ? ` · ${c.excused} có phép` : "") + (ATT.done ? "" : ` · ${c.wait} chưa quét`));
+  $("#attBarP").style.width = (n ? 100 * c.present / n : 0) + "%";
+  $("#attBarL").style.width = (n ? 100 * c.late / n : 0) + "%";
+  setText($("#btnAttDone"), ATT.done ? "Mở lại buổi (bỏ đánh vắng)" : "Xong – ai chưa quét tính vắng");
+  setText($("#attDoneNote"), ATT.done ? "Đã chốt buổi: ai chưa quét tính vắng. Quét thêm vẫn được." : "");
+  const isToday = ATT.date === ATT.today;
+  $("#btnAttScan").hidden = !isToday;
+  setText($("#attTitle"), isToday ? "Điểm danh hôm nay" : "Điểm danh ngày " + new Date(ATT.date + "T00:00").toLocaleDateString("vi-VN"));
+  // Người vừa quét gần nhất
+  let last = null;
+  Object.entries(ATT.recs).forEach(([k, r]) => { if ((r.s === "present" || r.s === "late") && (!last || r.u > last.r.u)) last = { k, r }; });
+  const hero = $("#attHero");
+  if (last) {
+    const s = ATT.roster.find(x => x.id.toLowerCase() === last.k) || { name: last.k, id: last.k };
+    setText($("#attHeroKicker"), "Vừa điểm danh"); setText($("#attHeroName"), s.name);
+    setText($("#attHeroMeta"), `${s.id} · ${recText(last.r)} · ${last.r.t}`);
+    hero.className = "att-hero " + last.r.s + (last.r.u > ATT.lastU && !first ? " flash" : "");
+    ATT.lastU = Math.max(ATT.lastU, last.r.u);
+  } else {
+    setText($("#attHeroKicker"), "Sẵn sàng"); setText($("#attHeroName"), "Chờ lượt quét đầu tiên…");
+    setText($("#attHeroMeta"), "Sinh viên mở app → Điểm danh → đưa mã QR cho giảng viên quét"); hero.className = "att-hero";
+  }
+  // Lưới cả lớp (chưa quét lên trước khi đang quét → dễ thấy ai còn thiếu)
+  const grid = $("#attGrid"); grid.replaceChildren();
+  if (!n) { grid.append(el("p", { class: "muted" }, "Lớp chưa có SV đăng ký. Gửi mã lớp cho SV (Trang chủ → Lớp học của tôi).")); }
+  ATT.roster.slice().sort((a, b) => String(a.name).split(" ").pop().localeCompare(String(b.name).split(" ").pop(), "vi") || String(a.name).localeCompare(String(b.name), "vi"))
+    .forEach(s => {
+      const k = s.id.toLowerCase(), r = ATT.recs[k];
+      const cls = r ? r.s : ATT.done ? "absent" : "wait";
+      const fresh = r && (!before[k] || before[k].u !== r.u) && !first;
+      grid.append(el("button", { type: "button", class: `acell ${cls}${fresh ? " fresh" : ""}`, title: "Sửa tay", onclick: () => openAttMenu(s) },
+        el("b", {}, s.name), el("small", { class: "num" }, s.id + (s.group ? " · N" + s.group : "")),
+        el("small", {}, r ? `${recText(r)}${r.t ? " · " + r.t.slice(0, 5) : ""}${r.m === "tay" ? " · sửa tay" : ""}` : ATT.done ? "Vắng" : "Chưa quét")));
+    });
+  setText($("#scanClass"), CLS.current ? CLS.current.name : "");
+  $("#scanCount").textContent = `${here} / ${n} đã điểm danh`;
+  applyTranslations($("#tab-att"));
+}
+
+function openAttMenu(s) {
+  const k = s.id.toLowerCase(), r = ATT.recs[k];
+  const close = () => box.remove();
+  const pick = async (status, level) => {
+    close();
+    try {
+      const x = await api("att.mark", { classId: CLS.current.classId, date: ATT.date, studentId: s.id, status, level });
+      if (!x.ok) throw new Error(errText(x.error));
+      toast(`${s.name}: ${status ? recText({ s: x.status, l: x.level }) : "đã xoá điểm danh"}.`, "ok");
+      loadAttDay(false);
+    } catch (e) { toast(e.message || "Không lưu được.", "err"); }
+  };
+  const opt = (label, status, level) => el("button", { type: "button", onclick: () => pick(status, level) }, label);
+  const box = el("div", { class: "att-menu", onclick: e => { if (e.target === box) close(); } },
+    el("div", { role: "dialog", "aria-modal": "true", "aria-label": "Sửa điểm danh" },
+      el("h3", {}, s.name), el("p", { class: "muted small" }, `${s.id} · hiện tại: ${recText(r)}`),
+      opt("✓ Có mặt", "present"), opt("Muộn ≤10′", "late", "late10"), opt("Muộn ≤20′", "late", "late20"), opt("Muộn >20′", "late", "late>20"),
+      opt("Vắng", "absent"), opt("Có phép", "excused"), r ? opt("Xoá điểm danh của buổi này", "") : null,
+      el("button", { type: "button", class: "primary", onclick: close }, "Đóng")));
+  document.body.append(box); applyTranslations(box);
+  box.querySelector("button").focus();
+}
+
+async function toggleAttDone() {
+  if (!CLS.current) return;
+  const want = !ATT.done;
+  if (want && !confirm(tr("Chốt buổi: những SV chưa quét sẽ tính vắng. Tiếp tục?"))) return;
+  try {
+    const r = await api("att.finish", { classId: CLS.current.classId, date: ATT.date, finished: want });
+    if (!r.ok) throw new Error(errText(r.error));
+    ATT.done = r.done; renderAttDay(ATT.recs);
+    toast(want ? "Đã chốt buổi và cập nhật tab tổng hợp trong Google Sheet." : "Đã mở lại buổi.", "ok");
+  } catch (e) { toast(e.message, "err"); }
+}
+function attDayCsv() {
+  const lines = [["MSSV", "Họ tên", "Nhóm", "Trạng thái", "Giờ", "Cách ghi"]];
+  ATT.roster.forEach(s => { const r = ATT.recs[s.id.toLowerCase()];
+    lines.push([s.id, s.name, s.group ? "N" + s.group : "", r ? recText(r) : ATT.done ? "Vắng" : "Chưa quét", r ? r.t : "", r ? (r.m === "tay" ? "sửa tay" : "QR") : ""]); });
+  downloadCsv(lines, `diem-danh-${slug(CLS.current ? CLS.current.code : "lop")}-${ATT.date}.csv`);
+}
+
+/* ---------- Tổng hợp học kỳ ---------- */
+const ATT_SYM = r => !r ? "" : r.s === "present" ? "C" : r.s === "late" ? ({ late10: "M10", late20: "M20", "late>20": "M>20" }[r.l] || "M") : r.s === "absent" ? "V" : r.s === "excused" ? "P" : "";
+async function loadAttHistory() {
+  const st = $("#attSemStatus"); setStatus(st, "Đang tải…");
+  try {
+    const r = await api("att.history", { classId: CLS.current.classId });
+    if (!r.ok) throw new Error(errText(r.error));
+    ATT.hist = Object.assign(r, { classId: CLS.current.classId }); renderAttHistory(); setStatus(st, `${r.dates.length} buổi. C = có mặt, M10/M20/M>20 = đi muộn, V = vắng, P = có phép.`, "ok");
+  } catch (e) { setStatus(st, e.message, "err"); }
+}
+function attHistRows() {
+  const H = ATT.hist, done = new Set(H.done);
+  return H.roster.slice().sort((a, b) => (a.group - b.group) || String(a.name).localeCompare(String(b.name), "vi")).map(s => {
+    const cells = H.dates.map(d => { let x = ATT_SYM(H.cell[s.id.toLowerCase() + "|" + d]); if (!x && done.has(d)) x = "V"; return x; });
+    const cnt = k => cells.filter(x => x && x[0] === k).length;
+    return { s, cells, here: cnt("C") + cnt("M"), late: cnt("M"), absent: cnt("V"), excused: cnt("P") };
+  });
+}
+function renderAttHistory() {
+  const H = ATT.hist, t = $("#attSemTable"); t.replaceChildren(); if (!H) return;
+  const short = d => d.slice(8, 10) + "/" + d.slice(5, 7);
+  t.append(el("thead", {}, el("tr", {}, el("th", {}, "SV"), H.dates.map(d => el("th", { class: "num" }, short(d))), ["Có mặt", "Muộn", "Vắng", "Phép"].map(h => el("th", {}, h)))));
+  const tb = el("tbody");
+  attHistRows().forEach(x => tb.append(el("tr", {}, el("td", {}, el("b", {}, x.s.name), el("div", { class: "muted small num" }, x.s.id)),
+    x.cells.map(c => el("td", { class: "num" + (c === "V" ? " bad" : "") }, c)), [x.here, x.late, x.absent, x.excused].map(v => el("td", { class: "num" }, v)))));
+  t.append(tb); applyTranslations(t);
+}
+function attHistCsv() {
+  if (!ATT.hist) return toast("Bấm “Tải lại” trước.", "err");
+  const lines = [["Nhóm", "MSSV", "Họ tên", ...ATT.hist.dates, "Có mặt", "Đi muộn", "Vắng", "Có phép"]];
+  attHistRows().forEach(x => lines.push([x.s.group ? "N" + x.s.group : "", x.s.id, x.s.name, ...x.cells, x.here, x.late, x.absent, x.excused]));
+  downloadCsv(lines, `diem-danh-hoc-ky-${slug(CLS.current.code)}.csv`);
+}
+
+/* ---------- Quét bằng camera ---------- */
+const QR_LIB = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
+function loadScript(src) {
+  return new Promise((ok, fail) => {
+    if (window.Html5Qrcode) return ok();
+    const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => fail(new Error("Không tải được thư viện camera."));
+    document.head.append(s);
+  });
+}
+let scanAudio = null;
+function scanBeep(freq, ms) {
+  try {
+    scanAudio = scanAudio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = scanAudio.createOscillator(), g = scanAudio.createGain(); o.frequency.value = freq; o.connect(g); g.connect(scanAudio.destination);
+    const t0 = scanAudio.currentTime; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + ms / 1000);
+    o.start(t0); o.stop(t0 + ms / 1000 + 0.02);
+  } catch {}
+}
+let ovTimer = null;
+function scanOverlay(name, id, chipClass, chipText) {
+  $("#soName").textContent = name; $("#soId").textContent = id || "";
+  const chip = $("#soChip"); chip.className = "chip " + chipClass; setText(chip, chipText);
+  const ov = $("#scanOv"); ov.classList.add("show");
+  clearTimeout(ovTimer); ovTimer = setTimeout(() => ov.classList.remove("show"), chipClass === "wait" ? 6000 : 1800);
+}
+function renderScanLog() {
+  const ul = $("#scanLog"); ul.replaceChildren();
+  if (!ATT.log.length) ul.append(el("li", { class: "muted" }, "Chưa quét ai."));
+  ATT.log.slice(0, 40).forEach(e => ul.append(el("li", {}, el("span", {}, el("b", {}, e.name), el("br"), el("small", { class: "num" }, e.id + " · " + e.time)),
+    el("span", { class: "chip " + e.cls, style: e.cls === "present" ? "--gc:var(--ok)" : e.cls === "late" ? "--gc:var(--g3)" : e.cls === "dup" ? "--gc:var(--g6)" : e.cls === "wait" ? "--gc:var(--g8)" : "--gc:var(--danger)" }, e.text))));
+  setText($("#scanQueue"), ATT.pending ? `Đang ghi ${ATT.pending}…` : "");
+  applyTranslations(ul);
+}
+async function enterScan() {
+  if (!CLS.current) { location.hash = "#home"; return; }
+  if (!ATT.roster.length || !ATT.today || ATT.date !== ATT.today) { ATT.date = ""; await loadAttDay(true); }
+  renderAttMode(); renderScanLog();
+  $("#scanCount").textContent = `${attCounts().present + attCounts().late} / ${ATT.roster.length} đã điểm danh`;
+  setText($("#scanClass"), CLS.current.name);
+  const msg = $("#camMsg");
+  if (!window.isSecureContext) return setStatus(msg, "Camera chỉ chạy trên trang https.", "err");
+  try {
+    setStatus(msg, "Đang mở camera…");
+    await loadScript(QR_LIB);
+    if (location.hash !== "#scan" || ATT.scanning || ATT.starting) return;
+    ATT.starting = true;
+    ATT.scanner = ATT.scanner || new Html5Qrcode("reader", { verbose: false });
+    await ATT.scanner.start({ facingMode: "environment" },
+      { fps: 12, qrbox: (w, h) => { const s = Math.floor(Math.min(w, h) * 0.72); return { width: s, height: s }; } },
+      onScan, () => {});
+    ATT.scanning = true; ATT.starting = false;
+    setStatus(msg, "Đưa mã QR của SV vào khung. Không cần bấm gì.", "ok");
+  } catch (e) {
+    ATT.starting = false;
+    setStatus(msg, (e && e.message) || "Không mở được camera. Cho phép trình duyệt dùng camera rồi tải lại trang.", "err");
+  }
+}
+function leaveScan() {
+  if (ATT.scanner && ATT.scanning) { ATT.scanning = false; ATT.scanner.stop().then(() => { try { ATT.scanner.clear(); } catch {} }).catch(() => {}); }
+}
+/** Mã SV: "AT1|MSSV|cửa sổ|chữ ký". Hiện tên ngay theo danh sách lớp, rồi chờ máy chủ kiểm chữ ký. */
+function onScan(text) {
+  const now = Date.now();
+  for (const [k, t] of ATT.recent) if (now - t > 4000) ATT.recent.delete(k);
+  const parts = String(text).trim().split("|");
+  const id = parts[0] === "AT1" && parts.length === 4 ? parts[1] : null;
+  const dedupe = id ? "id:" + id.toLowerCase() : "raw:" + text;
+  if (ATT.recent.has(dedupe)) return;
+  ATT.recent.set(dedupe, now);
+  if (!id) {
+    scanOverlay("Mã không hợp lệ", "", "err", "Không phải mã điểm danh"); scanBeep(220, 120);
+    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    return;
+  }
+  const stu = ATT.roster.find(s => s.id.toLowerCase() === id.toLowerCase());
+  scanOverlay(stu ? stu.name : id, id, "wait", "Đang ghi…");
+  if (navigator.vibrate) navigator.vibrate(30);
+  submitScan(text, id, stu);
+}
+async function submitScan(code, id, stu, manual) {
+  ATT.pending++; renderScanLog();
+  const time = new Date().toTimeString().slice(0, 8);
+  let entry;
+  try {
+    const r = manual
+      ? await api("att.mark", { classId: CLS.current.classId, date: ATT.today, studentId: id, status: "present" })
+      : await api("att.scan", { classId: CLS.current.classId, code, mode: ATT.mode });
+    if (!r.ok) {
+      entry = { name: stu ? stu.name : id, id, time, cls: "err", text: errText(r.error) };
+      scanOverlay(entry.name, id, "err", entry.text); scanBeep(220, 120);
+      if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    } else {
+      const label = r.already ? "Đã điểm danh lúc " + String(r.time).slice(0, 5) : recText({ s: r.status, l: r.level });
+      entry = { name: r.name, id: r.studentId, time, cls: r.already ? "dup" : r.status, text: label };
+      scanOverlay(r.name, r.studentId, r.already ? "dup" : r.status, label); scanBeep(r.already ? 620 : 990, 70);
+      ATT.recs[r.studentId.toLowerCase()] = { s: r.status, l: r.level, t: r.time, m: manual ? "tay" : "qr", u: Date.now() };
+    }
+  } catch { entry = { name: stu ? stu.name : id, id, time, cls: "err", text: "Mất kết nối – quét lại" }; scanOverlay(entry.name, id, "err", entry.text); }
+  ATT.pending--;
+  ATT.log.unshift(entry); renderScanLog();
+  const c = attCounts(); $("#scanCount").textContent = `${c.present + c.late} / ${ATT.roster.length} đã điểm danh`;
+}
+function manualScan() {
+  const n = $("#manualId"), id = n.value.trim(); if (!id) return;
+  const stu = ATT.roster.find(s => s.id.toLowerCase() === id.toLowerCase());
+  n.value = ""; scanOverlay(stu ? stu.name : id, id, "wait", "Đang ghi…");
+  submitScan("", id, stu, true);
+}
+
+function initAttendance() {
+  document.querySelectorAll("[data-attmode]").forEach(b => b.onclick = () => { ATT.mode = b.dataset.attmode; ATT.modeManual = true; renderAttMode(); });
+  $("#attDate").onchange = e => { ATT.date = e.target.value || ATT.today; ATT.lastU = 0; loadAttDay(true); };
+  $("#btnAttDone").onclick = toggleAttDone;
+  $("#btnAttCsv").onclick = attDayCsv;
+  $("#btnAttSemLoad").onclick = loadAttHistory;
+  $("#btnAttSemCsv").onclick = attHistCsv;
+  $("#attSemPanel").addEventListener("toggle", e => { if (e.target.open && CLS.current && (!ATT.hist || ATT.hist.classId !== CLS.current.classId)) loadAttHistory(); });
+  $("#btnAttFs").onclick = () => {
+    const on = !document.body.classList.contains("attfs");
+    document.body.classList.toggle("attfs", on);
+    if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  };
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("attfs"); });
+  $("#btnManual").onclick = manualScan;
+  $("#manualId").addEventListener("keydown", e => { if (e.key === "Enter") manualScan(); });
+}
+
+/* ======================= ĐIỂM DANH (SINH VIÊN): mã QR đổi mỗi 20 giây ======================= */
+/* Khoá riêng của SV (HMAC từ máy chủ) → máy SV tự ký số cửa sổ thời gian, không cần mạng mỗi lần đổi mã. */
+const ATQ = { keyObj: null, step: 20000, offset: 0, w: -1, raf: null, poll: null, qr: null, wake: null, busy: false };
+const hexToBytes = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+const bufHex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, "0")).join("");
+async function startAttQr() {
+  const me = AUTH.get();
+  setText($("#stQrName"), `${me.name} · ${me.id}`);
+  try {
+    if (!window.crypto || !crypto.subtle) throw new Error("Trình duyệt này không tạo được mã. Mở bằng Chrome/Safari mới.");
+    if (!ATQ.keyObj) {
+      const r = await api("att.key");
+      if (!r.ok) throw new Error(r.error === "unknown_action" ? "Giảng viên chưa bật điểm danh trên máy chủ." : errText(r.error));
+      ATQ.step = r.step; ATQ.offset = r.now - Date.now();
+      ATQ.keyObj = await crypto.subtle.importKey("raw", hexToBytes(r.key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    }
+  } catch (e) { $("#stQr").replaceChildren(el("p", { class: "status err", style: "line-height:1.4;max-width:260px" }, e.message || "Không tạo được mã.")); return; }
+  if (!window.QRCode) { $("#stQr").replaceChildren(el("p", { class: "status err", style: "line-height:1.4;max-width:260px" }, "Không tải được thư viện QR. Kiểm tra mạng rồi tải lại trang.")); return; }
+  ATQ.w = -1; tickQr();
+  try { if ("wakeLock" in navigator) ATQ.wake = await navigator.wakeLock.request("screen"); } catch {}
+  pollAttMine(); clearInterval(ATQ.poll); ATQ.poll = setInterval(pollAttMine, 6000 + Math.random() * 1000);
+}
+function stopAttQr() {
+  cancelAnimationFrame(ATQ.raf); ATQ.raf = null; clearInterval(ATQ.poll); ATQ.poll = null;
+  try { if (ATQ.wake) ATQ.wake.release(); } catch {} ATQ.wake = null;
+}
+async function tickQr() {
+  const t = Date.now() + ATQ.offset, w = Math.floor(t / ATQ.step);
+  $("#stQrBar").style.width = (100 * (1 - (t % ATQ.step) / ATQ.step)) + "%";
+  if (w !== ATQ.w && !ATQ.busy) {
+    ATQ.busy = true;
+    try {
+      const sig = bufHex(await crypto.subtle.sign("HMAC", ATQ.keyObj, new TextEncoder().encode(String(w)))).slice(0, 16);
+      const text = `AT1|${AUTH.get().id}|${w}|${sig}`;
+      const box = $("#stQr");
+      if (!ATQ.qr || !box.firstChild || box.querySelector(".status")) { box.replaceChildren(); ATQ.qr = new QRCode(box, { text, width: 320, height: 320, correctLevel: QRCode.CorrectLevel.M }); }
+      else ATQ.qr.makeCode(text);
+      ATQ.w = w;
+    } finally { ATQ.busy = false; }
+  }
+  ATQ.raf = requestAnimationFrame(tickQr);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && ATQ.raf && "wakeLock" in navigator && !ATQ.wake) navigator.wakeLock.request("screen").then(w => { ATQ.wake = w; }).catch(() => {}); });
+async function pollAttMine() {
+  if (document.hidden) return;
+  try {
+    const r = await api("att.mine"); if (!r.ok) return;
+    const ok = $("#stAttOk");
+    ok.hidden = !r.today.length;
+    ok.replaceChildren(...r.today.map(x => el("div", {}, el("b", {}, "✓ Đã điểm danh"), " ", `${x.className} · ${recText({ s: x.status, l: x.level })} · ${String(x.time).slice(0, 5)}`)));
+    applyTranslations(ok);
+  } catch {}
+}
+async function renderStudentHome() {
+  try {
+    const r = await api("att.mine", { full: true });
+    if (!r.ok || !r.classes || !r.classes.length) { $("#stAttSummary").hidden = true; return; }
+    $("#stAttRows").replaceChildren(...r.classes.map(c => el("div", { class: "att-sum" }, el("b", {}, c.name),
+      el("span", {}, `${c.present + c.late} có mặt`), c.late ? el("span", {}, `${c.late} muộn`) : null,
+      el("span", { class: c.absent ? "status err" : "" }, `${c.absent} vắng`), c.excused ? el("span", {}, `${c.excused} có phép`) : null,
+      el("span", { class: "muted small" }, `/ ${c.sessions} buổi`))));
+    $("#stAttSummary").hidden = false; applyTranslations($("#stAttSummary"));
+  } catch {}
 }
 
 /* ======================= KHỞI ĐỘNG ======================= */
