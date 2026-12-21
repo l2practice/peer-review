@@ -1520,8 +1520,15 @@ const AUTH = {
 /** Mọi lời gọi đều POST + token trong body (không đưa token lên URL) */
 async function api(action, payload = {}) {
   const s = AUTH.get();
-  const r = await fetch(apiUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action, token: s ? s.token : "", ...payload }) });
+  // Không để nút quay mãi: quá 45 giây thì báo lỗi rõ ràng
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
+  let r;
+  try {
+    r = await fetch(apiUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: ctl.signal,
+      body: JSON.stringify({ action, token: s ? s.token : "", ...payload }) });
+  } catch (e) {
+    throw new Error(e && e.name === "AbortError" ? "Máy chủ Google phản hồi quá lâu. Thử lại sau ít phút." : "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.");
+  } finally { clearTimeout(timer); }
   const res = await r.json();
   if (res && res.error === "SESSION_EXPIRED") { AUTH.clear(); toast("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "err"); route(); }
   return res;

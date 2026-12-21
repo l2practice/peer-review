@@ -489,10 +489,15 @@ function deleteSession_(token) {
   if (hit) sh.deleteRow(hit.row);
 }
 
+/** Xoá phiên hết hạn bằng MỘT lần ghi (trước đây xoá từng dòng → đăng nhập chậm dần khi Sessions nhiều dòng) */
 function purgeSessions_(sh) {
   const v = sh.getDataRange().getValues();
+  if (v.length <= 1) return;
   const now = Date.now();
-  for (let i = v.length - 1; i >= 1; i--) if (Number(v[i][3]) <= now) sh.deleteRow(i + 1);
+  const keep = v.slice(1).filter(r => r[0] && Number(r[3]) > now);
+  if (keep.length === v.length - 1) return;
+  sh.getRange(2, 1, v.length - 1, v[0].length).clearContent();
+  if (keep.length) sh.getRange(2, 1, keep.length, keep[0].length).setValues(keep);
 }
 
 /* ================= Buổi học (State) ================= */
