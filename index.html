@@ -1541,6 +1541,12 @@ async function api(action, payload = {}) {
     throw new Error(e && e.name === "AbortError" ? "Máy chủ Google phản hồi quá lâu. Thử lại sau ít phút." : "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.");
   } finally { clearTimeout(timer); }
   const res = await r.json();
+  // Máy chủ bận (khoá ghi đang bị giữ): tự thử lại 2 lần
+  if (res && (res.error === "BUSY" || /lock timeout/i.test(res.error || "")) && (payload.__try || 0) < 2) {
+    await new Promise(ok => setTimeout(ok, 1500 * ((payload.__try || 0) + 1)));
+    return api(action, { ...payload, __try: (payload.__try || 0) + 1 });
+  }
+  if (res && /lock timeout/i.test(res.error || "")) res.error = "BUSY";
   if (res && res.error === "SESSION_EXPIRED") { AUTH.clear(); toast("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "err"); route(); }
   return res;
 }
@@ -1555,6 +1561,7 @@ function toast(msg, kind = "", ms = 3500) {
 }
 
 const ERR = {
+  BUSY: "Máy chủ đang bận vì nhiều thao tác cùng lúc. Đợi vài giây rồi thử lại.",
   pin_sai: "PIN không đúng.", no_session: "Chưa có buổi nào được đồng bộ.", round_not_open: "Lượt này chưa mở.",
   scoring_not_open: "Phiếu chấm chưa mở. Phiếu sẽ mở khi bạn nghe xong phần trình bày.", rater_away: "Lượt này bạn đang đi thuyết trình nên không chấm.", wrong_presenter: "Người trình bày không khớp với phân công. Tải lại trang.",
   rater_not_found: "Không tìm thấy MSSV trong buổi này.", presenter_not_found: "Không tìm thấy người trình bày.", bad_scores: "Điểm chưa hợp lệ.",
@@ -2996,6 +3003,7 @@ async function clearRoster() {
   if (!confirm(tr(`Xoá toàn bộ ${n || ""} SV khỏi lớp ${cls.name}?`).replace("  ", " ") + "\n" + tr("Tài khoản SV, điểm danh và điểm đã chấm vẫn giữ. Nhập lại danh sách là SV vào lớp như cũ."))) return;
   const b = $("#btnClearRoster"); b.disabled = true; setStatus(st, "Đang xoá…");
   try {
+    await rmQueue;   // chờ các lượt xoá lẻ đang xếp hàng xong
     const r = await api("clearRoster", { classId: cls.classId }); if (!r.ok) throw new Error(errText(r.error));
     const c = CLS.list.find(x => x.classId === cls.classId); if (c) { c.students = 0; renderClassTable(); }
     await loadAccounts();
@@ -3004,6 +3012,7 @@ async function clearRoster() {
   b.disabled = false;
 }
 /* ---------- GV: tài khoản SV ---------- */
+let rmQueue = Promise.resolve();
 async function loadAccounts() {
   const st = $("#accStatus"); setStatus(st, "Đang tải…");
   try {
@@ -3024,7 +3033,10 @@ async function loadAccounts() {
         const tr0 = rm.closest("tr"); tr0.hidden = true;
         const cls = CLS.current;
         try {
-          const x = await api("removeMember", { classId: cls.classId, studentId: m.studentId });
+          // Xếp hàng: bấm xoá liên tiếp thì gửi lần lượt, không dồn cả loạt lên máy chủ cùng lúc
+          const job = rmQueue.then(() => api("removeMember", { classId: cls.classId, studentId: m.studentId }));
+          rmQueue = job.catch(() => {});
+          const x = await job;
           if (!x.ok) throw new Error(errText(x.error));
           tr0.remove();
           const left = tb.querySelectorAll("tr:not([hidden])").length;

@@ -117,7 +117,8 @@ function doPost(e) {
 
   const lock = WRITES[b.action] ? LockService.getScriptLock() : null;
   try {
-    if (lock) lock.waitLock(20000);
+    // Hàng đợi ghi đầy (nhiều thao tác cùng lúc) → báo BUSY để trình duyệt tự thử lại, không văng lỗi tiếng Anh
+    if (lock && !lock.tryLock(25000)) return json_({ ok: false, error: 'BUSY' });
     let ctx = null;
     if (!PUBLIC[b.action]) {
       ctx = getSession_(b.token);
