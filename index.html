@@ -560,6 +560,7 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
 .att-bar-track .p { background: var(--ok); } .att-bar-track .l { background: var(--flame); }
 .att-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 .att-legend .lg { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+.att-legend .att-hint { margin-left: auto; color: var(--ink, #1f2a24); font-weight: 600; }
 .lg.present, .acell.present { --st: var(--ok); } .lg.late, .acell.late { --st: var(--flame); } .lg.absent, .acell.absent { --st: var(--danger); }
 .lg.excused, .acell.excused { --st: var(--g6); } .lg.wait, .acell.wait { --st: var(--line); }
 .att-legend .lg { background: var(--st); }
@@ -579,6 +580,13 @@ body.attfs .att-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1f
 .att-menu > div { background: var(--surface); border-radius: 20px; padding: 20px; display: grid; gap: 8px; width: min(360px, 100%); box-shadow: var(--shadow-soft); }
 .att-menu h3 { margin: 0; } .att-menu .muted { margin: 0 0 6px; }
 .att-menu button { text-align: left; }
+.att-menu:has(.att-pop) { background: transparent; display: block; padding: 0; }
+.att-menu .att-pop { background: var(--surface); border-radius: 14px; padding: 6px; display: grid; gap: 2px; width: auto; min-width: 170px; box-shadow: 0 10px 30px rgb(27 38 50 / .22); border: 1px solid rgb(0 0 0 / .08); }
+.att-pop button { font: 600 15px/1.2 inherit; border: 0; background: transparent; padding: 9px 12px; border-radius: 9px; display: flex; align-items: center; gap: 10px; min-height: 0; box-shadow: none; }
+.att-pop button::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--st, #bbb); flex: none; }
+.att-pop button.present { --st: #3f7a52; } .att-pop button.late { --st: #e7a04f; } .att-pop button.absent { --st: #b23b2e; } .att-pop button.excused { --st: #3b6ea5; }
+.att-pop button:hover, .att-pop button:focus-visible { background: rgb(0 0 0 / .06); }
+.att-pop button.on { background: rgb(0 0 0 / .08); } .att-pop button.on::after { content: "✓"; margin-left: auto; }
 
 /* ---------- v5: quét mã bằng điện thoại ---------- */
 #tab-scan { max-width: 560px; margin-inline: auto; width: 100%; }
@@ -812,7 +820,7 @@ th.sortable:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
 <div id="teacher">
   <header class="top">
     <div>
-      <h1>Jigsaw Micro-present</h1>
+      <h1 id="appTitle">Jigsaw Micro-present</h1>
       <p class="muted small" id="sessionLine"></p>
     </div>
     <div class="toolbar-controls" aria-label="Giao diện">
@@ -966,13 +974,14 @@ th.sortable:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
     <div class="att-legend muted small" aria-hidden="true">
       <span><i class="lg present"></i>Có mặt</span><span><i class="lg late"></i>Đi muộn</span><span><i class="lg wait"></i>Chưa quét</span>
       <span><i class="lg absent"></i>Vắng</span><span><i class="lg excused"></i>Có phép</span>
+      <span class="att-hint">✎ Bấm vào tên để sửa tay</span>
     </div>
     <div class="att-grid" id="attGrid"></div>
 
     <details class="panel adv-panel" id="attSemPanel">
       <summary><h2>Công cụ giảng viên</h2><span class="muted small">sửa tay, chốt buổi, xem ngày khác, xuất CSV, tổng hợp học kỳ</span></summary>
       <div class="stack" style="margin-top:12px">
-        <p class="muted small">Bấm vào tên trong lưới để sửa tay (có mặt, muộn, vắng, có phép).</p>
+        <p class="muted small">Bấm vào tên trong lưới để chọn: present, Off, late10, late20, late>20, Off (SR).</p>
         <div class="row">
           <label class="sr-only" for="attDate">Ngày</label><input type="date" id="attDate" class="att-date">
           <button type="button" id="btnAttDone">Xong – ai chưa quét tính vắng</button>
@@ -1520,8 +1529,15 @@ const AUTH = {
 /** Mọi lời gọi đều POST + token trong body (không đưa token lên URL) */
 async function api(action, payload = {}) {
   const s = AUTH.get();
-  const r = await fetch(apiUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action, token: s ? s.token : "", ...payload }) });
+  // Không để nút quay mãi: quá 45 giây thì báo lỗi rõ ràng
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
+  let r;
+  try {
+    r = await fetch(apiUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: ctl.signal,
+      body: JSON.stringify({ action, token: s ? s.token : "", ...payload }) });
+  } catch (e) {
+    throw new Error(e && e.name === "AbortError" ? "Máy chủ Google phản hồi quá lâu. Thử lại sau ít phút." : "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.");
+  } finally { clearTimeout(timer); }
   const res = await r.json();
   if (res && res.error === "SESSION_EXPIRED") { AUTH.clear(); toast("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "err"); route(); }
   return res;
@@ -2584,6 +2600,12 @@ async function saveCfg() {
 const TABS = ["home", "att", "scan", "setup", "run", "results"];
 const PRES_TABS = ["setup", "run", "results"];
 let curTab = "";
+/** Tên app theo trang: điểm danh → Check Attendance, thuyết trình → Peer Review, trang chủ giữ tên chung. */
+const APP_NAME = "Jigsaw Micro-present";
+function setAppTitle(t) {
+  document.title = t || APP_NAME;
+  const h = $("#appTitle"); if (h) h.textContent = t || APP_NAME;
+}
 function route() {
   const sess = AUTH.get();
   syncHelpFab();
@@ -2605,6 +2627,7 @@ function route() {
   $("#sessionLine").hidden = !PRES_TABS.includes(tab);
   $("#homeLink").hidden = tab === "home";
   document.querySelectorAll("nav.tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
+  setAppTitle(tab === "att" || tab === "scan" ? "Check Attendance" : PRES_TABS.includes(tab) ? "Peer Review" : "");
   document.body.classList.toggle("on-home", tab === "home");
   const sel = $("#classSelect");
   if (tab === "home") $("#homeClassSlot").append(sel);
@@ -3075,7 +3098,8 @@ function studentRoute(h) {
   $("#stHome").hidden = pane !== "home"; $("#stAtt").hidden = pane !== "att"; $("#stMain").hidden = pane !== "score";
   $("#stHomeLink").hidden = pane === "home";
   document.body.classList.toggle("st-score", pane === "score");
-  setText($("#stTitle"), pane === "att" ? "Điểm danh" : pane === "score" ? "Chấm micro-present" : "Xin chào, " + s.name.split(" ").pop());
+  setText($("#stTitle"), pane === "att" ? "Check Attendance" : pane === "score" ? "Peer Review" : "Xin chào, " + s.name.split(" ").pop());
+  document.title = pane === "att" ? "Check Attendance" : pane === "score" ? "Peer Review" : APP_NAME;
   if (pane !== "score") $("#stSession").textContent = s.name + " · MSSV " + s.id;
   if (pane === "att") startAttQr();
   else if (pane === "score") { if (stPane !== "score") initStudent(); }
@@ -3440,7 +3464,7 @@ function renderAttDay(before = {}, first = false) {
       const k = s.id.toLowerCase(), r = ATT.recs[k];
       const cls = r ? r.s : ATT.done ? "absent" : "wait";
       const fresh = r && (!before[k] || before[k].u !== r.u) && !first;
-      grid.append(el("button", { type: "button", class: `acell ${cls}${fresh ? " fresh" : ""}`, title: "Sửa tay", onclick: () => openAttMenu(s) },
+      grid.append(el("button", { type: "button", class: `acell ${cls}${fresh ? " fresh" : ""}`, title: "Sửa tay", onclick: e => openAttMenu(s, e.currentTarget) },
         el("b", {}, s.name), el("small", { class: "num" }, s.id + (s.group ? " · N" + s.group : "")),
         el("small", {}, r ? `${recText(r)}${r.t ? " · " + r.t.slice(0, 5) : ""}${r.m === "tay" ? " · sửa tay" : ""}` : ATT.done ? "Vắng" : "Chưa quét")));
     });
@@ -3449,7 +3473,7 @@ function renderAttDay(before = {}, first = false) {
   applyTranslations($("#tab-att"));
 }
 
-function openAttMenu(s) {
+function openAttMenu(s, anchor) {
   const k = s.id.toLowerCase(), r = ATT.recs[k];
   const close = () => box.remove();
   const pick = async (status, level) => {
@@ -3461,15 +3485,24 @@ function openAttMenu(s) {
       loadAttDay(false);
     } catch (e) { toast(e.message || "Không lưu được.", "err"); }
   };
-  const opt = (label, status, level) => el("button", { type: "button", onclick: () => pick(status, level) }, label);
-  const box = el("div", { class: "att-menu", onclick: e => { if (e.target === box) close(); } },
-    el("div", { role: "dialog", "aria-modal": "true", "aria-label": "Sửa điểm danh" },
-      el("h3", {}, s.name), el("p", { class: "muted small" }, `${s.id} · hiện tại: ${recText(r)}`),
-      opt("✓ Có mặt", "present"), opt("Muộn ≤10′", "late", "late10"), opt("Muộn ≤20′", "late", "late20"), opt("Muộn >20′", "late", "late>20"),
-      opt("Vắng", "absent"), opt("Có phép", "excused"), r ? opt("Xoá điểm danh của buổi này", "") : null,
-      el("button", { type: "button", class: "primary", onclick: close }, "Đóng")));
-  document.body.append(box); applyTranslations(box);
-  box.querySelector("button").focus();
+  // Danh sách thả xuống ngay tại thẻ SV; nhãn trùng mã trong CSV
+  const cur = !r ? "" : r.s === "late" ? (r.l || "late10") : r.s;
+  const opt = (label, status, level, cls) => el("button", { type: "button", role: "menuitem", class: `${cls}${(level || status) === cur ? " on" : ""}`,
+    onclick: () => pick(status, level) }, label);
+  const pop = el("div", { class: "att-pop", role: "menu", "aria-label": "Điểm danh " + s.name },
+    opt("present", "present", "", "present"), opt("Off", "absent", "", "absent"),
+    opt("late10", "late", "late10", "late"), opt("late20", "late", "late20", "late"), opt("late>20", "late", "late>20", "late"),
+    opt("Off (SR)", "excused", "", "excused"));
+  const box = el("div", { class: "att-menu", onclick: e => { if (e.target === box) close(); } }, pop);
+  box.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  document.body.append(box);
+  if (anchor) {
+    const a = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    const left = Math.min(Math.max(8, a.left), innerWidth - w - 8);
+    const top = a.bottom + 6 + h < innerHeight ? a.bottom + 6 : Math.max(8, a.top - h - 6);
+    Object.assign(pop.style, { position: "fixed", left: left + "px", top: top + "px" });
+  }
+  (pop.querySelector(".on") || pop.querySelector("button")).focus();
 }
 
 async function toggleAttDone() {
@@ -3484,10 +3517,12 @@ async function toggleAttDone() {
     toast(want ? "Đã chốt buổi và cập nhật tab tổng hợp trong Google Sheet." : "Đã mở lại buổi.", "ok");
   } catch (e) { toast(e.message, "err"); }
 }
+/** Mã trạng thái trong CSV: có mặt = trống, vắng / chưa quét = off, đi muộn = late10 | late20 | late>20, có phép = Off (SR) */
+const ATT_CSV = r => !r ? "off" : r.s === "present" ? "" : r.s === "late" ? (r.l || "late10") : r.s === "absent" ? "off" : r.s === "excused" ? "Off (SR)" : "off";
 function attDayCsv() {
   const lines = [["MSSV", "Họ tên", "Nhóm", "Trạng thái", "Giờ", "Cách ghi"]];
   ATT.roster.forEach(s => { const r = ATT.recs[s.id.toLowerCase()];
-    lines.push([s.id, s.name, s.group ? "N" + s.group : "", r ? recText(r) : ATT.done ? "Vắng" : "Chưa quét", r ? r.t : "", r ? (r.m === "tay" ? "sửa tay" : "QR") : ""]); });
+    lines.push([s.id, s.name, s.group ? "N" + s.group : "", ATT_CSV(r), r ? r.t : "", r ? (r.m === "tay" ? "sửa tay" : "QR") : ""]); });
   downloadCsv(lines, `diem-danh-${slug(CLS.current ? CLS.current.code : "lop")}-${ATT.date}.csv`);
 }
 
@@ -3521,7 +3556,8 @@ function renderAttHistory() {
 function attHistCsv() {
   if (!ATT.hist) return toast("Bấm “Tải lại” trước.", "err");
   const lines = [["Nhóm", "MSSV", "Họ tên", ...ATT.hist.dates, "Có mặt", "Đi muộn", "Vắng", "Có phép"]];
-  attHistRows().forEach(x => lines.push([x.s.group ? "N" + x.s.group : "", x.s.id, x.s.name, ...x.cells, x.here, x.late, x.absent, x.excused]));
+  const code = { "": "off", C: "", M10: "late10", M20: "late20", "M>20": "late>20", M: "late10", V: "off", P: "Off (SR)" };
+  attHistRows().forEach(x => lines.push([x.s.group ? "N" + x.s.group : "", x.s.id, x.s.name, ...x.cells.map(c => code[c] ?? c), x.here, x.late, x.absent, x.excused]));
   downloadCsv(lines, `diem-danh-hoc-ky-${slug(CLS.current.code)}.csv`);
 }
 
