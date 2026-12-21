@@ -651,6 +651,16 @@ body.on-home #teacher > header.top { display: none; }
 body.attfs .att-phone-hint, body.attfs #attStatus:empty { display: none; }
 .scan-modes button { min-height: 44px; font-size: .92rem; }
 #tab-scan #attModeNote { margin: -4px 0 0; }
+
+/* ---------- v5.3: đăng ký theo danh sách lớp ---------- */
+.su-who { border-radius: 18px; padding: 14px 16px; background: color-mix(in srgb, var(--ok) 14%, transparent); border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); display: grid; gap: 4px; }
+.su-who b { font-size: 1.2rem; } .su-who small { color: var(--muted); }
+.su-miss { border-radius: 18px; padding: 14px 16px; background: color-mix(in srgb, var(--danger) 10%, transparent); display: grid; gap: 6px; justify-items: start; }
+.su-miss p { margin: 0; line-height: 1.45; }
+.roster-add { border: 1px dashed var(--line); border-radius: 14px; padding: 10px 14px; }
+.roster-add summary { cursor: pointer; }
+.acc-on { color: var(--ok); font-weight: 700; } .acc-off { color: var(--muted); }
+.st-now { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--accent-soft); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -675,8 +685,11 @@ body.attfs .att-phone-hint, body.attfs #attStatus:empty { display: none; }
       <div class="ifield" id="fCode" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg><input id="suCode" autocomplete="off" placeholder="Mã lớp (GV cung cấp)" aria-label="Mã lớp" style="text-transform:uppercase"></div>
       <div class="ifield" id="fName" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.4-5 8-5s6.5 1.5 8 5"/></svg><input id="suName" autocomplete="name" placeholder="Họ và tên" aria-label="Họ và tên"></div>
       <div class="ifield"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.6-1.4 1.5-2 2.5-2s1.9.6 2.5 2M14 10h4M14 13.5h3"/></svg><input id="liId" autocomplete="username" placeholder="Mã số sinh viên" aria-label="Mã số sinh viên"></div>
+      <div class="su-who" id="suWho" hidden></div>
+      <div class="stack" id="suGroups" hidden></div>
+      <div class="su-miss" id="suMiss" hidden><p>MSSV này chưa có trong danh sách lớp nào của giảng viên. Kiểm tra lại MSSV, hoặc nếu giảng viên đưa <b>mã lớp</b> thì bấm bên dưới.</p><button type="button" class="link" id="suUseCode">Tôi có mã lớp →</button></div>
       <div class="ifield" id="fGroup" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c1-3 3.2-4.5 6-4.5s5 1.5 6 4.5M15 14.6c2.6-.3 4.6 1 5.6 3.6"/></svg><select id="suGroup" aria-label="Chọn nhóm"><option value="">Nhập mã lớp để chọn nhóm</option></select></div>
-      <div class="ifield"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1"/></svg><input id="liPw" type="password" autocomplete="current-password" placeholder="Mật khẩu" aria-label="Mật khẩu"><button type="button" class="pw-eye" data-for="liPw" aria-label="Hiện hoặc ẩn mật khẩu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <div class="ifield" id="fPw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1"/></svg><input id="liPw" type="password" autocomplete="current-password" placeholder="Mật khẩu" aria-label="Mật khẩu"><button type="button" class="pw-eye" data-for="liPw" aria-label="Hiện hoặc ẩn mật khẩu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <div id="fPw2" hidden><div class="ifield"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1"/></svg><input id="liPw2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu"><button type="button" class="pw-eye" data-for="liPw2" aria-label="Hiện hoặc ẩn mật khẩu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
 
       <div class="row" style="justify-content:space-between" id="rowRemember">
@@ -686,7 +699,7 @@ body.attfs .att-phone-hint, body.attfs #attStatus:empty { display: none; }
       <button class="primary block" id="liSubmit" type="submit"><span id="liSubmitText">Đăng nhập</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <div class="auth-sep"></div>
       <div class="auth-foot">
-        <span id="switchWrap">Chưa có tài khoản? <button type="button" class="link" id="toSignup">Đăng ký bằng mã lớp</button></span>
+        <span id="switchWrap">Chưa có tài khoản? <button type="button" class="link" id="toSignup">Đăng ký</button></span>
         <button type="button" class="link" id="teacherPortal">Cổng giảng viên →</button>
       </div>
     </form>
@@ -782,7 +795,7 @@ body.attfs .att-phone-hint, body.attfs #attStatus:empty { display: none; }
         <h2>Lớp học của tôi</h2>
         <button type="button" class="primary" id="btnNewClass">+ Tạo lớp mới</button>
       </div>
-      <p class="muted small">Gửi <b>mã lớp</b> cho SV để các bạn tự đăng ký và chọn nhóm.</p>
+      <p class="muted small">Nên nhập sẵn danh sách SV cho từng lớp (mục “Danh sách sinh viên của lớp” bên dưới): SV chỉ cần nhập MSSV để đăng ký. Lớp không nhập danh sách thì SV đăng ký bằng <b>mã lớp</b>. Đặt thứ học và giờ học để app tự chọn đúng môn.</p>
       <div class="tablebox"><table id="clsTable"></table></div>
     </div>
     <div class="panel" id="clsFormPanel" hidden>
@@ -799,6 +812,7 @@ body.attfs .att-phone-hint, body.attfs #attStatus:empty { display: none; }
       </div>
       <div class="row">
         <div class="field"><label for="clsStart">Giờ vào lớp (để tính đi muộn)</label><input id="clsStart" type="time" style="width:150px"></div>
+        <div class="field"><label for="clsEnd">Giờ tan lớp</label><input id="clsEnd" type="time" style="width:150px"></div>
         <div class="field"><span class="flabel">Thứ học</span>
           <div class="days" id="clsDays">
             <label><input type="checkbox" value="1">T2</label><label><input type="checkbox" value="2">T3</label><label><input type="checkbox" value="3">T4</label>
@@ -814,9 +828,17 @@ body.attfs .att-phone-hint, body.attfs #attStatus:empty { display: none; }
     </div>
     <div class="panel">
       <div class="row" style="justify-content:space-between">
-        <h2>Tài khoản sinh viên</h2>
+        <h2>Danh sách sinh viên của lớp</h2>
         <div class="row"><button id="btnLoadAcc">Tải danh sách</button><span class="status" id="accStatus"></span></div>
       </div>
+      <details class="roster-add" id="rosterAdd">
+        <summary><b>+ Nhập danh sách SV</b> <span class="muted small">(dán từ Excel: MSSV, Họ tên, Nhóm – nhóm có thể để trống)</span></summary>
+        <div class="stack" style="margin-top:10px">
+          <textarea id="rosterText" style="min-height:150px" placeholder="1254030104&#9;Nguyễn Minh Anh&#9;1&#10;1254030105&#9;Trần Gia Bảo&#9;2&#10;1254030106&#9;Lê Thảo Chi"></textarea>
+          <div class="row"><button class="primary" type="button" id="btnRosterImport">Thêm vào danh sách lớp</button><span class="status" id="rosterStatus"></span></div>
+          <p class="muted small">Khi lớp đã có danh sách, SV đăng ký chỉ cần nhập MSSV: họ tên lấy theo danh sách này, SV không gõ tên và không cần mã lớp. MSSV không có trong danh sách sẽ không đăng ký được. Cùng một SV có thể có tên trong nhiều lớp (nhiều môn): đăng ký một lần là vào đủ các lớp.</p>
+        </div>
+      </details>
       <p class="muted small">SV quên mật khẩu: bấm “Đặt lại mật khẩu”, mật khẩu tạm là MSSV.</p>
       <div class="tablebox"><table id="accTable"></table></div>
     </div>
@@ -1125,6 +1147,7 @@ body.attfs .att-phone-hint, body.attfs #attStatus:empty { display: none; }
     <a class="btn ghost" href="#home" id="stHomeLink" hidden>⌂ Trang chủ</a>
   </header>
   <div id="stHome" class="stack" hidden>
+    <p class="st-now" id="stNow" hidden></p>
     <div class="home-grid">
       <a class="home-card" href="#qr" style="--gc:var(--g4)"><span class="home-ico" aria-hidden="true">✓</span><b>Điểm danh</b><span>Hiện mã QR để giảng viên quét.</span></a>
       <a class="home-card" href="#score" style="--gc:var(--g2)"><span class="home-ico" aria-hidden="true">▶</span><b>Chấm thuyết trình</b><span>Nghe bạn trình bày, chấm điểm và xem điểm của mình.</span></a>
@@ -2497,6 +2520,7 @@ function route() {
   const sel = $("#classSelect");
   if (tab === "home") $("#homeClassSlot").append(sel);
   else if (sel.parentElement.id === "homeClassSlot") $("#homeLink").after(sel);
+  if (["home", "att", "scan", "setup"].includes(tab) && CLS.list.length) autoPickClass();
   if (tab === "att") enterAtt();
   if (tab === "scan") enterScan();
   if (tab === "run") { renderRun(); renderQr(); }
@@ -2550,7 +2574,9 @@ function initTeacher() {
   $("#btnNewClass").onclick = () => editClass(null);
   $("#btnCloseClass").onclick = () => { $("#clsFormPanel").hidden = true; };
   $("#btnGenCode").onclick = () => { $("#clsCode").value = "MP-" + Math.random().toString(36).slice(2, 7).toUpperCase(); };
-  $("#classSelect").onchange = e => selectClass(e.target.value);
+  $("#classSelect").onchange = e => { manualPickAt = Date.now(); selectClass(e.target.value); };
+  $("#btnRosterImport").onclick = importRoster;
+  $("#homeSettings").addEventListener("toggle", e => { if (e.target.open && CLS.current) loadAccounts(); });
   $("#btnMinus").onclick = () => adjustMinutes(-1);
   $("#btnPlus").onclick = () => adjustMinutes(1);
   ["runPresentMin", "runQaMin"].forEach(id => $("#" + id).addEventListener("input", e => {
@@ -2569,18 +2595,47 @@ function initTeacher() {
 /* ======================= ĐĂNG NHẬP / ĐĂNG KÝ ======================= */
 let loginReady = false, signupMode = false;
 const overlay = (on, msg) => { $("#overlay").hidden = !on; if (msg) $("#overlayMsg").textContent = msg; };
+/* Đăng ký 2 bước: (1) nhập MSSV → tra danh sách GV nhập sẵn; (2a) có tên → xác nhận + đặt mật khẩu;
+   (2b) không có → chỉ khi GV đưa mã lớp mới tự nhập họ tên + chọn nhóm (lớp không dùng danh sách). */
+let suStep = "id", suFound = null;
 function setMode(signup) {
   signupMode = signup;
-  ["#fCode", "#fName", "#fGroup", "#fPw2"].forEach(q => { $(q).hidden = !signup; });
   $("#rowRemember").hidden = signup;
   $("#authTitle").textContent = signup ? "Đăng ký" : "Đăng nhập";
-  $("#authSub").textContent = signup ? "Nhập mã lớp giảng viên cung cấp, chọn nhóm và đặt mật khẩu" : "Vào hệ thống chấm điểm micro-presentation";
-  $("#liSubmitText").textContent = signup ? "Tạo tài khoản" : "Đăng nhập";
   $("#switchWrap").replaceChildren(signup ? "Đã có tài khoản? " : "Chưa có tài khoản? ",
-    el("button", { type: "button", class: "link", onclick: () => setMode(!signup) }, signup ? "Đăng nhập" : "Đăng ký bằng mã lớp"));
+    el("button", { type: "button", class: "link", onclick: () => setMode(!signup) }, signup ? "Đăng nhập" : "Đăng ký"));
   $("#liPw").setAttribute("autocomplete", signup ? "new-password" : "current-password");
-  $("#liPw").placeholder = signup ? "Mật khẩu (tối thiểu 6 ký tự)" : "Mật khẩu";
-  (signup ? $("#suCode") : $("#liId")).focus();
+  $("#liPw").placeholder = signup ? "Đặt mật khẩu (tối thiểu 6 ký tự)" : "Mật khẩu";
+  setSuStep(signup ? "id" : "login");
+  $("#liId").focus();
+  applyTranslations($("#stuForm"));
+}
+function setSuStep(step) {
+  suStep = step;
+  const show = (q, on) => { $(q).hidden = !on; };
+  show("#fCode", step === "code"); show("#fName", step === "code"); show("#fGroup", step === "code");
+  show("#fPw", step !== "id" && step !== "miss"); show("#fPw2", step === "roster" || step === "code");
+  show("#suWho", step === "roster"); show("#suGroups", step === "roster" && $("#suGroups").childElementCount > 0); show("#suMiss", step === "miss");
+  $("#liSubmit").hidden = step === "miss";
+  setText($("#liSubmitText"), step === "login" ? "Đăng nhập" : step === "id" ? "Tiếp tục" : "Tạo tài khoản");
+  setText($("#authSub"), step === "login" ? "Vào hệ thống chấm điểm micro-presentation"
+    : step === "id" ? "Nhập mã số sinh viên của bạn" : step === "roster" ? "Kiểm tra đúng tên bạn rồi đặt mật khẩu"
+    : step === "code" ? "Nhập mã lớp giảng viên cung cấp, họ tên và chọn nhóm" : "Không tìm thấy MSSV");
+}
+async function lookupId(id) {
+  const r = await api("auth.lookup", { studentId: id });
+  if (!r.ok) throw new Error(r.error);
+  if (r.hasAccount) { toast("MSSV này đã có tài khoản. Hãy đăng nhập.", "", 5000); setMode(false); $("#liId").value = id; $("#liPw").focus(); return; }
+  if (!r.found) { setSuStep("miss"); return; }
+  suFound = r;
+  $("#suWho").replaceChildren(el("small", {}, "Bạn là"), el("b", {}, r.name), el("small", {}, "Lớp: " + r.classes.map(c => c.name + (c.group ? ` (N${c.group})` : "")).join(" · ")));
+  const box = $("#suGroups"); box.replaceChildren();
+  r.classes.filter(c => !c.group).forEach(c => {
+    box.append(el("div", { class: "ifield" }, el("select", { "data-cls": c.classId, "aria-label": "Chọn nhóm – " + c.name },
+      el("option", { value: "" }, `Chọn nhóm – ${c.name}`), ...Array.from({ length: c.groups }, (_, i) => el("option", { value: i + 1 }, "Nhóm " + (i + 1))))));
+  });
+  setSuStep("roster"); applyTranslations($("#stuForm"));
+  $("#liPw").focus();
 }
 async function loadGroups() {
   const code = $("#suCode").value.trim().toUpperCase(); const sel = $("#suGroup");
@@ -2603,6 +2658,8 @@ function initLogin() {
     b.setAttribute("aria-pressed", String(inp.type === "text"));
   });
   $("#toSignup").onclick = () => setMode(true);
+  $("#suUseCode").onclick = () => { setSuStep("code"); $("#suCode").focus(); };
+  $("#liId").addEventListener("input", () => { if (signupMode && suStep !== "id" && suStep !== "code") setSuStep("id"); });
   $("#suCode").addEventListener("change", loadGroups);
   $("#liForgot").onclick = () => toast("Báo giảng viên bấm “Đặt lại mật khẩu”. Mật khẩu tạm sẽ là MSSV của bạn.", "", 6000);
   $("#liId").value = store.get("stId", "");
@@ -2612,7 +2669,21 @@ function initLogin() {
     const id = $("#liId").value.trim(), pw = $("#liPw").value;
     if (!apiUrl()) return toast("Trang chưa được kết nối với máy chủ.", "err");
     let action = "auth.studentLogin", payload = { studentId: id, password: pw };
-    if (signupMode) {
+    if (signupMode && suStep === "id") {
+      if (!id) return toast("Nhập mã số sinh viên.", "err");
+      busy = true; overlay(true, "Đang tìm MSSV…");
+      try { await lookupId(id); } catch (err) { toast(err.message || "Không kết nối được máy chủ.", "err"); }
+      finally { busy = false; overlay(false); }
+      return;
+    }
+    if (signupMode && suStep === "roster") {
+      if (!pw) return toast("Đặt mật khẩu.", "err");
+      if (pw.trim().length < 6) return toast("Mật khẩu phải có ít nhất 6 ký tự.", "err");
+      if (pw !== $("#liPw2").value) return toast("Hai lần nhập mật khẩu chưa khớp.", "err");
+      const groups = {};
+      for (const sel of document.querySelectorAll("#suGroups select")) { if (!sel.value) return toast("Chọn nhóm cho từng lớp.", "err"); groups[sel.dataset.cls] = Number(sel.value); }
+      action = "auth.studentSignup"; payload = { studentId: id, password: pw, groups };
+    } else if (signupMode) {
       const code = $("#suCode").value.trim(), name = $("#suName").value.trim(), group = $("#suGroup").value;
       if (!code || !name || !id || !group || !pw) return toast("Vui lòng nhập đầy đủ thông tin và chọn nhóm.", "err");
       if (pw.trim().length < 6) return toast("Mật khẩu phải có ít nhất 6 ký tự.", "err");
@@ -2698,7 +2769,7 @@ async function loadClasses(selectId) {
     renderClassTable();
     const want = selectId || store.get("classId", "");
     const pick = CLS.list.find(c => c.classId === want) || active[0] || CLS.list[0];
-    if (pick) selectClass(pick.classId, true); else { CLS.current = null; editClass(null); location.hash = "#home"; }
+    if (pick) { selectClass(pick.classId, true); if (!selectId) autoPickClass(); } else { CLS.current = null; editClass(null); location.hash = "#home"; }
   } catch (e) { toast(e.message || "Không tải được danh sách lớp.", "err"); }
 }
 function selectClass(classId, quiet) {
@@ -2714,6 +2785,7 @@ function selectClass(classId, quiet) {
   SCORES = []; RES.sessionId = ""; renderResults(); loadResultSessions();
   $("#accTable").replaceChildren(); setStatus($("#accStatus"), "");
   renderClassTable();
+  if (curTab === "home" && $("#homeSettings").open) loadAccounts();
   ATT.date = ""; ATT.roster = []; ATT.recs = {}; ATT.hist = null; ATT.modeManual = false; ATT.lastU = 0;
   if (curTab === "att") enterAtt();
   if (curTab === "scan") { ATT.log = []; enterScan(); }
@@ -2728,7 +2800,7 @@ function renderClassTable() {
   CLS.list.forEach(c => tb.append(el("tr", {},
     el("td", {}, el("b", {}, c.name), CLS.current && CLS.current.classId === c.classId ? el("span", { class: "badge-a on", style: "margin-left:6px" }, "đang chọn") : ""),
     el("td", {}, c.semester || "—"),
-    el("td", { class: "num" }, [(c.days || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY_VI[d]).join(" "), c.start].filter(Boolean).join(" · ") || "—"),
+    el("td", { class: "num" }, [(c.days || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY_VI[d]).join(" "), c.start && (c.start + (c.end ? "–" + c.end : ""))].filter(Boolean).join(" · ") || "—"),
     el("td", { class: "num" }, c.code), el("td", { class: "num" }, c.groups), el("td", { class: "num" }, c.students),
     el("td", {}, el("span", { class: "badge-a" + (c.open ? " on" : "") }, c.open ? "Đang mở" : "Khoá")),
     el("td", {}, c.status === "archived" ? "Lưu trữ" : "Đang dạy"),
@@ -2744,7 +2816,7 @@ function editClass(c) {
   $("#clsName").value = c ? c.name : ""; $("#clsSemester").value = c ? (c.semester || "") : "";
   $("#clsCode").value = c ? c.code : ""; $("#clsGroups").value = c ? c.groups : 6; $("#clsMax").value = c ? c.maxPerGroup : 6;
   $("#clsOpen").checked = c ? c.open : true; $("#clsArchived").checked = c ? c.status === "archived" : false;
-  $("#clsStart").value = c ? (c.start || "") : "";
+  $("#clsStart").value = c ? (c.start || "") : ""; $("#clsEnd").value = c ? (c.end || "") : "";
   document.querySelectorAll("#clsDays input").forEach(x => { x.checked = !!c && (c.days || []).includes(Number(x.value)); });
   setStatus($("#clsStatus"), "");
   $("#clsFormPanel").hidden = false;
@@ -2755,7 +2827,7 @@ async function saveClassForm() {
   try {
     const cls = { classId: $("#clsFormPanel").dataset.classId || "", name: $("#clsName").value, semester: $("#clsSemester").value, code: $("#clsCode").value,
                   groups: Number($("#clsGroups").value), maxPerGroup: Number($("#clsMax").value), open: $("#clsOpen").checked,
-                  status: $("#clsArchived").checked ? "archived" : "active", start: $("#clsStart").value,
+                  status: $("#clsArchived").checked ? "archived" : "active", start: $("#clsStart").value, end: $("#clsEnd").value,
                   days: [...document.querySelectorAll("#clsDays input:checked")].map(x => Number(x.value)) };
     const r = await api("saveClass", { cls }); if (!r.ok) throw new Error(errText(r.error));
     setStatus(st, r.cls.open ? `Đã lưu. SV đăng ký bằng mã ${r.cls.code}.` : "Đã lưu. Đăng ký đang khoá.", "ok");
@@ -2770,7 +2842,7 @@ async function loadAccounts() {
     if (!CLS.current) throw new Error("Chưa chọn lớp.");
     const r = await api("accounts", { classId: CLS.current.classId }); if (!r.ok) throw new Error(errText(r.error));
     const t = $("#accTable"); t.replaceChildren();
-    t.append(el("thead", {}, el("tr", {}, ["Nhóm đăng ký", "MSSV", "Họ tên", "Lần đăng nhập gần nhất", ""].map(h => el("th", {}, h)))));
+    t.append(el("thead", {}, el("tr", {}, ["Nhóm", "MSSV", "Họ tên", "Tài khoản", "Lần đăng nhập gần nhất", ""].map(h => el("th", {}, h)))));
     const tb = el("tbody");
     r.rows.slice().sort((a, b) => (a.group - b.group) || String(a.name).localeCompare(String(b.name), "vi")).forEach(m => {
       const btn = el("button", { type: "button", onclick: async () => {
@@ -2779,12 +2851,62 @@ async function loadAccounts() {
         if (x.ok) toast(`Đã đặt lại: mật khẩu tạm của ${m.name} là ${m.studentId}.`, "ok", 6000); else toast(errText(x.error), "err");
         btn.disabled = false;
       } }, "Đặt lại mật khẩu");
+      const rm = el("button", { type: "button", onclick: async () => {
+        if (!confirm(tr(`Xoá ${m.name} (${m.studentId}) khỏi lớp ${CLS.current.name}? Tài khoản vẫn giữ.`))) return;
+        const x = await api("removeMember", { classId: CLS.current.classId, studentId: m.studentId });
+        if (x.ok) { toast("Đã xoá khỏi lớp.", "ok"); loadAccounts(); } else toast(errText(x.error), "err");
+      } }, "Xoá khỏi lớp");
       tb.append(el("tr", {}, el("td", {}, m.group ? "N" + m.group : "—"), el("td", { class: "num" }, m.studentId), el("td", {}, m.name),
-        el("td", { class: "num" }, m.lastLogin ? new Date(m.lastLogin).toLocaleString("vi-VN") : "—"), el("td", {}, btn)));
+        el("td", {}, m.hasAccount ? el("span", { class: "acc-on" }, "Đã kích hoạt") : el("span", { class: "acc-off" }, "Chưa đăng ký")),
+        el("td", { class: "num" }, m.lastLogin ? new Date(m.lastLogin).toLocaleString("vi-VN") : "—"),
+        el("td", {}, el("div", { class: "row" }, m.hasAccount ? btn : null, rm))));
     });
-    t.append(tb); setStatus(st, `${r.rows.length} SV đã đăng ký lớp ${CLS.current.name}.`, "ok");
+    const on = r.rows.filter(m => m.hasAccount).length;
+    t.append(tb); setStatus(st, `Lớp ${CLS.current.name}: ${r.rows.length} SV, ${on} đã kích hoạt tài khoản, ${r.rows.length - on} chưa đăng ký.`, "ok");
     applyTranslations(t);
   } catch (e) { setStatus(st, e.message, "err"); }
+}
+
+/** Dán từ Excel: MSSV, Họ tên, Nhóm (tab / dấu phẩy / chấm phẩy). Nhóm có thể trống. */
+async function importRoster() {
+  const st = $("#rosterStatus");
+  if (!CLS.current) return setStatus(st, "Chưa chọn lớp.", "err");
+  const rows = [];
+  String($("#rosterText").value).split(/\r?\n/).forEach(line => {
+    const parts = line.split(/\t|;|,/).map(x => x.trim()).filter(Boolean);
+    if (parts.length < 2) return;
+    let id, name, group = 0;
+    if (/^(n|nhóm|nhom)?\s*\d{1,2}$/i.test(parts[parts.length - 1]) && parts.length >= 3) group = parseInt(parts.pop().replace(/\D/g, ""), 10);
+    if (/\d/.test(parts[0])) { id = parts[0]; name = parts.slice(1).join(" "); } else { id = parts[parts.length - 1]; name = parts.slice(0, -1).join(" "); }
+    rows.push({ id, name, group });
+  });
+  if (!rows.length) return setStatus(st, "Chưa đọc được dòng nào. Mỗi dòng: MSSV, Họ tên, Nhóm.", "err");
+  setStatus(st, `Đang thêm ${rows.length} SV…`);
+  try {
+    const r = await api("importRoster", { classId: CLS.current.classId, rows });
+    if (!r.ok) throw new Error(r.error === "unknown_action" ? "Apps Script chưa lên bản mới: dán Code.gs mới → Deploy → New version." : errText(r.error));
+    setStatus(st, `Đã thêm ${r.added}, cập nhật ${r.updated} SV.` + (r.bad.length ? ` Bỏ qua ${r.bad.length} dòng lỗi: ${r.bad.slice(0, 5).join(", ")}${r.bad.length > 5 ? "…" : ""}.` : ""), r.bad.length ? "err" : "ok");
+    if (!r.bad.length) $("#rosterText").value = "";
+    loadAccounts(); loadClasses();
+  } catch (e) { setStatus(st, e.message, "err"); }
+}
+
+/* ---------- Chọn lớp theo lịch (một lớp SV học nhiều môn với cùng GV) ---------- */
+function scheduledNowLocal(c) {
+  if (!c || !c.start || !(c.days || []).length || c.status === "archived") return false;
+  const d = new Date();
+  if (!c.days.includes(d.getDay())) return false;
+  const st = minOf(c.start), en = c.end ? minOf(c.end) : st + 180, n = d.getHours() * 60 + d.getMinutes();
+  return n >= st - 30 && n <= en;
+}
+let manualPickAt = 0;
+/** Đang trong giờ một lớp khác lớp đang chọn → tự chuyển (trừ khi GV vừa tự chọn lớp trong 2 giờ qua) */
+function autoPickClass() {
+  if (Date.now() - manualPickAt < 2 * 3600e3) return;
+  const now = CLS.list.filter(scheduledNowLocal);
+  if (now.length !== 1 || (CLS.current && CLS.current.classId === now[0].classId)) return;
+  selectClass(now[0].classId, true);
+  toast(`Tự chọn lớp theo lịch học: ${now[0].name}.`, "ok", 4000);
 }
 
 /* ======================= TRANG SINH VIÊN ======================= */
@@ -3433,6 +3555,8 @@ async function renderStudentHome() {
   try {
     const r = await api("att.mine", { full: true });
     if (!r.ok || !r.classes || !r.classes.length) { $("#stAttSummary").hidden = true; return; }
+    const now = r.classes.find(c => c.now);
+    $("#stNow").hidden = !now; if (now) setText($("#stNow"), "Đang trong giờ học: " + now.name);
     $("#stAttRows").replaceChildren(...r.classes.map(c => el("div", { class: "att-sum" }, el("b", {}, c.name),
       el("span", {}, `${c.present + c.late} có mặt`), c.late ? el("span", {}, `${c.late} muộn`) : null,
       el("span", { class: c.absent ? "status err" : "" }, `${c.absent} vắng`), c.excused ? el("span", {}, `${c.excused} có phép`) : null,

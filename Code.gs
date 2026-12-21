@@ -45,9 +45,9 @@ const SCORE_HEADERS = [
 ];
 const ACC_HEADERS = ['studentId', 'name', 'hash', 'salt', 'createdAt', 'lastLogin', 'group'];   // cột group: chỉ dữ liệu bản cũ
 const SES_HEADERS = ['token', 'role', 'userId', 'expiresAt'];
-const CLASS_HEADERS = ['classId', 'name', 'semester', 'code', 'groups', 'maxPerGroup', 'open', 'status', 'createdAt', 'start', 'days'];
+const CLASS_HEADERS = ['classId', 'name', 'semester', 'code', 'groups', 'maxPerGroup', 'open', 'status', 'createdAt', 'start', 'days', 'end'];
 const ATT_HEADERS = ['classId', 'date', 'studentId', 'name', 'status', 'level', 'time', 'method', 'updatedAt'];
-const MEM_HEADERS = ['classId', 'studentId', 'name', 'group', 'joinedAt'];
+const MEM_HEADERS = ['classId', 'studentId', 'name', 'group', 'joinedAt', 'addedBy'];   // addedBy: gv = GV nhập sẵn, sv = SV tự đăng ký
 const STATE_HEADERS = ['key', 'json', 'updatedAt'];
 const COL = {}; SCORE_HEADERS.forEach((h, i) => { COL[h] = i; });
 const LEVELS = [1, 0.75, 0.5, 0.25];
@@ -66,6 +66,7 @@ function setup() {
   ensureSheet_(SH.sessions, SES_HEADERS).hideSheet();
   ensureSheet_(SH.att, ATT_HEADERS);
   ensureHeaders_(SH.classes, CLASS_HEADERS);
+  ensureHeaders_(SH.members, MEM_HEADERS);
   attSecret_();
   const p = PropertiesService.getScriptProperties();
   if (!p.getProperty('TEACHER_EMAIL')) p.setProperty('TEACHER_EMAIL', Session.getEffectiveUser().getEmail() || '');
@@ -108,10 +109,10 @@ function doPost(e) {
   try { b = JSON.parse((e.postData && e.postData.contents) || '{}'); }
   catch (err) { return json_({ ok: false, error: 'Dữ liệu gửi lên không hợp lệ.' }); }
 
-  const PUBLIC = { ping: 1, classInfo: 1, 'auth.studentLogin': 1, 'auth.studentSignup': 1, 'auth.teacherLogin': 1 };
-  const TEACHER = { 'att.live': 1, 'att.scan': 1, 'att.mark': 1, 'att.day': 1, 'att.finish': 1, 'att.history': 1, setState: 1, setRound: 1, openScoring: 1, teacherScore: 1, scores: 1, accounts: 1, resetStudent: 1,
+  const PUBLIC = { ping: 1, classInfo: 1, 'auth.lookup': 1, 'auth.studentLogin': 1, 'auth.studentSignup': 1, 'auth.teacherLogin': 1 };
+  const TEACHER = { importRoster: 1, 'att.live': 1, 'att.scan': 1, 'att.mark': 1, 'att.day': 1, 'att.finish': 1, 'att.history': 1, setState: 1, setRound: 1, openScoring: 1, teacherScore: 1, scores: 1, accounts: 1, resetStudent: 1,
                     listClasses: 1, saveClass: 1, classSessions: 1, classHistory: 1, removeMember: 1 };
-  const WRITES = { 'att.scan': 1, 'att.mark': 1, 'att.finish': 1, 'auth.studentSignup': 1, 'auth.changePassword': 1, setState: 1, setRound: 1, openScoring: 1,
+  const WRITES = { importRoster: 1, 'att.scan': 1, 'att.mark': 1, 'att.finish': 1, 'auth.studentSignup': 1, 'auth.changePassword': 1, setState: 1, setRound: 1, openScoring: 1,
                    teacherScore: 1, submitScore: 1, resetStudent: 1, saveClass: 1, removeMember: 1 };
 
   const lock = WRITES[b.action] ? LockService.getScriptLock() : null;
@@ -127,6 +128,8 @@ function doPost(e) {
       case 'ping':                return json_({ ok: true });
       case 'classInfo':           return json_(classInfo_(b.classCode));
       case 'auth.studentSignup':  return json_(studentSignup_(b));
+      case 'auth.lookup':         return json_(lookupStudent_(b.studentId));
+      case 'importRoster':        return json_(importRoster_(b));
       case 'auth.studentLogin':   return json_(studentLogin_(b));
       case 'auth.teacherLogin':   return json_(teacherLogin_(b));
       case 'auth.changePassword': return json_(changePassword_(ctx, b));
@@ -184,7 +187,7 @@ function listClasses_() {
   return ensureSheet_(SH.classes, CLASS_HEADERS).getDataRange().getValues().slice(1).filter(r => r[0]).map(r => ({
     classId: String(r[0]), name: r[1], semester: r[2], code: String(r[3]), groups: Number(r[4]) || 6,
     maxPerGroup: Number(r[5]) || 0, open: r[6] === true || r[6] === 'TRUE', status: r[7] || 'active', students: cnt[r[0]] || 0,
-    start: hhmm_(r[9]), days: String(r[10] === undefined ? '' : r[10]).split(',').map(x => x.trim()).filter(x => /^[0-6]$/.test(x)).map(Number)
+    start: hhmm_(r[9]), end: hhmm_(r[11]), days: String(r[10] === undefined ? '' : r[10]).split(',').map(x => x.trim()).filter(x => /^[0-6]$/.test(x)).map(Number)
   }));
 }
 
@@ -201,7 +204,9 @@ function saveClass_(cls) {
     Math.max(2, Math.min(8, Number(cls.groups) || 6)), Math.max(0, Number(cls.maxPerGroup) || 0), !!cls.open,
     cls.status === 'archived' ? 'archived' : 'active', new Date(),
     hhmm_(cls.start), (Array.isArray(cls.days) ? cls.days : []).map(Number).filter((d, i, a) => d >= 0 && d <= 6 && a.indexOf(d) === i).join(',')];
+  row.push(hhmm_(cls.end));
   if (cls.start && !row[9]) return { ok: false, error: 'Giờ vào lớp dạng HH:MM, vd 07:00.' };
+  if (cls.end && !row[11]) return { ok: false, error: 'Giờ tan lớp dạng HH:MM, vd 09:30.' };
   const sh = ensureSheet_(SH.classes, CLASS_HEADERS);
   ensureHeaders_(SH.classes, CLASS_HEADERS);
   const hit = cls.classId ? findRow_(sh, 0, cls.classId) : null;
@@ -252,7 +257,7 @@ function listMembers_(classId) {
     .filter(r => String(r[0]) === String(classId))
     .map(r => {
       const a = acc[normId_(r[1])];
-      return { studentId: String(r[1]), name: r[2], group: Number(r[3]) || 0,
+      return { studentId: String(r[1]), name: r[2], group: Number(r[3]) || 0, hasAccount: !!a, addedBy: String(r[5] || 'sv'),
                lastLogin: a && a[5] instanceof Date ? a[5].toISOString() : (a ? a[5] : '') };
     });
 }
@@ -270,30 +275,120 @@ function removeMember_(classId, studentId) {
 
 /* ================= Đăng ký / đăng nhập ================= */
 
-/** SV mới: tạo tài khoản + vào lớp. SV đã có tài khoản: nhập đúng mật khẩu cũ để tham gia thêm lớp này. */
+/* ---------- Danh sách lớp do GV nhập sẵn ---------- */
+
+/** GV dán MSSV, họ tên, nhóm (nhóm có thể trống). Có rồi → cập nhật tên/nhóm; chưa có → thêm (addedBy = gv). */
+function importRoster_(b) {
+  const c = findClass_(x => x.classId === String(b.classId || ''));
+  if (!c) return { ok: false, error: 'Chưa chọn lớp.' };
+  const rows = Array.isArray(b.rows) ? b.rows : [];
+  if (!rows.length) return { ok: false, error: 'Danh sách trống.' };
+  ensureHeaders_(SH.members, MEM_HEADERS);
+  const sh = ensureSheet_(SH.members, MEM_HEADERS);
+  const v = sh.getDataRange().getValues();
+  const at = {}; for (let i = 1; i < v.length; i++) if (String(v[i][0]) === c.classId) at[normId_(v[i][1])] = i + 1;
+  const bad = [], add = []; let updated = 0;
+  const seen = {};
+  rows.forEach(r => {
+    const id = String(r.id || '').trim(), name = String(r.name || '').trim().replace(/\s+/g, ' ');
+    const g = Number(r.group) || 0;
+    if (!/^[A-Za-z0-9]{4,20}$/.test(id) || name.length < 3 || g < 0 || g > c.groups || seen[normId_(id)]) { bad.push(id || name || '?'); return; }
+    seen[normId_(id)] = 1;
+    const row = at[normId_(id)];
+    if (row) {
+      sh.getRange(row, 3).setValue(name);
+      if (g) sh.getRange(row, 4).setValue(g);
+      updated++;
+    } else add.push([c.classId, id, name, g || '', '', 'gv']);
+    CacheService.getScriptCache().remove(memKey_(id));
+  });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, add[0].length).setValues(add);
+  // Tên chuẩn theo danh sách GV cho các tài khoản đã có
+  const ash = ensureSheet_(SH.accounts, ACC_HEADERS);
+  const av = ash.getDataRange().getValues();
+  rows.forEach(r => {
+    for (let i = 1; i < av.length; i++) if (normId_(av[i][0]) === normId_(r.id) && r.name && av[i][1] !== r.name) { ash.getRange(i + 1, 2).setValue(String(r.name).trim()); break; }
+  });
+  return { ok: true, added: add.length, updated: updated, bad: bad };
+}
+
+/** Các dòng của SV trong danh sách lớp (lớp đang dạy) */
+function rosterRowsOf_(studentId) {
+  const key = normId_(studentId), classes = listClasses_();
+  return ensureSheet_(SH.members, MEM_HEADERS).getDataRange().getValues().slice(1)
+    .filter(r => normId_(r[1]) === key)
+    .map(r => { const c = classes.find(x => x.classId === String(r[0])); return c && c.status === 'active' ? { cls: c, name: String(r[2] || ''), group: Number(r[3]) || 0, by: String(r[5] || 'sv') } : null; })
+    .filter(Boolean);
+}
+/** Lớp có danh sách GV nhập sẵn → chỉ SV có tên trong danh sách mới đăng ký được */
+function classHasRoster_(classId) {
+  return ensureSheet_(SH.members, MEM_HEADERS).getDataRange().getValues().slice(1).some(r => String(r[0]) === String(classId) && String(r[5]) === 'gv');
+}
+
+/** Bước 1 đăng ký: SV nhập MSSV → biết họ tên + các lớp GV đã xếp (để SV xác nhận đúng là mình) */
+function lookupStudent_(studentId) {
+  const id = String(studentId || '').trim();
+  if (!/^[A-Za-z0-9]{4,20}$/.test(id)) return { ok: false, error: 'MSSV chỉ gồm chữ và số (4–20 ký tự).' };
+  const hasAccount = !!findRow_(ensureSheet_(SH.accounts, ACC_HEADERS), 0, id);
+  const rows = rosterRowsOf_(id).filter(r => r.by === 'gv');
+  if (!rows.length) return { ok: true, found: false, hasAccount: hasAccount };
+  return { ok: true, found: true, hasAccount: hasAccount, name: rows[0].name,
+           classes: rows.map(r => ({ classId: r.cls.classId, name: r.cls.name, group: r.group, groups: r.cls.groups, maxPerGroup: r.cls.maxPerGroup })) };
+}
+
+/** Đăng ký.
+ *  (1) Không mã lớp: MSSV phải có trong danh sách GV nhập → họ tên lấy theo danh sách, vào mọi lớp có tên mình.
+ *  (2) Có mã lớp (lớp không nhập danh sách): như cũ, SV tự nhập họ tên + chọn nhóm. */
 function studentSignup_(b) {
+  const id = String(b.studentId || '').trim();
+  const pw = String(b.password || '');
+  if (!/^[A-Za-z0-9]{4,20}$/.test(id)) return { ok: false, error: 'MSSV chỉ gồm chữ và số (4–20 ký tự).' };
+  if (pw.trim().length < MIN_PW) return { ok: false, error: 'Mật khẩu phải có ít nhất 6 ký tự.' };
+  const ash = ensureSheet_(SH.accounts, ACC_HEADERS);
+  const hit = findRow_(ash, 0, id);
+
+  if (!String(b.classCode || '').trim()) {
+    if (hit) return { ok: false, error: 'MSSV này đã có tài khoản. Hãy đăng nhập (quên mật khẩu thì báo giảng viên).' };
+    const rows = rosterRowsOf_(id).filter(r => r.by === 'gv');
+    if (!rows.length) return { ok: false, error: 'MSSV chưa có trong danh sách lớp nào. Kiểm tra lại MSSV hoặc báo giảng viên.' };
+    const msh = ensureSheet_(SH.members, MEM_HEADERS);
+    const mv = msh.getDataRange().getValues();
+    const picks = b.groups || {};
+    for (const r of rows) {
+      if (r.group) continue;
+      const g = Number(picks[r.cls.classId]);
+      if (!(g >= 1 && g <= r.cls.groups)) return { ok: false, error: 'Chọn nhóm cho lớp ' + r.cls.name + '.' };
+      if (r.cls.maxPerGroup && (groupCounts_(r.cls.classId)[g] || 0) >= r.cls.maxPerGroup) return { ok: false, error: 'Nhóm ' + g + ' lớp ' + r.cls.name + ' đã đủ người.' };
+    }
+    for (let i = 1; i < mv.length; i++) {
+      if (normId_(mv[i][1]) !== normId_(id)) continue;
+      const r = rows.find(x => x.cls.classId === String(mv[i][0])); if (!r) continue;
+      if (!r.group) msh.getRange(i + 1, 4).setValue(Number(picks[r.cls.classId]));
+      msh.getRange(i + 1, 5).setValue(new Date());
+    }
+    const salt = Utilities.getUuid();
+    ash.appendRow([id, rows[0].name, hash_(salt, pw), salt, new Date(), new Date(), '']);
+    CacheService.getScriptCache().remove(memKey_(id));
+    return loginResult_('student', { id: id, name: rows[0].name });
+  }
+
   const c = findClass_(x => x.code === String(b.classCode || '').trim().toUpperCase());
   if (!c || c.status !== 'active') return { ok: false, error: 'Mã lớp không đúng.' };
   if (!c.open) return { ok: false, error: 'Lớp đã khoá đăng ký. Liên hệ giảng viên.' };
-  const id = String(b.studentId || '').trim();
   const name = String(b.name || '').trim().replace(/\s+/g, ' ');
   const group = Number(b.group);
-  const pw = String(b.password || '');
-  if (!/^[A-Za-z0-9]{4,20}$/.test(id)) return { ok: false, error: 'MSSV chỉ gồm chữ và số (4–20 ký tự).' };
+  if (classHasRoster_(c.classId)) return { ok: false, error: 'Lớp này đăng ký theo danh sách của giảng viên. Bỏ trống mã lớp, chỉ nhập MSSV.' };
   if (name.length < 3) return { ok: false, error: 'Nhập đầy đủ họ và tên.' };
   if (!(group >= 1 && group <= c.groups)) return { ok: false, error: 'Chọn nhóm.' };
-  if (pw.trim().length < MIN_PW) return { ok: false, error: 'Mật khẩu phải có ít nhất 6 ký tự.' };
   if (membershipsOf_(id, true).some(m => m.classId === c.classId)) return { ok: false, error: 'Bạn đã ở trong lớp này. Hãy đăng nhập.' };
   if (c.maxPerGroup && (groupCounts_(c.classId)[group] || 0) >= c.maxPerGroup) return { ok: false, error: 'Nhóm ' + group + ' đã đủ người. Chọn nhóm khác.' };
-  const ash = ensureSheet_(SH.accounts, ACC_HEADERS);
-  const hit = findRow_(ash, 0, id);
   if (hit) {
     if (hash_(hit.values[3], pw) !== hit.values[2]) return { ok: false, error: 'MSSV này đã có tài khoản. Nhập đúng mật khẩu hiện tại để tham gia thêm lớp.' };
   } else {
     const salt = Utilities.getUuid();
     ash.appendRow([id, name, hash_(salt, pw), salt, new Date(), new Date(), '']);
   }
-  ensureSheet_(SH.members, MEM_HEADERS).appendRow([c.classId, id, name, group, new Date()]);
+  ensureSheet_(SH.members, MEM_HEADERS).appendRow([c.classId, id, name, group, new Date(), 'sv']);
   CacheService.getScriptCache().remove(memKey_(id));
   return loginResult_('student', { id: hit ? String(hit.values[0]) : id, name: hit ? hit.values[1] : name });
 }
@@ -430,6 +525,17 @@ function currentSessionId_(classId) {
 }
 
 /** SV: buổi hiện tại của lớp mình (mặc định lớp có buổi cập nhật gần nhất) + danh sách lớp để đổi */
+/** Lớp đang trong giờ học: đúng thứ, từ 30 phút trước giờ vào đến giờ tan (chưa đặt giờ tan → vào + 3 giờ) */
+function scheduledNow_(c) {
+  if (!c || !c.start || !(c.days || []).length) return false;
+  const dow = Number(Utilities.formatDate(new Date(), tz_(), 'u')) % 7;          // u: 1 = T2 … 7 = CN → 0 = CN
+  if (c.days.indexOf(dow) === -1) return false;
+  const [h, m] = c.start.split(':').map(Number), st = h * 60 + m;
+  const en = c.end ? (([a, z]) => a * 60 + z)(c.end.split(':').map(Number)) : st + 180;
+  const [nh, nm] = nowTime_().split(':').map(Number), now = nh * 60 + nm;
+  return now >= st - 30 && now <= en;
+}
+
 function stateFor_(ctx, b) {
   if (ctx.role !== 'student') {
     const st = getState_(b.sessionId);
@@ -439,6 +545,9 @@ function stateFor_(ctx, b) {
   if (!mine.length) return { ok: false, error: 'Bạn chưa thuộc lớp nào. Đăng ký bằng mã lớp.' };
   const withState = mine.map(m => ({ m: m, st: getState_(currentSessionId_(m.classId)) }));
   let pick = withState.find(x => x.m.classId === b.classId);
+  // Một lớp SV học nhiều môn với cùng GV → ưu tiên môn đang trong giờ học
+  if (!pick) { const all = listClasses_(); pick = withState.find(x => x.st && scheduledNow_(all.find(c => c.classId === x.m.classId))); }
+  if (!pick && !withState.some(x => x.st)) { const all = listClasses_(); pick = withState.find(x => scheduledNow_(all.find(c => c.classId === x.m.classId))); }
   if (!pick) pick = withState.filter(x => x.st).sort((a, z) => String(z.st.updatedAt).localeCompare(String(a.st.updatedAt)))[0] || withState[0];
   const classes = mine.map(m => ({ classId: m.classId, name: m.name, group: m.group }));
   if (!pick.st) return { ok: false, error: 'no_session', classes: classes, classId: pick.m.classId };
@@ -1009,7 +1118,7 @@ function attMine_(ctx, b) {
         const r = x.cell[me + '|' + d];
         if (r) c[r.s] = (c[r.s] || 0) + 1; else if (x.done[d]) c.absent++;
       });
-      return Object.assign({ classId: m.classId, name: m.name }, c);
+      return Object.assign({ classId: m.classId, name: m.name, now: scheduledNow_(cls) }, c);
     });
   }
   return out;
