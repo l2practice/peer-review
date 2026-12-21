@@ -10,6 +10,8 @@
  *   - Mã buổi có hậu tố ngẫu nhiên → bốc thăm lại / dạy lại cùng ngày không lẫn điểm.
  * v4.1: submitScore / live chỉ đọc các dòng của buổi hiện tại (TextFinder) thay vì cả sheet Scores,
  *   để cả lớp gửi phiếu cùng lúc sau phần trình bày mà không bị "Lock timeout"; cache lớp của SV 2 phút.
+ * v4.2: action "classHistory" (GV, bỏ qua các buổi trình duyệt đã cache) cho tổng kết học kỳ và bốc thăm ưu tiên người chưa đi đủ lần;
+ *   SV chỉ nhận phân công tới lượt đang chạy (không biết trước lượt sau ai đi).
  *
  * CÀI ĐẶT / CẬP NHẬT:
  * 1. Mở Google Sheet → Tiện ích mở rộng → Apps Script → dán đè toàn bộ file này → Lưu.
@@ -86,7 +88,7 @@ function onOpen() {
 /* ================= HTTP ================= */
 
 function doGet(e) {
-  return json_({ ok: true, app: 'jigsaw', version: 4.1 });
+  return json_({ ok: true, app: 'jigsaw', version: 4.2 });
 }
 
 function doPost(e) {
@@ -96,7 +98,7 @@ function doPost(e) {
 
   const PUBLIC = { ping: 1, classInfo: 1, 'auth.studentLogin': 1, 'auth.studentSignup': 1, 'auth.teacherLogin': 1 };
   const TEACHER = { setState: 1, setRound: 1, openScoring: 1, teacherScore: 1, scores: 1, accounts: 1, resetStudent: 1,
-                    listClasses: 1, saveClass: 1, classSessions: 1, removeMember: 1 };
+                    listClasses: 1, saveClass: 1, classSessions: 1, classHistory: 1, removeMember: 1 };
   const WRITES = { 'auth.studentSignup': 1, 'auth.changePassword': 1, setState: 1, setRound: 1, openScoring: 1,
                    teacherScore: 1, submitScore: 1, resetStudent: 1, saveClass: 1, removeMember: 1 };
 
@@ -125,6 +127,7 @@ function doPost(e) {
       case 'listClasses':   return json_({ ok: true, classes: listClasses_() });
       case 'saveClass':     return json_(saveClass_(b.cls));
       case 'classSessions': return json_({ ok: true, sessions: classSessions_(b.classId) });
+      case 'classHistory':  return json_(classHistory_(b.classId, b.skip));
       case 'setState':      return json_(saveState_(b.state));
       case 'setRound': {
         const st = getState_(b.sessionId);
@@ -415,7 +418,7 @@ function stateFor_(ctx, b) {
   if (!pick) pick = withState.filter(x => x.st).sort((a, z) => String(z.st.updatedAt).localeCompare(String(a.st.updatedAt)))[0] || withState[0];
   const classes = mine.map(m => ({ classId: m.classId, name: m.name, group: m.group }));
   if (!pick.st) return { ok: false, error: 'no_session', classes: classes, classId: pick.m.classId };
-  return { ok: true, state: pick.st, classes: classes, classId: pick.m.classId };
+  return { ok: true, state: hideAhead_(pick.st), classes: classes, classId: pick.m.classId };
 }
 
 function classSessions_(classId) {
@@ -428,6 +431,47 @@ function classSessions_(classId) {
     out.push({ sessionId: st.sessionId, sessionName: st.sessionName || st.sessionId, date: dateOf_(st.sessionId), updatedAt: st.updatedAt || '' });
   });
   return out.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
+}
+
+/** SV chỉ nhận phân công tới lượt đang chạy: không ai biết trước mình có bị gọi ở lượt sau → ai cũng phải chuẩn bị */
+function hideAhead_(st) {
+  const k = Number(st.currentRound) || 0, rot = {};
+  Object.keys(st.rotation || {}).forEach(r => { if (Number(r) <= k) rot[r] = st.rotation[r]; });
+  st.rotation = rot;
+  return st;
+}
+
+/** Cả học kỳ của một lớp (GV): các buổi (chỉ các lượt đã chạy), mọi phiếu điểm, danh sách SV.
+ *  Trình duyệt tự tính: số lần trình bày (bốc thăm ưu tiên), tổng kết người trình bày & người chấm. */
+function classHistory_(classId, skip) {
+  if (!classId) return { ok: false, error: 'Chưa chọn lớp.' };
+  const legacy = legacyClassId_();
+  const sessions = [], sids = {}, known = {};
+  (Array.isArray(skip) ? skip : []).forEach(id => { known[id] = 1; });   // buổi cũ trình duyệt đã lưu sẵn → không gửi lại
+  ensureSheet_(SH.state, STATE_HEADERS).getDataRange().getValues().slice(1).forEach(r => {
+    if (!r[0] || String(r[0]).indexOf('__current__') === 0) return;
+    let st; try { st = JSON.parse(r[1]); } catch (e) { return; }
+    if ((st.classId || legacy) !== classId || known[st.sessionId]) return;
+    sids[st.sessionId] = sessions.length;
+    sessions.push({ sessionId: st.sessionId, sessionName: st.sessionName || st.sessionId, date: dateOf_(st.sessionId),
+                    currentRound: Number(st.currentRound) || 0, rotation: st.rotation || {},
+                    groups: (st.groups || []).map(g => ({ topic: g.topic, members: (g.members || []).map(m => ({ id: m.id, name: m.name })) })) });
+  });
+  const scores = [];
+  ensureSheet_(SH.scores, SCORE_HEADERS).getDataRange().getValues().slice(1).forEach(v => {
+    const i = sids[v[COL.sessionId]];
+    if (i === undefined) return;
+    const round = Number(v[COL.round]);
+    if (round > sessions[i].currentRound) sessions[i].currentRound = round;   // buổi bản cũ chưa lưu currentRound
+    scores.push({ sessionId: v[COL.sessionId], round: round, raterId: String(v[COL.raterId]), presenterId: String(v[COL.presenterId]),
+                  total: Number(v[COL.total]), role: v[COL.role], detail: String(v[COL.detail] || '') });
+  });
+  sessions.forEach(s => {
+    const rot = {};
+    Object.keys(s.rotation).forEach(k => { if (Number(k) <= s.currentRound) rot[k] = s.rotation[k]; });
+    s.rotation = rot;
+  });
+  return { ok: true, sessions: sessions, scores: scores, members: listMembers_(classId) };
 }
 
 const dateOf_ = sid => (String(sid).match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || '';

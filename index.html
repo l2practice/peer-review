@@ -423,6 +423,22 @@ a.btn.primary { background: var(--accent); color: var(--accent-ink); border-colo
 .sync-chip.ok { background: #dfeee3; color: #2f5d3a; }
 .sync-chip.wait { background: var(--accent-soft); color: var(--truffle); }
 details.adv { border-top: 1px solid var(--line); padding-top: 10px; }
+/* v4.2: đổi người trình bày, giấu lượt sau, tổng kết học kỳ */
+.swap { padding: 2px 8px; min-height: 0; font-size: .85rem; margin-left: 6px; }
+.mv .swap { position: absolute; top: 8px; right: 8px; }
+.mv { position: relative; }
+.mover .sub { font-size: .78rem; color: var(--muted); }
+tr.hidden-ahead td { color: var(--muted); font-style: italic; }
+.swap-list { display: grid; gap: 8px; margin: 12px 0; }
+.swap-list button { display: flex; justify-content: space-between; gap: 12px; text-align: left; }
+.swap-list button.cur { border-color: var(--accent); }
+table.sem td .sub { display: block; font-size: .75rem; color: var(--muted); white-space: nowrap; }
+table.sem tr.under td:nth-child(4), table.sem td.warn { color: var(--danger); font-weight: 700; }
+table.sem td.tip, table.sem td[data-tip] { cursor: help; }
+table.sem td.tip:hover, table.sem td.tip:focus { background: var(--surface-2); outline: none; }
+#tipBox { position: fixed; z-index: 30; max-width: 340px; background: var(--ink); color: var(--surface); padding: 10px 12px; border-radius: 10px;
+  font-size: .82rem; line-height: 1.45; white-space: pre-line; pointer-events: none; box-shadow: 0 8px 24px rgb(0 0 0 / .25); }
+table.sem td.todo { color: var(--danger); font-style: italic; }
 details.adv summary { cursor: pointer; font-weight: 600; color: var(--muted); }
 #planPanel h3 { margin-top: 4px; }
 
@@ -655,6 +671,9 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
       <details class="adv">
         <summary>Tuỳ chọn nâng cao</summary>
         <div class="stack" style="margin-top:12px">
+          <div class="field"><label for="quota">Mỗi SV trình bày ít nhất (lần / học kỳ)</label>
+            <input id="quota" type="number" min="0" max="10" style="max-width:110px">
+            <span class="muted small">Bốc thăm ưu tiên người chưa đủ số lần này; người đã đủ vẫn có thể bị gọi (xác suất thấp hơn) nên ai cũng phải chuẩn bị.</span></div>
           <label class="check"><input type="checkbox" id="manualRoster"> Dùng danh sách dán tay (không lấy danh sách đăng ký)</label>
           <div class="field" id="manualBox" hidden>
             <label for="students">Danh sách sinh viên</label>
@@ -674,7 +693,11 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
         </div>
       </div>
       <p class="muted small" id="planRule"></p>
-      <h3>Ai đi đâu ở từng lượt</h3>
+      <div class="row" style="justify-content:space-between;align-items:baseline">
+        <h3>Ai đi đâu ở từng lượt</h3>
+        <label class="check small"><input type="checkbox" id="hideAheadChk"> Giấu các lượt chưa tới (khi chiếu màn hình)</label>
+      </div>
+      <p class="muted small">Bấm <b>⇄</b> để thay người trình bày bằng bạn khác cùng nhóm (vắng, đã đi nhiều lần…). Chỉ đổi được trước khi mở chấm lượt đó.</p>
       <div class="tablebox"><table id="rotTable"></table></div>
       <details class="adv">
         <summary>Xem chi tiết: thành viên từng nhóm · mỗi bàn nghe gì</summary>
@@ -757,6 +780,25 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
         </div>
         <div id="gvForm" class="stack"></div>
         <div class="row"><button class="primary" id="btnGvSubmit">Lưu điểm GV</button><span class="status" id="gvStatus"></span></div>
+      </div>
+    </details>
+    <details class="panel adv-panel" id="semPanel">
+      <summary><h2>Tổng kết học kỳ</h2><span class="muted small">mỗi SV đi mấy lần, điểm từng lần · người chấm chấm mấy lần, bỏ mấy lượt</span></summary>
+      <div class="stack" style="margin-top:12px">
+        <div class="row" style="justify-content:space-between">
+          <div class="seg" role="tablist" aria-label="Loại tổng kết" style="min-width:300px">
+            <button type="button" class="on" data-sem="pres">Người trình bày</button>
+            <button type="button" data-sem="rater">Người chấm</button>
+          </div>
+          <div class="row">
+            <button type="button" id="btnSemLoad" title="Tải lại toàn bộ từ Google Sheet (sau khi chấm bù buổi cũ)">↻</button>
+            <button type="button" id="btnSemCsv">CSV tổng hợp</button>
+            <button type="button" id="btnSemCsvLong">CSV chi tiết</button>
+            <span class="status" id="semStatus"></span>
+          </div>
+        </div>
+        <p class="muted small" id="semHelp"></p>
+        <div class="tablebox"><table id="semTable" class="sem"></table></div>
       </div>
     </details>
     <details class="panel adv-panel">
@@ -965,7 +1007,11 @@ Object.assign(EN, {
   "Người trình bày đã nói xong: mở phiếu chấm ngay":"Presenter has finished: open rating now","Toàn màn hình":"Full screen","Tải lại điểm":"Reload scores",
   " lượt đã chấm · ":" ratings sent · "," điểm nhận được":" scores received"," nhóm":" groups",
   "Công nghệ trong giảng dạy – SPA K21":"Technology in Teaching – SPA K21","Công cụ AI cho Speaking":"AI tools for Speaking","VD: ":"e.g. "," cho ":" for ",
-  "Lưu điểm GV":"Save teacher score","Phân công":"Assignments","Hiểu biết công cụ":"Tool knowledge","Demo trên bài học thật":"Demo on a real lesson","Nhận định phản biện":"Critical evaluation","Trình bày & thời gian":"Delivery & timing"
+  "Lưu điểm GV":"Save teacher score",
+  "Mỗi SV trình bày ít nhất (lần / học kỳ)":"Each student presents at least (times / semester)","Bốc thăm ưu tiên người chưa đủ số lần này; người đã đủ vẫn có thể bị gọi (xác suất thấp hơn) nên ai cũng phải chuẩn bị.":"The draw favours students below this count; others can still be called (less often), so everyone must prepare.",
+  "Giấu các lượt chưa tới (khi chiếu màn hình)":"Hide upcoming rounds (when projecting)","Bấm ":"Click ","để thay người trình bày bằng bạn khác cùng nhóm (vắng, đã đi nhiều lần…). Chỉ đổi được trước khi mở chấm lượt đó.":"to replace a presenter with another member of the same group (absent, presented many times…). Only before rating opens for that round.",
+  "Tổng kết học kỳ":"Semester summary","mỗi SV đi mấy lần, điểm từng lần · người chấm chấm mấy lần, bỏ mấy lượt":"presentations and scores per student · ratings given and missed","Người chấm":"Raters","CSV tổng hợp":"Summary CSV","CSV chi tiết":"Detailed CSV","Tải lại toàn bộ từ Google Sheet (sau khi chấm bù buổi cũ)":"Reload everything from Google Sheet (after late scoring of past sessions)"," buổi cũ lấy từ máy, tải mới ":" past sessions from this device, newly loaded ",
+  "Đổi người trình bày":"Replace presenter","Huỷ":"Cancel","đã đi ":"presented "," lần":" times","đang được bốc":"currently drawn","ẩn đến khi tới lượt":"hidden until that round","Số lần":"Times","Lần ":"Time ","chưa đi":"not yet","Được giao":"Assigned","Bỏ":"Missed","TB điểm đã cho":"Avg score given","Lệch so với bạn cùng bàn":"Deviation from tablemates","TB":"Avg","Chấm: ":"Rated: ","Chủ đề: ":"Topic: ","Điểm thành phần:":"Criteria scores:","Điểm bạn cho: ":"Score given: ","TB lần đó (mọi phiếu): ":"Average that time (all ratings): ","so với bạn cùng bàn":"vs tablemates","Bỏ chấm:":"Missed:"," Chưa có lịch sử học kỳ (Code.gs cần v4.2) → bốc thăm ngẫu nhiên đều.":" No semester history yet (needs Code.gs v4.2) → uniform random draw.","Đã bốc thăm · ẩn đến khi tới lượt":"Drawn · hidden until that round"," Ưu tiên ":" Prioritising "," SV chưa đủ ":" students below "," Cả lớp đã đủ ":" Whole class has reached ",": bốc thăm vẫn ưu tiên người đi ít hơn.":": the draw still favours those who presented less."," bạn chấm":" raters","Chưa có bạn nào chấm.":"No ratings yet.","GV: ":"Teacher: ","Chưa chấm: ":"Did not rate: ","Điểm lần này: ":"Score this time: ","Phân công":"Assignments","Hiểu biết công cụ":"Tool knowledge","Demo trên bài học thật":"Demo on a real lesson","Nhận định phản biện":"Critical evaluation","Trình bày & thời gian":"Delivery & timing"
 });
 let LANG = storeLanguage();
 const TEXT_SOURCE = new WeakMap();
@@ -1136,7 +1182,12 @@ const rowOf = (gi, G) => gi < half(G) ? "A" : "B";
 const isAB = () => S.mode === "ab";
 function maxRounds(G) { return isAB() ? 7 : Math.max(1, G - 1); }
 function defaultRounds(G) { return isAB() ? Math.max(1, half(G)) : Math.max(1, G - 1); }
-const presenterOf = (g, k) => g.members.length ? g.members[(k - 1) % g.members.length] : null;
+/** Người số k của nhóm đi lượt k; GV có thể thay bằng bạn khác cùng nhóm (S.swaps[k][gi] = MSSV) */
+const presenterOf = (g, k, gi) => {
+  const id = S.swaps && S.swaps[k] && S.swaps[k][gi];
+  const sw = id && g.members.find(m => String(m.id) === String(id));
+  return sw || (g.members.length ? g.members[(k - 1) % g.members.length] : null);
+};
 
 /** Jigsaw: lượt k, người số k của nhóm g sang bàn (g + k) mod G, trình bày chủ đề của nhóm mình */
 function buildRotationJigsaw(groups, rounds) {
@@ -1145,7 +1196,7 @@ function buildRotationJigsaw(groups, rounds) {
   for (let k = 1; k <= R; k++) {
     const slots = new Array(G).fill(null);
     groups.forEach((g, gi) => {
-      const m = presenterOf(g, k); if (!m) return;
+      const m = presenterOf(g, k, gi); if (!m) return;
       slots[(gi + k) % G] = { presenterId: m.id, fromGroup: gi, topic: g.topic };
     });
     rot[k] = slots;
@@ -1160,9 +1211,9 @@ function buildRotationAB(groups, rounds, perm) {
   for (let k = 1; k <= R; k++) {
     const slots = new Array(G).fill(null);
     for (let i = 0; i < h; i++) {
-      const a = groups[i], ma = presenterOf(a, k);
+      const a = groups[i], ma = presenterOf(a, k, i);
       if (ma) slots[h + (perm.a[i] + k - 1) % h] = { presenterId: ma.id, fromGroup: i, topic: a.topic };
-      const b = groups[h + i], mb = presenterOf(b, k);
+      const b = groups[h + i], mb = presenterOf(b, k, h + i);
       if (mb) slots[(perm.b[i] + k - 1) % h] = { presenterId: mb.id, fromGroup: h + i, topic: b.topic };
     }
     rot[k] = slots;
@@ -1189,7 +1240,7 @@ function freshState(cls) {
   return { mode: "jigsaw", sessionName: "", studentsText: "", manual: false, topicsText: "", shuffleTopics: false, topicOrder: null,
            topicA: "", topicB: "", groupCount: G, rounds: G - 1, roundsTouched: false, presentMin: 6, qaMin: 3,
            groups: [], rotation: {}, roundsEff: 0, currentRound: 0, openRound: 0, sessionId: "", synced: false,
-           rubricPreset: "mp", criteriaText: CONFIG.PRESETS.mp, perm: null };
+           rubricPreset: "mp", criteriaText: CONFIG.PRESETS.mp, perm: null, quota: 2, swaps: {}, hideAhead: true };
 }
 /** Trạng thái lưu từ bản cũ thiếu trường mới → bổ sung, không mất dữ liệu */
 function upgradeState(x, cls) {
@@ -1226,6 +1277,8 @@ function bindSetupInputs() {
     });
   }
   $("#shuffleTopicsChk").onchange = e => { S.shuffleTopics = e.target.checked; S.topicOrder = null; if (S.groups.length) recompute(); else save(); };
+  $("#quota").addEventListener("input", e => { S.quota = Math.max(0, Number(e.target.value) || 0); save(); });
+  $("#hideAheadChk").onchange = e => { S.hideAhead = e.target.checked; save(); renderPlan(); };
   $("#manualRoster").onchange = e => { S.manual = e.target.checked; $("#manualBox").hidden = !S.manual; save(); };
   document.querySelectorAll(".mode-card").forEach(b => b.onclick = () => setMode_(b.dataset.mode));
   $("#rubricPreset").onchange = e => {
@@ -1243,6 +1296,7 @@ function fillSetupInputs() {
   $("#runPresentMin").value = S.presentMin; $("#runQaMin").value = S.qaMin;
   $("#shuffleTopicsChk").checked = !!S.shuffleTopics;
   $("#manualRoster").checked = !!S.manual; $("#manualBox").hidden = !S.manual;
+  $("#quota").value = S.quota ?? 2; $("#hideAheadChk").checked = S.hideAhead !== false;
   $("#rubricPreset").value = S.rubricPreset || "mp";
   $("#criteria").value = S.criteriaText; $("#criteria").hidden = S.rubricPreset !== "custom";
   renderMode(); countStudents(); applyCriteriaFn();
@@ -1330,6 +1384,89 @@ function groupsFromList(list) {
   return { groups };
 }
 
+/* ---------- Lịch sử học kỳ (Code.gs v4.2: action classHistory) ---------- */
+let HIST = null, DRAW_NOTE = "";
+/** Buổi đã qua (trước hôm nay, không phải buổi đang dạy) gần như không đổi → giữ trong máy GV, chỉ tải buổi mới.
+    full = true (nút ↻ ở Tổng kết): tải lại tất cả, ví dụ sau khi GV chấm bù cho buổi cũ. */
+async function loadHistory(full = false) {
+  if (!apiUrl() || !CLS.current) throw new Error("Chưa có URL Web App.");
+  const cid = CLS.current.classId, key = "hist_" + cid;
+  const cache = full ? { sessions: [], scores: [] } : store.get(key, { sessions: [], scores: [] });
+  const r = await api("classHistory", { classId: cid, skip: cache.sessions.map(x => x.sessionId) });
+  if (!r.ok || !Array.isArray(r.sessions)) throw new Error(!r.ok && r.error !== "unknown_action" ? errText(r.error) : "Code.gs chưa lên v4.2: dán bản mới và Deploy → New version.");
+  const sessions = cache.sessions.concat(r.sessions), scores = cache.scores.concat(r.scores);
+  const closed = new Set(sessions.filter(x => x.date && x.date < today() && x.sessionId !== S.sessionId).map(x => x.sessionId));
+  store.set(key, { sessions: sessions.filter(x => closed.has(x.sessionId)), scores: scores.filter(x => closed.has(x.sessionId)) });
+  HIST = { sessions, scores, members: r.members || [], classId: cid, fetched: r.sessions.length, cached: cache.sessions.length };
+  return HIST;
+}
+/** Số lần mỗi SV đã trình bày (các lượt đã chạy, mọi buổi của lớp) — null nếu không tải được */
+async function presentCounts() {
+  try { await loadHistory(); } catch { return null; }
+  const c = new Map();
+  HIST.sessions.forEach(se => Object.values(se.rotation).forEach(slots => (slots || []).forEach(x => {
+    if (x) { const id = String(x.presenterId).toLowerCase(); c.set(id, (c.get(id) || 0) + 1); }
+  })));
+  return c;
+}
+const timesOf = (counts, id) => (counts && counts.get(String(id).toLowerCase())) || 0;
+/** Trọng số: chưa đủ chỉ tiêu ×4; càng đi nhiều càng ít bị gọi nhưng không bao giờ về 0 → không ai được "nghỉ hẳn" */
+const drawWeight = (n, quota) => (n < quota ? 4 : 1) / Math.pow(1 + n, 2);
+/** Bốc không hoàn lại có trọng số (Efraimidis–Spirakis): khoá = −ln(u)/w, khoá nhỏ đi trước */
+function weightedOrder(members, counts, quota) {
+  return members.map(m => ({ m, key: -Math.log(1 - Math.random()) / drawWeight(timesOf(counts, m.id), quota) }))
+    .sort((a, b) => a.key - b.key).map(x => x.m);
+}
+function drawNote(counts) {
+  const all = S.groups.flatMap(g => g.members), q = Number(S.quota) || 0;
+  if (!q) return "";
+  const under = all.filter(m => timesOf(counts, m.id) < q).length;
+  return under ? ` Ưu tiên ${under}/${all.length} SV chưa đủ ${q} lần.` : ` Cả lớp đã đủ ${q} lần: bốc thăm vẫn ưu tiên người đi ít hơn.`;
+}
+
+/* ---------- Đổi người trình bày (trước khi mở chấm lượt đó) ---------- */
+const canSwap = k => k > (Number(S.openRound) || 0);
+function timesInSession(id) {
+  let n = 0;
+  for (let k = 1; k <= S.roundsEff; k++) (S.rotation[k] || []).forEach(x => { if (x && String(x.presenterId) === String(id)) n++; });
+  return n;
+}
+function swapButton(k, gi) {
+  if (!canSwap(k)) return null;
+  return el("button", { type: "button", class: "swap", title: "Đổi người trình bày", "aria-label": "Đổi người trình bày", onclick: e => { e.stopPropagation(); openSwap(k, gi); } }, "⇄");
+}
+function openSwap(k, gi) {
+  const g = S.groups[gi], slot = (S.rotation[k] || []).find(x => x && x.fromGroup === gi);
+  if (!g || !slot) return;
+  const counts = HIST && HIST.classId === (CLS.current && CLS.current.classId) ? HIST : null;
+  const hist = id => counts ? counts.sessions.reduce((a, se) => a + Object.values(se.rotation).reduce((b, sl) => b + (sl || []).filter(x => x && String(x.presenterId).toLowerCase() === String(id).toLowerCase()).length, 0), 0) : null;
+  const bg = el("div", { class: "modal-bg" });
+  const close = () => bg.remove();
+  const list = el("div", { class: "swap-list" }, g.members.map(m => {
+    const cur = String(m.id) === String(slot.presenterId), h = hist(m.id), inS = timesInSession(m.id);
+    const sub = [h === null ? null : `đã đi ${h} lần`, inS ? `buổi này: lượt ${(() => { const a = []; for (let r = 1; r <= S.roundsEff; r++) if ((S.rotation[r] || []).some(x => x && String(x.presenterId) === String(m.id))) a.push(r); return a.join(", "); })()}` : null].filter(Boolean).join(" · ");
+    return el("button", { type: "button", class: cur ? "cur" : "", disabled: cur || null, onclick: () => { applySwap(k, gi, m); close(); } },
+      el("span", {}, el("b", {}, m.name), cur ? el("span", { class: "muted small" }, " · đang được bốc") : null),
+      el("span", { class: "muted small" }, sub));
+  }));
+  bg.append(el("div", { class: "auth-card panel", role: "dialog", "aria-modal": "true" },
+    el("h2", {}, "Đổi người trình bày"),
+    el("p", { class: "muted small" }, `Lượt ${k} · nhóm ${gName(gi)} → bàn ${gName(S.rotation[k].indexOf(slot))}`),
+    list, el("div", { class: "row", style: "justify-content:flex-end" }, el("button", { type: "button", onclick: close }, "Huỷ"))));
+  bg.addEventListener("click", e => { if (e.target === bg) close(); });
+  document.body.append(bg); applyTranslations(bg);
+  const first = list.querySelector("button:not([disabled])"); if (first) first.focus();
+}
+function applySwap(k, gi, m) {
+  if (!canSwap(k)) return toast("Lượt này đã mở chấm, không đổi được nữa.", "err");
+  const old = memberById(S, S.rotation[k].find(x => x && x.fromGroup === gi).presenterId);
+  S.swaps = S.swaps || {}; S.swaps[k] = S.swaps[k] || {};
+  const g = S.groups[gi];
+  if (g.members[(k - 1) % g.members.length] === m) delete S.swaps[k][gi]; else S.swaps[k][gi] = m.id;
+  recompute();
+  toast(`Lượt ${k}: ${old ? old.name : "?"} → ${m.name}`, "ok");
+}
+
 /** Một nút: lấy danh sách → nhóm → xáo thứ tự → gán chủ đề → phân công → lưu lên Sheet */
 async function drawSession() {
   const st = $("#setupStatus"), btn = $("#btnDraw");
@@ -1354,8 +1491,12 @@ async function drawSession() {
     if (res.error) throw new Error(res.error);
     const err = modeError(res.groups.length);
     if (err) throw new Error(err);
-    res.groups.forEach(g => { g.members = shuffle(g.members); });   // mỗi lần bốc thăm: thứ tự trình bày mới
-    S.groups = res.groups; S.perm = null; S.topicOrder = null;
+    // Thứ tự trình bày mới, ưu tiên người chưa đủ số lần (cần Code.gs v4.2; bản cũ → ngẫu nhiên đều)
+    setStatus(st, "Đang xem ai đã trình bày bao nhiêu lần…");
+    const counts = await presentCounts();
+    res.groups.forEach(g => { g.members = counts ? weightedOrder(g.members, counts, S.quota) : shuffle(g.members); });
+    S.groups = res.groups; S.perm = null; S.topicOrder = null; S.swaps = {};
+    DRAW_NOTE = counts ? drawNote(counts) : " Chưa có lịch sử học kỳ (Code.gs cần v4.2) → bốc thăm ngẫu nhiên đều.";
     if (!S.roundsTouched || !(S.rounds >= 1)) { S.rounds = defaultRounds(S.groups.length); $("#rounds").value = S.rounds; }
     // Chưa chạy lượt nào → giữ mã buổi; đã chạy → buổi mới để điểm cũ không lẫn
     if (!S.sessionId || S.currentRound || S.openRound || !S.sessionId.startsWith(sessionPrefix())) newSession();
@@ -1364,7 +1505,7 @@ async function drawSession() {
     const ok = await syncState(false);
     $("#planPanel").hidden = false;
     const n = S.groups.reduce((a, g) => a + g.members.length, 0);
-    setStatus(st, `Đã bốc thăm: ${n} SV, ${S.groups.length} nhóm, ${S.roundsEff} lượt.` + (ok ? " Đã lưu lên Google Sheet." : ""), ok ? "ok" : "err");
+    setStatus(st, `Đã bốc thăm: ${n} SV, ${S.groups.length} nhóm, ${S.roundsEff} lượt.` + (ok ? " Đã lưu lên Google Sheet." : "") + DRAW_NOTE, ok ? "ok" : "err");
     $("#planPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) { setStatus(st, e.message || "Không bốc thăm được.", "err"); }
   finally { btn.disabled = false; }
@@ -1378,6 +1519,8 @@ function renderHeader() {
   setText($("#sessionLine"), line);
 }
 
+/** Khi giấu lượt sau: hiện tới lượt đang chạy (trước khi bắt đầu: lượt 1) */
+const visibleUpTo = () => Math.max(1, Number(S.currentRound) || 0);
 function roundsOfMember(mi, size, R) { const out = []; for (let k = 1; k <= R; k++) if ((k - 1) % size === mi) out.push(k); return out; }
 function renderPlan() {
   const box = $("#groupCards"); box.replaceChildren();
@@ -1390,8 +1533,10 @@ function renderPlan() {
   S.groups.forEach((g, gi) => {
     const ol = el("ol");
     g.members.forEach((m, mi) => {
-      const ks = roundsOfMember(mi, g.members.length, R);
-      ol.append(el("li", {}, el("span", { class: "no num" }, (mi + 1) + "."), el("span", {}, m.name), el("span", { class: "tag" }, ks.length ? "đi lượt " + ks.join(", ") : "chốt")));
+      const ks = []; for (let k = 1; k <= R; k++) if ((S.rotation[k] || []).some(x => x && String(x.presenterId) === String(m.id))) ks.push(k);
+      const shown = S.hideAhead ? ks.filter(k => k <= visibleUpTo()) : ks;
+      const tag = shown.length ? "đi lượt " + shown.join(", ") : (S.hideAhead ? "" : "chốt");
+      ol.append(el("li", {}, el("span", { class: "no num" }, (mi + 1) + "."), el("span", {}, m.name), tag ? el("span", { class: "tag" }, tag) : null));
     });
     box.append(el("div", { class: "gcard", style: `--gc:${gColor(gi)}` },
       el("div", { class: "row", style: "justify-content:space-between" },
@@ -1403,15 +1548,20 @@ function renderPlan() {
   const t = $("#rotTable"); t.replaceChildren();
   t.append(el("thead", {}, el("tr", {}, el("th", {}, "Lượt"), S.groups.map((g, gi) => el("th", {}, `Từ ${gName(gi)}`)))));
   const tb = el("tbody");
-  for (let k = 1; k <= R; k++) {
+  const vis = S.hideAhead ? visibleUpTo() : R;
+  for (let k = 1; k <= Math.min(R, vis); k++) {
     const cells = S.groups.map((g, gi) => {
       const dest = S.rotation[k].findIndex(s => s && s.fromGroup === gi);
       if (dest === -1) return el("td", { class: "muted" }, "—");
       const m = memberById(S, S.rotation[k][dest].presenterId);
-      return el("td", { class: "mover" }, el("div", {}, m.name), el("span", { class: "chip", style: `--gc:${gColor(dest)}` }, "→ " + gName(dest)));
+      const swapped = S.swaps && S.swaps[k] && S.swaps[k][gi] !== undefined;
+      return el("td", { class: "mover" }, el("div", {}, m.name, swapped ? el("span", { class: "sub" }, " (đổi)") : null, swapButton(k, gi)),
+        el("span", { class: "chip", style: `--gc:${gColor(dest)}` }, "→ " + gName(dest)));
     });
     tb.append(el("tr", {}, el("td", { class: "num" }, el("b", {}, k)), cells));
   }
+  if (vis < R) tb.append(el("tr", { class: "hidden-ahead" }, el("td", { class: "num" }, `${vis + 1}–${R}`),
+    el("td", { colspan: G }, "Đã bốc thăm · ẩn đến khi tới lượt")));
   t.append(tb);
 
   const h = $("#hearTable"); h.replaceChildren();
@@ -1560,6 +1710,7 @@ function renderRun() {
     if (!slot) return;
     const m = memberById(S, slot.presenterId);
     box.append(el("div", { class: "mv", style: `--gc:${gColor(dest)}` },
+      swapButton(show, slot.fromGroup),
       el("div", { class: "path" }, `${gName(slot.fromGroup)} → ${gName(dest)}`),
       el("div", { class: "who" }, m.name),
       el("div", { class: "muted small" }, slotTopic(S, slot))));
@@ -1777,6 +1928,165 @@ function renderResults() {
   }
   c.append(cb);
 }
+function downloadCsv(lines, name) {
+  const csv = "\ufeff" + lines.map(l => l.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = el("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: name });
+  document.body.append(a); a.click(); a.remove();
+}
+
+/* ---------- Tổng kết học kỳ ---------- */
+const SEM = { view: "pres", rep: null };
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+/** Từ lịch sử lớp: mỗi lần trình bày (buổi, lượt, điểm) và mỗi lượt được giao chấm (đã chấm / bỏ, lệch so với bạn cùng bàn) */
+function semesterReport(H) {
+  const people = new Map();
+  const person = (id, name, group) => {
+    const key = String(id).toLowerCase();
+    if (!people.has(key)) people.set(key, { id: String(id), name: name || String(id), group: group || "", pres: [], assigned: 0, rated: 0, missed: [], given: [], devs: [], ratings: [] });
+    const p = people.get(key); if (!p.group && group) p.group = group; return p;
+  };
+  H.members.forEach(m => person(m.studentId, m.name, m.group ? "N" + m.group : ""));
+  const sessions = H.sessions.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.sessionName).localeCompare(String(b.sessionName), "vi"));
+  const label = se => se.sessionName + (se.date && !String(se.sessionName).includes(se.date) ? ` (${se.date})` : "");
+  const byPres = new Map(), ratedBy = new Set(), detail = [];
+  H.scores.forEach(r => {
+    const k = `${r.sessionId}|${r.round}|${String(r.presenterId).toLowerCase()}`;
+    if (!byPres.has(k)) byPres.set(k, { peer: [], gv: [] });
+    (r.role === "teacher" ? byPres.get(k).gv : byPres.get(k).peer).push(r);
+    if (r.role !== "teacher") ratedBy.add(`${r.sessionId}|${r.round}|${String(r.raterId).toLowerCase()}`);
+  });
+  sessions.forEach(se => {
+    const nameOf = id => { for (const g of se.groups) { const m = g.members.find(x => String(x.id).toLowerCase() === String(id).toLowerCase()); if (m) return m.name; } return id; };
+    Object.keys(se.rotation).map(Number).sort((a, b) => a - b).forEach(k => {
+      const slots = se.rotation[k] || [];
+      const away = new Set(slots.filter(Boolean).map(x => String(x.presenterId).toLowerCase()));
+      slots.forEach((slot, dest) => {
+        if (!slot) return;
+        const pid = String(slot.presenterId).toLowerCase();
+        const sc = byPres.get(`${se.sessionId}|${k}|${pid}`) || { peer: [], gv: [] };
+        const pa = mean(sc.peer.map(r => r.total)), ga = mean(sc.gv.map(r => r.total));
+        const fin = pa === null ? ga : ga === null ? pa : 0.6 * pa + 0.4 * ga;
+        const p = person(slot.presenterId, nameOf(slot.presenterId), "N" + (slot.fromGroup + 1));
+        const topic = slot.topic || (se.groups[slot.fromGroup] || {}).topic || "";
+        const entry = { session: label(se), date: se.date, round: k, topic, n: sc.peer.length, peerAvg: pa, gvAvg: ga, final: fin,
+          votes: sc.peer.map(r => ({ name: nameOf(r.raterId), total: r.total })).sort((a, b) => b.total - a.total), gv: sc.gv.map(r => r.total), noVote: [] };
+        p.pres.push(entry);
+        // Người nghe ở bàn đích được giao chấm lượt này
+        (se.groups[dest] ? se.groups[dest].members : []).forEach(m => {
+          const id = String(m.id).toLowerCase(); if (away.has(id)) return;
+          const r = person(m.id, m.name, "N" + (dest + 1)); r.assigned++;
+          if (ratedBy.has(`${se.sessionId}|${k}|${id}`)) r.rated++; else { r.missed.push(`${label(se)} · L${k}`); entry.noVote.push(m.name); }
+        });
+        // Mỗi phiếu so với TB các phiếu khác cho cùng người trình bày
+        sc.peer.forEach(r => {
+          const others = sc.peer.filter(x => x !== r).map(x => x.total), o = mean(others);
+          const rater = person(r.raterId, nameOf(r.raterId), "");
+          rater.given.push(r.total); if (o !== null) rater.devs.push(r.total - o);
+          let det = {}; try { det = JSON.parse(r.detail || "{}") || {}; } catch {}
+          rater.ratings.push({ session: label(se), date: se.date, round: k, presenter: p.name, topic, total: r.total, detail: det, presAvg: pa, others: o });
+          detail.push({ session: label(se), date: se.date, round: k, raterId: rater.id, raterName: rater.name, presenter: p.name, total: r.total, others: o, detail: det });
+        });
+      });
+    });
+  });
+  const list = [...people.values()].sort((a, b) => String(a.group).localeCompare(String(b.group)) || String(a.name).localeCompare(String(b.name), "vi"));
+  return { list, detail, sessions: sessions.length };
+}
+/** Nội dung tooltip của một lần chấm: chấm ai, điểm thành phần, điểm TB lần đó */
+/** Tooltip một lần trình bày: ai chấm, mỗi bạn bao nhiêu (cao → thấp), GV, ai được giao mà chưa chấm */
+function presTip(p, x) {
+  const lines = [`${p.name} · ${x.session} · ${tr("Lượt " + x.round)}`, x.topic ? tr("Chủ đề: ") + x.topic : null,
+    x.votes.length ? tr(`${x.votes.length} bạn chấm`) + ` (${tr("TB")} ${f1(x.peerAvg)}):` : tr("Chưa có bạn nào chấm."),
+    ...x.votes.map(v => `  • ${v.name}: ${f1(v.total)}`),
+    x.gv.length ? tr("GV: ") + x.gv.map(f1).join(", ") : null,
+    x.noVote.length ? tr("Chưa chấm: ") + x.noVote.join(", ") : null,
+    tr("Điểm lần này: ") + (f1(x.final) || "–")];
+  return lines.filter(Boolean).join("\n");
+}
+function ratingTip(x) {
+  const crit = Object.entries(x.detail || {}).map(([n, v]) => `  • ${n}: ${v}`).join("\n");
+  return [tr(`Chấm: ${x.presenter}`), `${x.session} · ${tr("Lượt " + x.round)}`, x.topic ? tr("Chủ đề: ") + x.topic : null,
+    crit ? tr("Điểm thành phần:") + "\n" + crit : null,
+    tr("Điểm bạn cho: ") + f1(x.total) + "/10",
+    x.presAvg === null ? null : tr("TB lần đó (mọi phiếu): ") + f1(x.presAvg) + (x.others === null ? "" : `  (${fsign(x.total - x.others)} ${tr("so với bạn cùng bàn")})`)].filter(Boolean).join("\n");
+}
+const f1 = x => x === null || x === undefined || isNaN(x) ? "" : (Math.round(x * 10) / 10).toFixed(1);
+const fsign = x => x === null || isNaN(x) ? "" : (x > 0 ? "+" : "") + f1(x);
+async function loadSemester(full = false) {
+  const st = $("#semStatus");
+  setStatus(st, "Đang tải…");
+  try { await loadHistory(full); SEM.rep = semesterReport(HIST); renderSemester(); setStatus(st, `${SEM.rep.sessions} buổi` + (HIST.cached ? ` (${HIST.cached} buổi cũ lấy từ máy, tải mới ${HIST.fetched})` : "") + ".", "ok"); }
+  catch (e) { setStatus(st, e.message || "Không tải được.", "err"); }
+}
+function renderSemester() {
+  document.querySelectorAll("#semPanel .seg button").forEach(b => b.classList.toggle("on", b.dataset.sem === SEM.view));
+  const t = $("#semTable"); t.replaceChildren();
+  if (!SEM.rep) return;
+  const q = Number(S.quota) || 0, L = SEM.rep.list;
+  if (SEM.view === "pres") {
+    setText($("#semHelp"), `Điểm mỗi lần = 60% TB bạn chấm + 40% GV. Tô đỏ: chưa đủ ${q} lần.`);
+    const maxN = Math.max(q, ...L.map(p => p.pres.length), 1);
+    t.append(el("thead", {}, el("tr", {}, ["Nhóm", "MSSV", "Họ tên", "Số lần"].map(h => el("th", {}, h)),
+      Array.from({ length: maxN }, (_, i) => el("th", {}, "Lần " + (i + 1))), el("th", {}, "TB"))));
+    t.append(el("tbody", {}, L.map(p => el("tr", { class: p.pres.length < q ? "under" : "" },
+      el("td", {}, p.group), el("td", { class: "num" }, p.id), el("td", {}, p.name), el("td", { class: "num" }, el("b", {}, p.pres.length)),
+      Array.from({ length: maxN }, (_, i) => { const x = p.pres[i];
+        if (!x) return el("td", { class: i < q ? "todo" : "muted" }, i < q ? "chưa đi" : "");
+        return el("td", { class: "num tip", tabindex: "0", "data-tip": presTip(p, x) }, el("b", {}, f1(x.final) || "–"), el("span", { class: "sub" }, `${x.date || x.session} · L${x.round} · ${x.n} phiếu`)); }),
+      el("td", { class: "num" }, el("b", {}, f1(mean(p.pres.map(x => x.final).filter(x => x !== null)))))))));
+  } else {
+    setText($("#semHelp"), "Được giao = số lượt có người trình bày tại bàn mình (trừ lượt mình đi). Lệch = điểm bạn cho trừ TB các bạn cùng bàn chấm cùng người: dương là chấm rộng tay, âm là khắt khe.");
+    const maxR = Math.max(1, ...L.map(p => p.ratings.length));
+    t.append(el("thead", {}, el("tr", {}, ["Nhóm", "MSSV", "Họ tên", "Được giao", "Đã chấm", "Bỏ"].map(h => el("th", {}, h)),
+      Array.from({ length: maxR }, (_, i) => el("th", {}, "Lần " + (i + 1))),
+      ["TB điểm đã cho", "Lệch so với bạn cùng bàn"].map(h => el("th", {}, h)))));
+    t.append(el("tbody", {}, L.map(p => el("tr", {},
+      el("td", {}, p.group), el("td", { class: "num" }, p.id), el("td", {}, p.name),
+      el("td", { class: "num" }, p.assigned), el("td", { class: "num" }, p.rated),
+      el("td", { class: "num" + (p.missed.length ? " warn" : ""), "data-tip": p.missed.length ? tr("Bỏ chấm:") + "\n" + p.missed.join("\n") : null, tabindex: p.missed.length ? "0" : null }, p.missed.length),
+      Array.from({ length: maxR }, (_, i) => { const x = p.ratings[i]; if (!x) return el("td", {});
+        return el("td", { class: "num tip", tabindex: "0", "data-tip": ratingTip(x) }, el("b", {}, f1(x.total)), el("span", { class: "sub" }, `${x.date || ""} · L${x.round}`)); }),
+      el("td", { class: "num" }, f1(mean(p.given))),
+      el("td", { class: "num" + (Math.abs(mean(p.devs) || 0) >= 1.5 ? " warn" : "") }, fsign(mean(p.devs)))))));
+  }
+  applyTranslations($("#semPanel"));
+}
+/* Tooltip dùng chung cho [data-tip]: hộp position:fixed nên không bị bảng cuộn cắt mất; chạm (điện thoại) = focus */
+function bindTips() {
+  const box = el("div", { id: "tipBox", role: "tooltip", hidden: true }); document.body.append(box);
+  const show = e => { const n = e.target.closest && e.target.closest("[data-tip]"); if (!n) return;
+    box.textContent = n.dataset.tip; box.hidden = false;
+    const r = n.getBoundingClientRect(), b = box.getBoundingClientRect();
+    const left = Math.min(Math.max(8, r.left + r.width / 2 - b.width / 2), innerWidth - b.width - 8);
+    const top = r.top - b.height - 8 >= 8 ? r.top - b.height - 8 : r.bottom + 8;
+    box.style.left = left + "px"; box.style.top = top + "px"; };
+  const hide = e => { const n = e.target.closest && e.target.closest("[data-tip]"); if (n && (!e.relatedTarget || !n.contains(e.relatedTarget))) box.hidden = true; };
+  document.addEventListener("mouseover", show); document.addEventListener("focusin", show);
+  document.addEventListener("mouseout", hide); document.addEventListener("focusout", hide);
+  addEventListener("scroll", () => { box.hidden = true; }, true);
+}
+function semCsv(long) {
+  if (!SEM.rep) return toast("Bấm ↻ để tải tổng kết trước.", "err");
+  const L = SEM.rep.list, cls = slug((CLS.current && CLS.current.code) || "lop");
+  if (SEM.view === "pres" && !long) {
+    const maxN = Math.max(1, ...L.map(p => p.pres.length));
+    const head = ["Nhom", "MSSV", "Ho ten", "So lan trinh bay"].concat(...Array.from({ length: maxN }, (_, i) => [`Lan ${i + 1} - Diem`, `Lan ${i + 1} - Buoi/Luot`]), ["TB"]);
+    downloadCsv([head].concat(L.map(p => [p.group, p.id, p.name, p.pres.length].concat(...Array.from({ length: maxN }, (_, i) => p.pres[i] ? [f1(p.pres[i].final), `${p.pres[i].session} · L${p.pres[i].round}`] : ["", ""]), [f1(mean(p.pres.map(x => x.final).filter(x => x !== null)))]))), `tong-ket-trinh-bay-${cls}.csv`);
+  } else if (SEM.view === "pres") {
+    const rows = [["Buoi", "Ngay", "Luot", "Nhom", "MSSV", "Ho ten", "Chu de", "So phieu", "TB dong dang", "GV", "Diem MP"]];
+    L.forEach(p => p.pres.forEach(x => rows.push([x.session, x.date, x.round, p.group, p.id, p.name, x.topic, x.n, f1(x.peerAvg), f1(x.gvAvg), f1(x.final)])));
+    downloadCsv(rows, `chi-tiet-trinh-bay-${cls}.csv`);
+  } else if (!long) {
+    const maxR = Math.max(1, ...L.map(p => p.ratings.length));
+    downloadCsv([["Nhom", "MSSV", "Ho ten", "Duoc giao", "Da cham", "Bo", "Cac luot bo"].concat(...Array.from({ length: maxR }, (_, i) => [`Lan ${i + 1} - Diem`, `Lan ${i + 1} - Cham ai`]), ["TB diem da cho", "Lech so voi ban cung ban"])]
+      .concat(L.map(p => [p.group, p.id, p.name, p.assigned, p.rated, p.missed.length, p.missed.join("; ")]
+        .concat(...Array.from({ length: maxR }, (_, i) => p.ratings[i] ? [f1(p.ratings[i].total), `${p.ratings[i].presenter} (${p.ratings[i].session} · L${p.ratings[i].round})`] : ["", ""]), [f1(mean(p.given)), fsign(mean(p.devs))]))), `tong-ket-nguoi-cham-${cls}.csv`);
+  } else {
+    downloadCsv([["Buoi", "Ngay", "Luot", "MSSV nguoi cham", "Nguoi cham", "Nguoi trinh bay", "Diem thanh phan", "Diem da cho", "TB cac ban khac", "Lech"]]
+      .concat(SEM.rep.detail.map(d => [d.session, d.date, d.round, d.raterId, d.raterName, d.presenter, Object.entries(d.detail || {}).map(([n, v]) => `${n}: ${v}`).join("; "), d.total, f1(d.others), d.others === null ? "" : fsign(d.total - d.others)])), `chi-tiet-phieu-cham-${cls}.csv`);
+  }
+}
+
 function exportCsv() {
   const rows = aggregate();
   const lines = [["Buoi", "Nhom", "MSSV", "Ho ten", "Chu de", "So phieu", "TB dong dang", "GV", "Diem MP"]];
@@ -1918,6 +2228,12 @@ function initTeacher() {
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("fs"); });
   $("#btnLoadScores").onclick = loadScores;
   $("#btnCsv").onclick = exportCsv;
+  $("#btnSemLoad").onclick = () => loadSemester(true);
+  bindTips();
+  $("#btnSemCsv").onclick = () => semCsv(false);
+  $("#btnSemCsvLong").onclick = () => semCsv(true);
+  document.querySelectorAll("#semPanel .seg button").forEach(b => b.onclick = () => { SEM.view = b.dataset.sem; renderSemester(); });
+  $("#semPanel").addEventListener("toggle", e => { if (e.target.open && (!SEM.rep || !HIST || HIST.classId !== (CLS.current && CLS.current.classId))) loadSemester(); });
   $("#gvRound").onchange = fillGvPresenters;
   $("#btnGvSubmit").onclick = submitGv;
   $("#btnSaveCfg").onclick = saveCfg;
