@@ -580,6 +580,13 @@ body.attfs .att-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1f
 .att-menu > div { background: var(--surface); border-radius: 20px; padding: 20px; display: grid; gap: 8px; width: min(360px, 100%); box-shadow: var(--shadow-soft); }
 .att-menu h3 { margin: 0; } .att-menu .muted { margin: 0 0 6px; }
 .att-menu button { text-align: left; }
+.att-menu:has(.att-pop) { background: transparent; display: block; padding: 0; }
+.att-menu .att-pop { background: var(--surface); border-radius: 14px; padding: 6px; display: grid; gap: 2px; width: auto; min-width: 170px; box-shadow: 0 10px 30px rgb(27 38 50 / .22); border: 1px solid rgb(0 0 0 / .08); }
+.att-pop button { font: 600 15px/1.2 inherit; border: 0; background: transparent; padding: 9px 12px; border-radius: 9px; display: flex; align-items: center; gap: 10px; min-height: 0; box-shadow: none; }
+.att-pop button::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--st, #bbb); flex: none; }
+.att-pop button.present { --st: #3f7a52; } .att-pop button.late { --st: #e7a04f; } .att-pop button.absent { --st: #b23b2e; } .att-pop button.excused { --st: #3b6ea5; }
+.att-pop button:hover, .att-pop button:focus-visible { background: rgb(0 0 0 / .06); }
+.att-pop button.on { background: rgb(0 0 0 / .08); } .att-pop button.on::after { content: "✓"; margin-left: auto; }
 
 /* ---------- v5: quét mã bằng điện thoại ---------- */
 #tab-scan { max-width: 560px; margin-inline: auto; width: 100%; }
@@ -974,7 +981,7 @@ th.sortable:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
     <details class="panel adv-panel" id="attSemPanel">
       <summary><h2>Công cụ giảng viên</h2><span class="muted small">sửa tay, chốt buổi, xem ngày khác, xuất CSV, tổng hợp học kỳ</span></summary>
       <div class="stack" style="margin-top:12px">
-        <p class="muted small">Bấm vào tên trong lưới để sửa tay (có mặt, muộn, vắng, có phép).</p>
+        <p class="muted small">Bấm vào tên trong lưới để chọn: present, Off, late10, late20, late>20, Off (SR).</p>
         <div class="row">
           <label class="sr-only" for="attDate">Ngày</label><input type="date" id="attDate" class="att-date">
           <button type="button" id="btnAttDone">Xong – ai chưa quét tính vắng</button>
@@ -3457,7 +3464,7 @@ function renderAttDay(before = {}, first = false) {
       const k = s.id.toLowerCase(), r = ATT.recs[k];
       const cls = r ? r.s : ATT.done ? "absent" : "wait";
       const fresh = r && (!before[k] || before[k].u !== r.u) && !first;
-      grid.append(el("button", { type: "button", class: `acell ${cls}${fresh ? " fresh" : ""}`, title: "Sửa tay", onclick: () => openAttMenu(s) },
+      grid.append(el("button", { type: "button", class: `acell ${cls}${fresh ? " fresh" : ""}`, title: "Sửa tay", onclick: e => openAttMenu(s, e.currentTarget) },
         el("b", {}, s.name), el("small", { class: "num" }, s.id + (s.group ? " · N" + s.group : "")),
         el("small", {}, r ? `${recText(r)}${r.t ? " · " + r.t.slice(0, 5) : ""}${r.m === "tay" ? " · sửa tay" : ""}` : ATT.done ? "Vắng" : "Chưa quét")));
     });
@@ -3466,7 +3473,7 @@ function renderAttDay(before = {}, first = false) {
   applyTranslations($("#tab-att"));
 }
 
-function openAttMenu(s) {
+function openAttMenu(s, anchor) {
   const k = s.id.toLowerCase(), r = ATT.recs[k];
   const close = () => box.remove();
   const pick = async (status, level) => {
@@ -3478,15 +3485,24 @@ function openAttMenu(s) {
       loadAttDay(false);
     } catch (e) { toast(e.message || "Không lưu được.", "err"); }
   };
-  const opt = (label, status, level) => el("button", { type: "button", onclick: () => pick(status, level) }, label);
-  const box = el("div", { class: "att-menu", onclick: e => { if (e.target === box) close(); } },
-    el("div", { role: "dialog", "aria-modal": "true", "aria-label": "Sửa điểm danh" },
-      el("h3", {}, s.name), el("p", { class: "muted small" }, `${s.id} · hiện tại: ${recText(r)}`),
-      opt("✓ Có mặt", "present"), opt("Muộn ≤10′", "late", "late10"), opt("Muộn ≤20′", "late", "late20"), opt("Muộn >20′", "late", "late>20"),
-      opt("Vắng", "absent"), opt("Có phép", "excused"), r ? opt("Xoá điểm danh của buổi này", "") : null,
-      el("button", { type: "button", class: "primary", onclick: close }, "Đóng")));
-  document.body.append(box); applyTranslations(box);
-  box.querySelector("button").focus();
+  // Danh sách thả xuống ngay tại thẻ SV; nhãn trùng mã trong CSV
+  const cur = !r ? "" : r.s === "late" ? (r.l || "late10") : r.s;
+  const opt = (label, status, level, cls) => el("button", { type: "button", role: "menuitem", class: `${cls}${(level || status) === cur ? " on" : ""}`,
+    onclick: () => pick(status, level) }, label);
+  const pop = el("div", { class: "att-pop", role: "menu", "aria-label": "Điểm danh " + s.name },
+    opt("present", "present", "", "present"), opt("Off", "absent", "", "absent"),
+    opt("late10", "late", "late10", "late"), opt("late20", "late", "late20", "late"), opt("late>20", "late", "late>20", "late"),
+    opt("Off (SR)", "excused", "", "excused"));
+  const box = el("div", { class: "att-menu", onclick: e => { if (e.target === box) close(); } }, pop);
+  box.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  document.body.append(box);
+  if (anchor) {
+    const a = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    const left = Math.min(Math.max(8, a.left), innerWidth - w - 8);
+    const top = a.bottom + 6 + h < innerHeight ? a.bottom + 6 : Math.max(8, a.top - h - 6);
+    Object.assign(pop.style, { position: "fixed", left: left + "px", top: top + "px" });
+  }
+  (pop.querySelector(".on") || pop.querySelector("button")).focus();
 }
 
 async function toggleAttDone() {
