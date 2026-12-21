@@ -714,6 +714,13 @@ body.fs .help-fab, body.attfs .help-fab, body.guide-open .help-fab { display: no
   .gd-body { padding: 4px 16px 50vh; }
   .help-fab { right: 14px; bottom: 14px; width: 50px; height: 50px; }
 }
+/* Bảng sắp xếp được */
+th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+th.sortable::after { content: " ↕"; opacity: .35; font-size: .85em; }
+th.sortable:hover { color: var(--ink); }
+th.sortable[aria-sort="ascending"]::after { content: " ▲"; opacity: .9; }
+th.sortable[aria-sort="descending"]::after { content: " ▼"; opacity: .9; }
+th.sortable:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 </style>
 </head>
 <body>
@@ -2874,15 +2881,52 @@ function selectClass(classId, quiet) {
   if (!quiet) toast(`Đang làm việc với lớp ${c.name}.`, "ok");
   applyTranslations();
 }
+/* ---------- Bảng sắp xếp được: bấm tiêu đề cột để xếp tăng / giảm (nhớ lựa chọn khi bảng vẽ lại) ---------- */
+const SORT_STATE = {};
+const viName = n => { const w = String(n || "").trim().split(/\s+/); return w[w.length - 1] + " " + w.join(" "); };   // xếp theo tên (chữ cuối) như sổ điểm
+function sortKey(td) {
+  if (!td) return { t: 2, v: "" };
+  const raw = td.dataset.sort !== undefined ? td.dataset.sort : td.textContent.trim();
+  if (raw === "" || raw === "—") return { t: 2, v: "" };                       // ô trống luôn nằm cuối
+  const d = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (d) return { t: 0, v: Number(d[3] + d[2] + d[1]) };
+  if (/^-?\d+(\.\d+)?$/.test(raw)) return { t: 0, v: Number(raw) };
+  return { t: 1, v: raw };
+}
+function makeSortable(table, skip = []) {
+  const ths = [...table.querySelectorAll("thead th")], tb = table.querySelector("tbody");
+  if (!tb) return;
+  const apply = () => {
+    const st = SORT_STATE[table.id];
+    ths.forEach((th, i) => { th.classList.toggle("sorted", !!st && st.col === i); th.setAttribute("aria-sort", st && st.col === i ? (st.dir > 0 ? "ascending" : "descending") : "none"); });
+    if (!st) return;
+    const rows = [...tb.rows].filter(r => r.cells.length > 1);
+    rows.sort((a, b) => {
+      const x = sortKey(a.cells[st.col]), y = sortKey(b.cells[st.col]);
+      if (x.t === 2 || y.t === 2) return x.t === y.t ? 0 : x.t === 2 ? 1 : -1;
+      const c = x.t === 0 && y.t === 0 ? x.v - y.v : String(x.v).localeCompare(String(y.v), "vi", { numeric: true, sensitivity: "base" });
+      return c * st.dir;
+    }).forEach(r => tb.append(r));
+  };
+  ths.forEach((th, i) => {
+    if (skip.includes(i) || !th.textContent.trim()) return;
+    th.classList.add("sortable"); th.tabIndex = 0;
+    const go = () => { const st = SORT_STATE[table.id]; SORT_STATE[table.id] = { col: i, dir: st && st.col === i ? -st.dir : 1 }; apply(); };
+    th.onclick = go; th.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+  });
+  apply();
+}
+
 function renderClassTable() {
   const t = $("#clsTable"); if (!t) return; t.replaceChildren();
   t.append(el("thead", {}, el("tr", {}, ["Tên lớp", "Học kỳ", "Lịch học", "Mã lớp", "Nhóm", "SV", "Đăng ký", "Trạng thái", ""].map(h => el("th", {}, h)))));
   const tb = el("tbody");
   if (!CLS.list.length) tb.append(el("tr", {}, el("td", { colspan: "9", class: "muted" }, "Chưa có lớp nào. Bấm “+ Tạo lớp mới”.")));
   CLS.list.forEach(c => tb.append(el("tr", {},
-    el("td", {}, el("b", {}, c.name), CLS.current && CLS.current.classId === c.classId ? el("span", { class: "badge-a on", style: "margin-left:6px" }, "đang chọn") : ""),
+    el("td", { "data-sort": c.name }, el("b", {}, c.name), CLS.current && CLS.current.classId === c.classId ? el("span", { class: "badge-a on", style: "margin-left:6px" }, "đang chọn") : ""),
     el("td", {}, c.semester || "—"),
-    el("td", { class: "num" }, [(c.days || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY_VI[d]).join(" "), c.start && (c.start + (c.end ? "–" + c.end : ""))].filter(Boolean).join(" · ") || "—"),
+    el("td", { class: "num", "data-sort": (c.days || []).length ? Math.min(...c.days.map(d => (d + 6) % 7)) + " " + (c.start || "") : "" },
+      [(c.days || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY_VI[d]).join(" "), c.start && (c.start + (c.end ? "–" + c.end : ""))].filter(Boolean).join(" · ") || "—"),
     el("td", { class: "num" }, c.code), el("td", { class: "num" }, c.groups), el("td", { class: "num" }, c.students),
     el("td", {}, el("span", { class: "badge-a" + (c.open ? " on" : "") }, c.open ? "Đang mở" : "Khoá")),
     el("td", {}, c.status === "archived" ? "Lưu trữ" : "Đang dạy"),
@@ -2890,6 +2934,7 @@ function renderClassTable() {
       el("button", { type: "button", onclick: () => selectClass(c.classId) }, "Chọn"),
       el("button", { type: "button", onclick: () => editClass(c) }, "Sửa"))))));
   t.append(tb);
+  makeSortable(t, [8]);
 }
 function editClass(c) {
   if ($("#homeSettings")) $("#homeSettings").open = true;
@@ -2946,13 +2991,13 @@ async function loadAccounts() {
           const c = CLS.list.find(x => x.classId === cls.classId); if (c) { c.students = Math.max(0, (c.students || 1) - 1); renderClassTable(); }
         } catch (e) { tr0.hidden = false; toast(`Không xoá được ${m.name}: ${e.message || "mất kết nối"}`, "err"); }
       } }, "Xoá khỏi lớp");
-      tb.append(el("tr", {}, el("td", {}, m.group ? "N" + m.group : "—"), el("td", { class: "num" }, m.studentId), el("td", {}, m.name), el("td", { class: "num" }, m.dob || "—"),
+      tb.append(el("tr", {}, el("td", {}, m.group ? "N" + m.group : "—"), el("td", { class: "num" }, m.studentId), el("td", { "data-sort": viName(m.name) }, m.name), el("td", { class: "num" }, m.dob || "—"),
         el("td", {}, m.hasAccount ? el("span", { class: "acc-on" }, "Đã kích hoạt") : el("span", { class: "acc-off" }, "Chưa đăng ký")),
-        el("td", { class: "num" }, m.lastLogin ? new Date(m.lastLogin).toLocaleString("vi-VN") : "—"),
+        el("td", { class: "num", "data-sort": m.lastLogin ? new Date(m.lastLogin).toISOString() : "" }, m.lastLogin ? new Date(m.lastLogin).toLocaleString("vi-VN") : "—"),
         el("td", {}, el("div", { class: "row" }, m.hasAccount ? btn : null, rm))));
     });
     const on = r.rows.filter(m => m.hasAccount).length;
-    t.append(tb); setStatus(st, `Lớp ${CLS.current.name}: ${r.rows.length} SV, ${on} đã kích hoạt tài khoản, ${r.rows.length - on} chưa đăng ký.`, "ok");
+    t.append(tb); makeSortable(t, [6]); setStatus(st, `Lớp ${CLS.current.name}: ${r.rows.length} SV, ${on} đã kích hoạt tài khoản, ${r.rows.length - on} chưa đăng ký.`, "ok");
     applyTranslations(t);
   } catch (e) { setStatus(st, e.message, "err"); }
 }
