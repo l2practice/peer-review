@@ -3491,10 +3491,12 @@ async function toggleAttDone() {
     toast(want ? "Đã chốt buổi và cập nhật tab tổng hợp trong Google Sheet." : "Đã mở lại buổi.", "ok");
   } catch (e) { toast(e.message, "err"); }
 }
+/** Mã trạng thái trong CSV: có mặt = trống, vắng / chưa quét = off, đi muộn = late10 | late20 | late>20, có phép = excused */
+const ATT_CSV = r => !r ? "off" : r.s === "present" ? "" : r.s === "late" ? (r.l || "late10") : r.s === "absent" ? "off" : r.s === "excused" ? "excused" : "off";
 function attDayCsv() {
   const lines = [["MSSV", "Họ tên", "Nhóm", "Trạng thái", "Giờ", "Cách ghi"]];
   ATT.roster.forEach(s => { const r = ATT.recs[s.id.toLowerCase()];
-    lines.push([s.id, s.name, s.group ? "N" + s.group : "", r ? recText(r) : ATT.done ? "Vắng" : "Chưa quét", r ? r.t : "", r ? (r.m === "tay" ? "sửa tay" : "QR") : ""]); });
+    lines.push([s.id, s.name, s.group ? "N" + s.group : "", ATT_CSV(r), r ? r.t : "", r ? (r.m === "tay" ? "sửa tay" : "QR") : ""]); });
   downloadCsv(lines, `diem-danh-${slug(CLS.current ? CLS.current.code : "lop")}-${ATT.date}.csv`);
 }
 
@@ -3528,7 +3530,8 @@ function renderAttHistory() {
 function attHistCsv() {
   if (!ATT.hist) return toast("Bấm “Tải lại” trước.", "err");
   const lines = [["Nhóm", "MSSV", "Họ tên", ...ATT.hist.dates, "Có mặt", "Đi muộn", "Vắng", "Có phép"]];
-  attHistRows().forEach(x => lines.push([x.s.group ? "N" + x.s.group : "", x.s.id, x.s.name, ...x.cells, x.here, x.late, x.absent, x.excused]));
+  const code = { "": "off", C: "", M10: "late10", M20: "late20", "M>20": "late>20", M: "late10", V: "off", P: "excused" };
+  attHistRows().forEach(x => lines.push([x.s.group ? "N" + x.s.group : "", x.s.id, x.s.name, ...x.cells.map(c => code[c] ?? c), x.here, x.late, x.absent, x.excused]));
   downloadCsv(lines, `diem-danh-hoc-ky-${slug(CLS.current.code)}.csv`);
 }
 
