@@ -47,7 +47,7 @@ const ACC_HEADERS = ['studentId', 'name', 'hash', 'salt', 'createdAt', 'lastLogi
 const SES_HEADERS = ['token', 'role', 'userId', 'expiresAt'];
 const CLASS_HEADERS = ['classId', 'name', 'semester', 'code', 'groups', 'maxPerGroup', 'open', 'status', 'createdAt', 'start', 'days', 'end'];
 const ATT_HEADERS = ['classId', 'date', 'studentId', 'name', 'status', 'level', 'time', 'method', 'updatedAt'];
-const MEM_HEADERS = ['classId', 'studentId', 'name', 'group', 'joinedAt', 'addedBy'];   // addedBy: gv = GV nhập sẵn, sv = SV tự đăng ký
+const MEM_HEADERS = ['classId', 'studentId', 'name', 'group', 'joinedAt', 'addedBy', 'dob'];   // addedBy: gv = GV nhập sẵn, sv = SV tự đăng ký
 const STATE_HEADERS = ['key', 'json', 'updatedAt'];
 const COL = {}; SCORE_HEADERS.forEach((h, i) => { COL[h] = i; });
 const LEVELS = [1, 0.75, 0.5, 0.25];
@@ -257,7 +257,7 @@ function listMembers_(classId) {
     .filter(r => String(r[0]) === String(classId))
     .map(r => {
       const a = acc[normId_(r[1])];
-      return { studentId: String(r[1]), name: r[2], group: Number(r[3]) || 0, hasAccount: !!a, addedBy: String(r[5] || 'sv'),
+      return { studentId: String(r[1]), name: r[2], group: Number(r[3]) || 0, hasAccount: !!a, addedBy: String(r[5] || 'sv'), dob: dobStr_(r[6]),
                lastLogin: a && a[5] instanceof Date ? a[5].toISOString() : (a ? a[5] : '') };
     });
 }
@@ -291,6 +291,7 @@ function importRoster_(b) {
   const seen = {};
   rows.forEach(r => {
     const id = String(r.id || '').trim(), name = String(r.name || '').trim().replace(/\s+/g, ' ');
+    const dob = dobStr_(r.dob);
     const g = Number(r.group) || 0;
     if (!/^[A-Za-z0-9]{4,20}$/.test(id) || name.length < 3 || g < 0 || g > c.groups || seen[normId_(id)]) { bad.push(id || name || '?'); return; }
     seen[normId_(id)] = 1;
@@ -299,10 +300,11 @@ function importRoster_(b) {
       sh.getRange(row, 3).setValue(name);
       if (g) sh.getRange(row, 4).setValue(g);
       updated++;
-    } else add.push([c.classId, id, name, g || '', '', 'gv']);
+      if (dob) sh.getRange(row, 7).setNumberFormat('@').setValue(dob);
+    } else add.push([c.classId, id, name, g || '', '', 'gv', dob]);
     CacheService.getScriptCache().remove(memKey_(id));
   });
-  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, add[0].length).setValues(add);
+  if (add.length) { const r0 = sh.getLastRow() + 1; sh.getRange(r0, 7, add.length, 1).setNumberFormat('@'); sh.getRange(r0, 1, add.length, add[0].length).setValues(add); }
   // Tên chuẩn theo danh sách GV cho các tài khoản đã có
   const ash = ensureSheet_(SH.accounts, ACC_HEADERS);
   const av = ash.getDataRange().getValues();
@@ -310,6 +312,17 @@ function importRoster_(b) {
     for (let i = 1; i < av.length; i++) if (normId_(av[i][0]) === normId_(r.id) && r.name && av[i][1] !== r.name) { ash.getRange(i + 1, 2).setValue(String(r.name).trim()); break; }
   });
   return { ok: true, added: add.length, updated: updated, bad: bad };
+}
+
+/** Ngày sinh dạng dd/mm/yyyy (nhận dd/mm/yyyy, d-m-yy, yyyy-mm-dd hoặc ô ngày của Sheet) */
+function dobStr_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, tz_(), 'dd/MM/yyyy');
+  const t = String(v || '').trim();
+  let m = t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/);
+  if (m) { const y = m[3].length === 2 ? (Number(m[3]) > 50 ? '19' : '20') + m[3] : m[3]; return ('0' + m[1]).slice(-2) + '/' + ('0' + m[2]).slice(-2) + '/' + y; }
+  m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) return ('0' + m[3]).slice(-2) + '/' + ('0' + m[2]).slice(-2) + '/' + m[1];
+  return '';
 }
 
 /** Các dòng của SV trong danh sách lớp (lớp đang dạy) */
