@@ -12,6 +12,12 @@
  *   để cả lớp gửi phiếu cùng lúc sau phần trình bày mà không bị "Lock timeout"; cache lớp của SV 2 phút.
  * v4.2: action "classHistory" (GV, bỏ qua các buổi trình duyệt đã cache) cho tổng kết học kỳ và bốc thăm ưu tiên người chưa đi đủ lần;
  *   SV chỉ nhận phân công tới lượt đang chạy (không biết trước lượt sau ai đi).
+ * v5: gộp app Điểm danh QR. Dùng chung lớp + tài khoản SV.
+ *   - Classes thêm cột start (giờ vào lớp HH:MM) và days (thứ học, "1,3" = T2,T4; 0 = CN).
+ *   - Sheet Attendance: mỗi SV mỗi buổi một dòng (sửa tại chỗ, không xoá dòng).
+ *   - Mã QR của SV đổi mỗi 20 giây: "AT1|MSSV|cửa sổ|chữ ký", chữ ký = HMAC(khoá riêng của SV, cửa sổ).
+ *     Khoá riêng = HMAC(ATT_SECRET, MSSV) chỉ gửi cho chính SV đã đăng nhập → ảnh chụp màn hình hết hạn sau ~40 giây.
+ *   - Tab "ĐD – <tên lớp>": bảng điểm danh cả học kỳ, tự cập nhật khi GV bấm Xong (và từ menu).
  *
  * CÀI ĐẶT / CẬP NHẬT:
  * 1. Mở Google Sheet → Tiện ích mở rộng → Apps Script → dán đè toàn bộ file này → Lưu.
@@ -30,7 +36,7 @@
  *   Scores   : mỗi phiếu chấm một dòng
  */
 
-const SH = { state: 'State', scores: 'Scores', accounts: 'Accounts', sessions: 'Sessions', classes: 'Classes', members: 'Members' };
+const SH = { state: 'State', scores: 'Scores', accounts: 'Accounts', sessions: 'Sessions', classes: 'Classes', members: 'Members', att: 'Attendance' };
 const SCORE_HEADERS = [
   'timestamp', 'sessionId', 'round', 'raterId', 'raterName', 'raterGroup',
   'presenterId', 'presenterName', 'presenterGroup', 'topic',
@@ -38,7 +44,8 @@ const SCORE_HEADERS = [
 ];
 const ACC_HEADERS = ['studentId', 'name', 'hash', 'salt', 'createdAt', 'lastLogin', 'group'];   // cột group: chỉ dữ liệu bản cũ
 const SES_HEADERS = ['token', 'role', 'userId', 'expiresAt'];
-const CLASS_HEADERS = ['classId', 'name', 'semester', 'code', 'groups', 'maxPerGroup', 'open', 'status', 'createdAt'];
+const CLASS_HEADERS = ['classId', 'name', 'semester', 'code', 'groups', 'maxPerGroup', 'open', 'status', 'createdAt', 'start', 'days'];
+const ATT_HEADERS = ['classId', 'date', 'studentId', 'name', 'status', 'level', 'time', 'method', 'updatedAt'];
 const MEM_HEADERS = ['classId', 'studentId', 'name', 'group', 'joinedAt'];
 const STATE_HEADERS = ['key', 'json', 'updatedAt'];
 const COL = {}; SCORE_HEADERS.forEach((h, i) => { COL[h] = i; });
@@ -56,6 +63,9 @@ function setup() {
   ensureSheet_(SH.classes, CLASS_HEADERS);
   ensureSheet_(SH.members, MEM_HEADERS);
   ensureSheet_(SH.sessions, SES_HEADERS).hideSheet();
+  ensureSheet_(SH.att, ATT_HEADERS);
+  ensureHeaders_(SH.classes, CLASS_HEADERS);
+  attSecret_();
   const p = PropertiesService.getScriptProperties();
   if (!p.getProperty('TEACHER_EMAIL')) p.setProperty('TEACHER_EMAIL', Session.getEffectiveUser().getEmail() || '');
   if (p.getProperty('TEACHER_PASSWORD') === null) p.setProperty('TEACHER_PASSWORD', '');
@@ -82,13 +92,14 @@ function migrateLegacy_() {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Jigsaw')
     .addItem('Cập nhật bảng Tổng hợp điểm (mọi lớp)', 'buildSummary')
+    .addItem('Cập nhật bảng Điểm danh (mọi lớp)', 'buildAttendanceSummary')
     .addToUi();
 }
 
 /* ================= HTTP ================= */
 
 function doGet(e) {
-  return json_({ ok: true, app: 'jigsaw', version: 4.2 });
+  return json_({ ok: true, app: 'jigsaw', version: 5 });
 }
 
 function doPost(e) {
@@ -97,9 +108,9 @@ function doPost(e) {
   catch (err) { return json_({ ok: false, error: 'Dữ liệu gửi lên không hợp lệ.' }); }
 
   const PUBLIC = { ping: 1, classInfo: 1, 'auth.studentLogin': 1, 'auth.studentSignup': 1, 'auth.teacherLogin': 1 };
-  const TEACHER = { setState: 1, setRound: 1, openScoring: 1, teacherScore: 1, scores: 1, accounts: 1, resetStudent: 1,
+  const TEACHER = { 'att.scan': 1, 'att.mark': 1, 'att.day': 1, 'att.finish': 1, 'att.history': 1, setState: 1, setRound: 1, openScoring: 1, teacherScore: 1, scores: 1, accounts: 1, resetStudent: 1,
                     listClasses: 1, saveClass: 1, classSessions: 1, classHistory: 1, removeMember: 1 };
-  const WRITES = { 'auth.studentSignup': 1, 'auth.changePassword': 1, setState: 1, setRound: 1, openScoring: 1,
+  const WRITES = { 'att.scan': 1, 'att.mark': 1, 'att.finish': 1, 'auth.studentSignup': 1, 'auth.changePassword': 1, setState: 1, setRound: 1, openScoring: 1,
                    teacherScore: 1, submitScore: 1, resetStudent: 1, saveClass: 1, removeMember: 1 };
 
   const lock = WRITES[b.action] ? LockService.getScriptLock() : null;
@@ -123,6 +134,13 @@ function doPost(e) {
       case 'submitScore':         return json_(submitScore_(b, 'peer', ctx));
       case 'myHistory':           return json_(myHistory_(ctx));
       case 'live':                return json_(live_(ctx, b));
+      case 'att.key':             return json_(attKey_(ctx));
+      case 'att.mine':            return json_(attMine_(ctx, b));
+      case 'att.scan':            return json_(attScan_(b));
+      case 'att.mark':            return json_(attMark_(b));
+      case 'att.day':             return json_(attDay_(b.classId, b.date));
+      case 'att.finish':          return json_(attFinish_(b));
+      case 'att.history':         return json_(attHistory_(b.classId));
       // ---- GV ----
       case 'listClasses':   return json_({ ok: true, classes: listClasses_() });
       case 'saveClass':     return json_(saveClass_(b.cls));
@@ -163,7 +181,8 @@ function listClasses_() {
   ensureSheet_(SH.members, MEM_HEADERS).getDataRange().getValues().slice(1).forEach(r => { cnt[r[0]] = (cnt[r[0]] || 0) + 1; });
   return ensureSheet_(SH.classes, CLASS_HEADERS).getDataRange().getValues().slice(1).filter(r => r[0]).map(r => ({
     classId: String(r[0]), name: r[1], semester: r[2], code: String(r[3]), groups: Number(r[4]) || 6,
-    maxPerGroup: Number(r[5]) || 0, open: r[6] === true || r[6] === 'TRUE', status: r[7] || 'active', students: cnt[r[0]] || 0
+    maxPerGroup: Number(r[5]) || 0, open: r[6] === true || r[6] === 'TRUE', status: r[7] || 'active', students: cnt[r[0]] || 0,
+    start: hhmm_(r[9]), days: String(r[10] === undefined ? '' : r[10]).split(',').map(x => x.trim()).filter(x => /^[0-6]$/.test(x)).map(Number)
   }));
 }
 
@@ -178,8 +197,11 @@ function saveClass_(cls) {
   if (listClasses_().some(c => c.code === code && c.classId !== cls.classId)) return { ok: false, error: 'Mã lớp này đã dùng cho lớp khác.' };
   const row = [cls.classId || ('C' + Date.now().toString(36)), name, String(cls.semester || '').slice(0, 40), code,
     Math.max(2, Math.min(8, Number(cls.groups) || 6)), Math.max(0, Number(cls.maxPerGroup) || 0), !!cls.open,
-    cls.status === 'archived' ? 'archived' : 'active', new Date()];
+    cls.status === 'archived' ? 'archived' : 'active', new Date(),
+    hhmm_(cls.start), (Array.isArray(cls.days) ? cls.days : []).map(Number).filter((d, i, a) => d >= 0 && d <= 6 && a.indexOf(d) === i).join(',')];
+  if (cls.start && !row[9]) return { ok: false, error: 'Giờ vào lớp dạng HH:MM, vd 07:00.' };
   const sh = ensureSheet_(SH.classes, CLASS_HEADERS);
+  ensureHeaders_(SH.classes, CLASS_HEADERS);
   const hit = cls.classId ? findRow_(sh, 0, cls.classId) : null;
   if (hit) { row[8] = hit.values[8]; sh.getRange(hit.row, 1, 1, row.length).setValues([row]); }
   else sh.appendRow(row);
@@ -735,6 +757,244 @@ function buildSummary() {
     sh.setFrozenRows(1); sh.setFrozenColumns(3);
     sh.getRange(1, 1, 1, header.length).setFontWeight('bold').setWrap(true);
   });
+}
+
+/* ================= Điểm danh QR ================= */
+
+const ATT_STEP_MS = 20000;            // mã SV đổi mỗi 20 giây
+const ATT_LEVELS = { late10: 'Muộn ≤10′', late20: 'Muộn ≤20′', 'late>20': 'Muộn >20′' };
+const ATT_STATUS = { present: 1, late: 1, absent: 1, excused: 1, '': 1 };
+const tz_ = () => Session.getScriptTimeZone() || 'Asia/Ho_Chi_Minh';
+const today_ = () => Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd');
+const nowTime_ = () => Utilities.formatDate(new Date(), tz_(), 'HH:mm:ss');
+const hex_ = bytes => bytes.map(b => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');
+const hexBytes_ = h => { const out = []; for (let i = 0; i < h.length; i += 2) { const v = parseInt(h.substr(i, 2), 16); out.push(v > 127 ? v - 256 : v); } return out; };
+const validDate_ = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? String(d) : today_();
+
+function hhmm_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, tz_(), 'HH:mm');
+  const m = String(v || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+  return m && +m[1] < 24 && +m[2] < 60 ? ('0' + m[1]).slice(-2) + ':' + m[2] : '';
+}
+
+/** Cột mới (start, days) cho sheet đã tạo từ bản cũ */
+function ensureHeaders_(name, headers) {
+  const sh = ensureSheet_(name, headers);
+  const have = sh.getRange(1, 1, 1, headers.length).getValues()[0];
+  if (headers.some((h, i) => have[i] !== h)) sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+}
+
+function attSecret_() {
+  const p = PropertiesService.getScriptProperties();
+  let s = p.getProperty('ATT_SECRET');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('ATT_SECRET', s); }
+  return s;
+}
+const attKeyBytes_ = id => Utilities.computeHmacSha256Signature('att|' + normId_(id), attSecret_());
+function attSig_(keyBytes, w) {
+  return hex_(Utilities.computeHmacSha256Signature(Utilities.newBlob(String(w)).getBytes(), keyBytes)).slice(0, 16);
+}
+
+/** SV: khoá riêng để tự sinh mã đổi mỗi 20 giây (không cần mạng sau khi tải) + giờ máy chủ để bù lệch đồng hồ */
+function attKey_(ctx) {
+  if (ctx.role !== 'student') return { ok: false, error: 'Chỉ dành cho sinh viên.' };
+  return { ok: true, key: hex_(attKeyBytes_(ctx.userId)), step: ATT_STEP_MS, now: Date.now() };
+}
+
+/* ---- Dữ liệu một buổi: cache { mssv: { s, l, t, m, u, row } }, khoá theo lớp + ngày ---- */
+const attKey2_ = (classId, date) => 'att_' + classId + '|' + date;
+function attLoad_(classId, date) {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get(attKey2_(classId, date));
+  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  const out = { recs: {}, done: false };
+  const v = ensureSheet_(SH.att, ATT_HEADERS).getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) {
+    if (String(v[i][0]) !== String(classId) || attDateStr_(v[i][1]) !== date) continue;
+    out.recs[normId_(v[i][2])] = { s: String(v[i][4] || ''), l: String(v[i][5] || ''), t: timeStr_(v[i][6]), m: String(v[i][7] || ''),
+                                    u: v[i][8] instanceof Date ? v[i][8].getTime() : Number(v[i][8]) || 0, row: i + 1 };
+  }
+  const st = findRow_(ensureSheet_(SH.state, STATE_HEADERS), 0, 'att_done|' + classId + '|' + date);
+  out.done = !!(st && st.values[1] === 'true');
+  attPut_(classId, date, out);
+  return out;
+}
+function attPut_(classId, date, d) { try { CacheService.getScriptCache().put(attKey2_(classId, date), JSON.stringify(d), 21600); } catch (e) {} }
+function attDateStr_(v) { return v instanceof Date ? Utilities.formatDate(v, tz_(), 'yyyy-MM-dd') : String(v || ''); }
+function timeStr_(v) { return v instanceof Date ? Utilities.formatDate(v, tz_(), 'HH:mm:ss') : String(v || ''); }
+
+function rosterOf_(classId) {
+  return ensureSheet_(SH.members, MEM_HEADERS).getDataRange().getValues().slice(1)
+    .filter(r => String(r[0]) === String(classId))
+    .map(r => ({ id: String(r[1]), name: r[2], group: Number(r[3]) || 0 }));
+}
+
+/** Ghi một SV (ghi đè dòng cũ nếu có). status '' = xoá điểm danh (giữ dòng, để trống) */
+function attWrite_(cls, date, stu, status, level, method) {
+  const d = attLoad_(cls.classId, date);
+  const key = normId_(stu.id);
+  const t = status ? nowTime_() : '';
+  const now = new Date();
+  const row = [cls.classId, date, stu.id, stu.name, status, level || '', t, method, now];
+  const sh = ensureSheet_(SH.att, ATT_HEADERS);
+  const old = d.recs[key];
+  let rowNo;
+  if (old && old.row) { rowNo = old.row; sh.getRange(rowNo, 1, 1, row.length).setValues([row]); }
+  else { sh.appendRow(row); rowNo = sh.getLastRow(); }
+  // Dòng nhập dạng văn bản để Sheet không tự đổi ngày/giờ
+  sh.getRange(rowNo, 2).setNumberFormat('@').setValue(date);
+  sh.getRange(rowNo, 7).setNumberFormat('@').setValue(t);
+  d.recs[key] = { s: status, l: level || '', t: t, m: method, u: now.getTime(), row: rowNo };
+  attPut_(cls.classId, date, d);
+  return d.recs[key];
+}
+
+function lateLevel_(cls) {
+  if (!cls.start) return '';
+  const [h, m] = cls.start.split(':').map(Number);
+  const [nh, nm, ns] = nowTime_().split(':').map(Number);
+  const diff = nh * 60 + nm + ns / 60 - (h * 60 + m);
+  if (diff <= 0) return '';
+  return diff <= 10 ? 'late10' : diff <= 20 ? 'late20' : 'late>20';
+}
+
+/** GV quét mã của SV. mode: "late" (đầu giờ – tính đi muộn theo giờ vào lớp) | "roll" (điểm danh – chỉ ghi có mặt) */
+function attScan_(b) {
+  const cls = findClass_(c => c.classId === String(b.classId || ''));
+  if (!cls) return { ok: false, error: 'Chưa chọn lớp.' };
+  const parts = String(b.code || '').trim().split('|');
+  if (parts[0] !== 'AT1' || parts.length !== 4) return { ok: false, error: 'bad_code' };
+  const id = parts[1], w = Number(parts[2]), sig = String(parts[3]).toLowerCase();
+  const nowW = Math.floor(Date.now() / ATT_STEP_MS);
+  if (!(w >= nowW - 2 && w <= nowW + 1)) return { ok: false, error: 'code_expired', studentId: id };
+  if (attSig_(attKeyBytes_(id), w) !== sig) return { ok: false, error: 'bad_code' };
+  const stu = rosterOf_(cls.classId).find(s => normId_(s.id) === normId_(id));
+  if (!stu) return { ok: false, error: 'not_in_class', studentId: id };
+  const date = today_();
+  const d = attLoad_(cls.classId, date);
+  const old = d.recs[normId_(id)];
+  if (old && (old.s === 'present' || old.s === 'late'))
+    return { ok: true, already: true, studentId: stu.id, name: stu.name, status: old.s, level: old.l, time: old.t };
+  const level = b.mode === 'late' ? lateLevel_(cls) : '';
+  const rec = attWrite_(cls, date, stu, level ? 'late' : 'present', level, 'qr');
+  return { ok: true, already: false, studentId: stu.id, name: stu.name, status: rec.s, level: rec.l, time: rec.t };
+}
+
+/** GV sửa tay (nhập MSSV hoặc bấm vào ô trong lưới) */
+function attMark_(b) {
+  const cls = findClass_(c => c.classId === String(b.classId || ''));
+  if (!cls) return { ok: false, error: 'Chưa chọn lớp.' };
+  const status = String(b.status || '');
+  if (!ATT_STATUS[status]) return { ok: false, error: 'Trạng thái không hợp lệ.' };
+  const level = status === 'late' ? (ATT_LEVELS[b.level] ? b.level : (lateLevel_(cls) || 'late10')) : '';
+  const stu = rosterOf_(cls.classId).find(s => normId_(s.id) === normId_(b.studentId));
+  if (!stu) return { ok: false, error: 'not_in_class', studentId: b.studentId };
+  const rec = attWrite_(cls, validDate_(b.date), stu, status, level, 'tay');
+  return { ok: true, studentId: stu.id, name: stu.name, status: rec.s, level: rec.l, time: rec.t };
+}
+
+/** GV: danh sách lớp + trạng thái từng SV trong ngày (màn chiếu hỏi mỗi 2–3 giây → đọc từ cache) */
+function attDay_(classId, dateIn) {
+  const cls = findClass_(c => c.classId === String(classId || ''));
+  if (!cls) return { ok: false, error: 'Chưa chọn lớp.' };
+  const date = validDate_(dateIn);
+  const d = attLoad_(cls.classId, date);
+  const recs = {};
+  Object.keys(d.recs).forEach(k => { const r = d.recs[k]; if (r.s) recs[k] = { s: r.s, l: r.l, t: r.t, m: r.m, u: r.u }; });
+  return { ok: true, date: date, today: today_(), now: nowTime_(), done: d.done, start: cls.start, roster: rosterOf_(cls.classId), recs: recs };
+}
+
+/** GV bấm Xong: ai chưa có mặt tính là vắng (không ghi dòng, chỉ đánh dấu buổi) + cập nhật tab tổng hợp */
+function attFinish_(b) {
+  const cls = findClass_(c => c.classId === String(b.classId || ''));
+  if (!cls) return { ok: false, error: 'Chưa chọn lớp.' };
+  const date = validDate_(b.date);
+  const done = b.finished !== false;
+  upsertKey_(ensureSheet_(SH.state, STATE_HEADERS), 'att_done|' + cls.classId + '|' + date, done ? 'true' : 'false');
+  const d = attLoad_(cls.classId, date); d.done = done; attPut_(cls.classId, date, d);
+  try { buildAttendanceSummary(cls.classId); } catch (e) {}
+  return { ok: true, done: done };
+}
+
+/** Toàn bộ điểm danh của một lớp theo ngày (cho bảng học kỳ / CSV) */
+function attMatrix_(cls) {
+  const v = ensureSheet_(SH.att, ATT_HEADERS).getDataRange().getValues();
+  const dates = {}, cell = {};
+  for (let i = 1; i < v.length; i++) {
+    if (String(v[i][0]) !== cls.classId) continue;
+    const date = attDateStr_(v[i][1]); dates[date] = 1;
+    if (v[i][4]) cell[normId_(v[i][2]) + '|' + date] = { s: String(v[i][4]), l: String(v[i][5] || '') };
+  }
+  const done = {};
+  ensureSheet_(SH.state, STATE_HEADERS).getDataRange().getValues().slice(1).forEach(r => {
+    const k = String(r[0]); const pre = 'att_done|' + cls.classId + '|';
+    if (k.indexOf(pre) === 0 && r[1] === 'true') { done[k.slice(pre.length)] = 1; dates[k.slice(pre.length)] = 1; }
+  });
+  return { dates: Object.keys(dates).sort(), cell: cell, done: done, roster: rosterOf_(cls.classId) };
+}
+
+function attHistory_(classId) {
+  const cls = findClass_(c => c.classId === String(classId || ''));
+  if (!cls) return { ok: false, error: 'Chưa chọn lớp.' };
+  const m = attMatrix_(cls);
+  return { ok: true, dates: m.dates, done: Object.keys(m.done), cell: m.cell, roster: m.roster };
+}
+
+/** Mỗi lớp một tab "ĐD – <tên lớp>": hàng = SV, cột = buổi. Buổi đã bấm Xong: ô trống = Vắng */
+function buildAttendanceSummary(onlyClassId) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sym = r => !r ? '' : r.s === 'present' ? 'C' : r.s === 'late' ? ({ late10: 'M10', late20: 'M20', 'late>20': 'M>20' }[r.l] || 'M')
+    : r.s === 'absent' ? 'V' : r.s === 'excused' ? 'P' : '';
+  listClasses_().forEach(cls => {
+    if (onlyClassId && cls.classId !== onlyClassId) return;
+    const m = attMatrix_(cls);
+    if (!m.dates.length) return;
+    const header = ['Nhóm', 'MSSV', 'Họ tên'].concat(m.dates, ['Có mặt', 'Đi muộn', 'Vắng', 'Có phép']);
+    const out = [header];
+    m.roster.slice().sort((a, b) => (a.group - b.group) || String(a.name).localeCompare(String(b.name), 'vi')).forEach(s => {
+      const cnt = { C: 0, M: 0, V: 0, P: 0 };
+      const cells = m.dates.map(d => {
+        let x = sym(m.cell[normId_(s.id) + '|' + d]);
+        if (!x && m.done[d]) x = 'V';
+        if (x) cnt[x[0]]++;
+        return x;
+      });
+      out.push([s.group ? 'N' + s.group : '', s.id, s.name].concat(cells, [cnt.C + cnt.M, cnt.M, cnt.V, cnt.P]));
+    });
+    const title = ('ĐD – ' + cls.name).replace(/[\[\]\*\?\/\\:]/g, ' ').slice(0, 90);
+    let sh = ss.getSheetByName(title);
+    if (!sh) sh = ss.insertSheet(title);
+    sh.clearContents();
+    sh.getRange(1, 1, out.length, header.length).setNumberFormat('@').setValues(out);
+    sh.setFrozenRows(1); sh.setFrozenColumns(3);
+    sh.getRange(1, 1, 1, header.length).setFontWeight('bold');
+  });
+}
+
+/** SV: hôm nay đã được điểm danh ở lớp nào (hỏi vài giây/lần khi đang mở mã) + (full) số buổi theo lớp */
+function attMine_(ctx, b) {
+  if (ctx.role !== 'student') return { ok: false, error: 'Chỉ dành cho sinh viên.' };
+  const me = normId_(ctx.userId), date = today_();
+  const mine = membershipsOf_(ctx.userId).filter(m => m.status === 'active');
+  const today = [];
+  mine.forEach(m => {
+    const r = attLoad_(m.classId, date).recs[me];
+    if (r && r.s) today.push({ classId: m.classId, className: m.name, status: r.s, level: r.l, time: r.t });
+  });
+  const out = { ok: true, date: date, today: today };
+  if (b && b.full) {
+    out.classes = mine.map(m => {
+      const cls = findClass_(c => c.classId === m.classId);
+      const x = attMatrix_(cls);
+      const c = { present: 0, late: 0, absent: 0, excused: 0, sessions: x.dates.length };
+      x.dates.forEach(d => {
+        const r = x.cell[me + '|' + d];
+        if (r) c[r.s] = (c[r.s] || 0) + 1; else if (x.done[d]) c.absent++;
+      });
+      return Object.assign({ classId: m.classId, name: m.name }, c);
+    });
+  }
+  return out;
 }
 
 /* ================= Tiện ích ================= */
