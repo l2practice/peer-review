@@ -692,7 +692,6 @@ body.attfs .att-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1f
       <a href="#setup" data-tab="setup">1. Buổi học</a>
       <a href="#run" data-tab="run">2. Trình chiếu</a>
       <a href="#results" data-tab="results">3. Kết quả</a>
-      <a href="#config" data-tab="config">⚙ Lớp &amp; cài đặt</a>
     </nav>
   </header>
 
@@ -710,7 +709,64 @@ body.attfs .att-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1f
         <span>Jigsaw hoặc hai dãy A – B. Bốc thăm, đồng hồ, chấm chéo và điểm hiện trực tiếp.</span>
       </a>
     </div>
-    <p class="muted small">Lớp và tài khoản sinh viên dùng chung cho cả hai. Tạo lớp, đặt giờ vào lớp và thứ học ở <a href="#config">Lớp &amp; cài đặt</a>.</p>
+    <p class="muted small">Lớp và tài khoản sinh viên dùng chung cho điểm danh và thuyết trình: sửa ở đây là cả hai cùng đổi.</p>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h2>Lớp học của tôi</h2>
+        <button type="button" class="primary" id="btnNewClass">+ Tạo lớp mới</button>
+      </div>
+      <p class="muted small">Gửi <b>mã lớp</b> cho SV để các bạn tự đăng ký và chọn nhóm.</p>
+      <div class="tablebox"><table id="clsTable"></table></div>
+    </div>
+    <div class="panel" id="clsFormPanel" hidden>
+      <h2 id="clsFormTitle">Tạo lớp mới</h2>
+      <div class="row">
+        <div class="field" style="flex:2;min-width:220px"><label for="clsName">Tên lớp</label><input id="clsName" placeholder="Công nghệ trong giảng dạy – SPA K21"></div>
+        <div class="field" style="flex:1;min-width:150px"><label for="clsSemester">Học kỳ</label><input id="clsSemester" placeholder="HK1 2026–2027"></div>
+      </div>
+      <div class="row">
+        <div class="field" style="flex:1;min-width:150px"><label for="clsCode">Mã lớp</label><input id="clsCode" style="text-transform:uppercase" placeholder="VD: CNGD-K21"></div>
+        <button type="button" id="btnGenCode" style="align-self:end">Tạo mã</button>
+        <div class="field"><label for="clsGroups">Số nhóm</label><input id="clsGroups" type="number" min="2" max="8" value="6"></div>
+        <div class="field"><label for="clsMax">Tối đa SV/nhóm (0 = không giới hạn)</label><input id="clsMax" type="number" min="0" max="20" value="6"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="clsStart">Giờ vào lớp (để tính đi muộn)</label><input id="clsStart" type="time" style="width:150px"></div>
+        <div class="field"><span class="flabel">Thứ học</span>
+          <div class="days" id="clsDays">
+            <label><input type="checkbox" value="1">T2</label><label><input type="checkbox" value="2">T3</label><label><input type="checkbox" value="3">T4</label>
+            <label><input type="checkbox" value="4">T5</label><label><input type="checkbox" value="5">T6</label><label><input type="checkbox" value="6">T7</label><label><input type="checkbox" value="0">CN</label>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="clsOpen" checked> Mở đăng ký</label>
+        <label class="check"><input type="checkbox" id="clsArchived"> Lưu trữ (kết thúc lớp)</label>
+      </div>
+      <div class="row"><button class="primary" id="btnSaveClass">Lưu lớp</button><button type="button" id="btnCloseClass">Đóng</button><span class="status" id="clsStatus"></span></div>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h2>Tài khoản sinh viên</h2>
+        <div class="row"><button id="btnLoadAcc">Tải danh sách</button><span class="status" id="accStatus"></span></div>
+      </div>
+      <p class="muted small">SV quên mật khẩu: bấm “Đặt lại mật khẩu”, mật khẩu tạm là MSSV.</p>
+      <div class="tablebox"><table id="accTable"></table></div>
+    </div>
+    <div class="panel">
+      <h2>Giao diện</h2>
+      <div class="row">
+        <div class="field"><label for="languageSelect">Ngôn ngữ</label><select id="languageSelect"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></div>
+        <div class="field"><label for="themeSelect">Sáng / tối</label><select id="themeSelect"><option value="auto">Theo thiết bị</option><option value="light">Sáng</option><option value="dark">Tối</option></select></div>
+      </div>
+    </div>
+    <details class="panel adv-panel">
+      <summary><h2>Kết nối Google Sheet</h2><span class="muted small">chỉ cần khi đổi Apps Script</span></summary>
+      <div class="stack" style="margin-top:12px">
+        <div class="field"><label for="apiUrl">URL Web App (Apps Script, kết thúc bằng /exec)</label><input id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
+        <div class="row"><button class="primary" id="btnSaveCfg">Lưu & kiểm tra kết nối</button><span class="status" id="cfgStatus"></span></div>
+      </div>
+    </details>
   </section>
 
   <!-- Điểm danh: màn chiếu / bảng điều khiển -->
@@ -986,65 +1042,6 @@ body.attfs .att-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1f
   </section>
 
   <!-- Cài đặt -->
-  <section id="tab-config" class="stack" hidden>
-    <div class="panel">
-      <div class="row" style="justify-content:space-between">
-        <h2>Lớp học của tôi</h2>
-        <button type="button" class="primary" id="btnNewClass">+ Tạo lớp mới</button>
-      </div>
-      <p class="muted small">Gửi <b>mã lớp</b> cho SV để các bạn tự đăng ký và chọn nhóm.</p>
-      <div class="tablebox"><table id="clsTable"></table></div>
-    </div>
-    <div class="panel" id="clsFormPanel" hidden>
-      <h2 id="clsFormTitle">Tạo lớp mới</h2>
-      <div class="row">
-        <div class="field" style="flex:2;min-width:220px"><label for="clsName">Tên lớp</label><input id="clsName" placeholder="Công nghệ trong giảng dạy – SPA K21"></div>
-        <div class="field" style="flex:1;min-width:150px"><label for="clsSemester">Học kỳ</label><input id="clsSemester" placeholder="HK1 2026–2027"></div>
-      </div>
-      <div class="row">
-        <div class="field" style="flex:1;min-width:150px"><label for="clsCode">Mã lớp</label><input id="clsCode" style="text-transform:uppercase" placeholder="VD: CNGD-K21"></div>
-        <button type="button" id="btnGenCode" style="align-self:end">Tạo mã</button>
-        <div class="field"><label for="clsGroups">Số nhóm</label><input id="clsGroups" type="number" min="2" max="8" value="6"></div>
-        <div class="field"><label for="clsMax">Tối đa SV/nhóm (0 = không giới hạn)</label><input id="clsMax" type="number" min="0" max="20" value="6"></div>
-      </div>
-      <div class="row">
-        <div class="field"><label for="clsStart">Giờ vào lớp (để tính đi muộn)</label><input id="clsStart" type="time" style="width:150px"></div>
-        <div class="field"><span class="flabel">Thứ học</span>
-          <div class="days" id="clsDays">
-            <label><input type="checkbox" value="1">T2</label><label><input type="checkbox" value="2">T3</label><label><input type="checkbox" value="3">T4</label>
-            <label><input type="checkbox" value="4">T5</label><label><input type="checkbox" value="5">T6</label><label><input type="checkbox" value="6">T7</label><label><input type="checkbox" value="0">CN</label>
-          </div>
-        </div>
-      </div>
-      <div class="row">
-        <label class="check"><input type="checkbox" id="clsOpen" checked> Mở đăng ký</label>
-        <label class="check"><input type="checkbox" id="clsArchived"> Lưu trữ (kết thúc lớp)</label>
-      </div>
-      <div class="row"><button class="primary" id="btnSaveClass">Lưu lớp</button><button type="button" id="btnCloseClass">Đóng</button><span class="status" id="clsStatus"></span></div>
-    </div>
-    <div class="panel">
-      <div class="row" style="justify-content:space-between">
-        <h2>Tài khoản sinh viên</h2>
-        <div class="row"><button id="btnLoadAcc">Tải danh sách</button><span class="status" id="accStatus"></span></div>
-      </div>
-      <p class="muted small">SV quên mật khẩu: bấm “Đặt lại mật khẩu”, mật khẩu tạm là MSSV.</p>
-      <div class="tablebox"><table id="accTable"></table></div>
-    </div>
-    <div class="panel">
-      <h2>Giao diện</h2>
-      <div class="row">
-        <div class="field"><label for="languageSelect">Ngôn ngữ</label><select id="languageSelect"><option value="vi">Tiếng Việt</option><option value="en">English</option></select></div>
-        <div class="field"><label for="themeSelect">Sáng / tối</label><select id="themeSelect"><option value="auto">Theo thiết bị</option><option value="light">Sáng</option><option value="dark">Tối</option></select></div>
-      </div>
-    </div>
-    <details class="panel adv-panel">
-      <summary><h2>Kết nối Google Sheet</h2><span class="muted small">chỉ cần khi đổi Apps Script</span></summary>
-      <div class="stack" style="margin-top:12px">
-        <div class="field"><label for="apiUrl">URL Web App (Apps Script, kết thúc bằng /exec)</label><input id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
-        <div class="row"><button class="primary" id="btnSaveCfg">Lưu & kiểm tra kết nối</button><span class="status" id="cfgStatus"></span></div>
-      </div>
-    </details>
-  </section>
 </div>
 
 <!-- ===================== TRANG SINH VIÊN ===================== -->
@@ -1542,7 +1539,7 @@ function renderMode() {
     ? `Mỗi lượt: một bạn của mỗi nhóm sang dãy bên kia. Gợi ý ${h} lượt: mỗi bàn được nghe mỗi nhóm bên kia đúng một lần.`
     : `Gợi ý ${G - 1} lượt (= số nhóm − 1): bàn nào cũng nghe đủ các chủ đề còn lại. Ai có số thứ tự lớn hơn số lượt thì ở lại làm chốt.`);
 }
-const modeError = G => isAB() && (G < 2 || G % 2) ? `Hai dãy A – B cần số nhóm chẵn (hiện có ${G} nhóm). Sửa số nhóm của lớp ở “Lớp & cài đặt” hoặc chọn kiểu Jigsaw.` : null;
+const modeError = G => isAB() && (G < 2 || G % 2) ? `Hai dãy A – B cần số nhóm chẵn (hiện có ${G} nhóm). Sửa số nhóm của lớp ở Trang chủ hoặc chọn kiểu Jigsaw.` : null;
 
 /** Gán chủ đề theo kiểu buổi (jigsaw: theo thứ tự/bốc thăm; A–B: dãy A chủ đề 1, dãy B chủ đề 2) */
 function applyTopics() {
@@ -1684,7 +1681,7 @@ async function drawSession() {
   const st = $("#setupStatus"), btn = $("#btnDraw");
   const crit = parseCriteria(S.criteriaText);
   if (crit.error) return setStatus(st, "Rubric chưa hợp lệ: " + crit.error, "err");
-  if (!CLS.current) return setStatus(st, "Chưa chọn lớp (góc trên). Tạo lớp ở tab “Lớp & cài đặt”.", "err");
+  if (!CLS.current) return setStatus(st, "Chưa chọn lớp (góc trên). Tạo lớp ở Trang chủ.", "err");
   if (!S.sessionName.trim()) { S.sessionName = "Buổi " + new Date().toLocaleDateString("vi-VN"); $("#sessionName").value = S.sessionName; }
   if (isAB() && (!S.topicA.trim() || !S.topicB.trim())) return setStatus(st, "Nhập đủ 2 chủ đề cho dãy A và dãy B.", "err");
   if (!isAB() && !parseTopics(S.topicsText).length) return setStatus(st, "Nhập chủ đề cho các nhóm (mỗi dòng một chủ đề).", "err");
@@ -2399,13 +2396,14 @@ async function saveCfg() {
 }
 
 /* ---------- Điều hướng ---------- */
-const TABS = ["home", "att", "scan", "setup", "run", "results", "config"];
+const TABS = ["home", "att", "scan", "setup", "run", "results"];
 const PRES_TABS = ["setup", "run", "results"];
 let curTab = "";
 function route() {
   const sess = AUTH.get();
   let h = location.hash.replace("#", "");
   if (h === "plan") h = "setup";                       // liên kết cũ
+  if (h === "config") h = "home";                      // Lớp & cài đặt nay nằm ở trang chủ
   $("#login").hidden = !!sess; $("#appWrap").hidden = !sess;
   if (!sess) { stopAttQr(); leaveScan(); leaveAtt(); $("#teacher").hidden = true; $("#student").hidden = true; initLogin(); applyTranslations(); return; }
   if (sess.role === "student") { $("#teacher").hidden = true; $("#student").hidden = false; studentRoute(h); applyTranslations(); return; }
@@ -2416,7 +2414,7 @@ function route() {
   if (curTab === "att" && tab !== "att") leaveAtt();
   curTab = tab;
   TABS.forEach(t => { $("#tab-" + t).hidden = t !== tab; });
-  $("nav.tabs").hidden = !PRES_TABS.includes(tab) && tab !== "config";
+  $("nav.tabs").hidden = !PRES_TABS.includes(tab);
   $("#sessionLine").hidden = !PRES_TABS.includes(tab);
   $("#homeLink").hidden = tab === "home";
   document.querySelectorAll("nav.tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
@@ -2621,7 +2619,7 @@ async function loadClasses(selectId) {
     renderClassTable();
     const want = selectId || store.get("classId", "");
     const pick = CLS.list.find(c => c.classId === want) || active[0] || CLS.list[0];
-    if (pick) selectClass(pick.classId, true); else { CLS.current = null; editClass(null); location.hash = "#config"; }
+    if (pick) selectClass(pick.classId, true); else { CLS.current = null; editClass(null); location.hash = "#home"; }
   } catch (e) { toast(e.message || "Không tải được danh sách lớp.", "err"); }
 }
 function selectClass(classId, quiet) {
@@ -2984,7 +2982,7 @@ function renderAttMode() {
   document.querySelectorAll("[data-attmode]").forEach(b => b.classList.toggle("on", b.dataset.attmode === ATT.mode));
   const st = CLS.current && CLS.current.start;
   setText($("#attModeNote"), ATT.mode === "late"
-    ? (st ? `Vào lớp ${st}: quét sau giờ này ghi đi muộn (≤10′, ≤20′, >20′).` : "Lớp chưa có giờ vào lớp nên chưa tính được đi muộn. Đặt giờ ở “Lớp & cài đặt”.")
+    ? (st ? `Vào lớp ${st}: quét sau giờ này ghi đi muộn (≤10′, ≤20′, >20′).` : "Lớp chưa có giờ vào lớp nên chưa tính được đi muộn. Đặt giờ ở Trang chủ → Lớp học của tôi.")
     : "Quét đến đâu ghi có mặt đến đó, không tính đi muộn.");
   setText($("#scanMode"), ATT.mode === "late" ? "Đầu giờ · tính đi muộn" : "Điểm danh · chỉ ghi có mặt");
 }
@@ -3053,7 +3051,7 @@ function renderAttDay(before = {}, first = false) {
   }
   // Lưới cả lớp (chưa quét lên trước khi đang quét → dễ thấy ai còn thiếu)
   const grid = $("#attGrid"); grid.replaceChildren();
-  if (!n) { grid.append(el("p", { class: "muted" }, "Lớp chưa có SV đăng ký. Gửi mã lớp cho SV ở “Lớp & cài đặt”.")); }
+  if (!n) { grid.append(el("p", { class: "muted" }, "Lớp chưa có SV đăng ký. Gửi mã lớp cho SV (Trang chủ → Lớp học của tôi).")); }
   ATT.roster.slice().sort((a, b) => String(a.name).split(" ").pop().localeCompare(String(b.name).split(" ").pop(), "vi") || String(a.name).localeCompare(String(b.name), "vi"))
     .forEach(s => {
       const k = s.id.toLowerCase(), r = ATT.recs[k];
