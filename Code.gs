@@ -18,6 +18,7 @@
  *   - Mã QR của SV đổi mỗi 20 giây: "AT1|MSSV|cửa sổ|chữ ký", chữ ký = HMAC(khoá riêng của SV, cửa sổ).
  *     Khoá riêng = HMAC(ATT_SECRET, MSSV) chỉ gửi cho chính SV đã đăng nhập → ảnh chụp màn hình hết hạn sau ~40 giây.
  *   - Tab "ĐD – <tên lớp>": bảng điểm danh cả học kỳ, tự cập nhật khi GV bấm Xong (và từ menu).
+ *   - v5.1: điện thoại GV (quét) báo lớp + kiểu điểm danh qua "att.live"; máy tính (màn chiếu) đọc lại trong "att.day" và tự chuyển theo.
  *
  * CÀI ĐẶT / CẬP NHẬT:
  * 1. Mở Google Sheet → Tiện ích mở rộng → Apps Script → dán đè toàn bộ file này → Lưu.
@@ -108,7 +109,7 @@ function doPost(e) {
   catch (err) { return json_({ ok: false, error: 'Dữ liệu gửi lên không hợp lệ.' }); }
 
   const PUBLIC = { ping: 1, classInfo: 1, 'auth.studentLogin': 1, 'auth.studentSignup': 1, 'auth.teacherLogin': 1 };
-  const TEACHER = { 'att.scan': 1, 'att.mark': 1, 'att.day': 1, 'att.finish': 1, 'att.history': 1, setState: 1, setRound: 1, openScoring: 1, teacherScore: 1, scores: 1, accounts: 1, resetStudent: 1,
+  const TEACHER = { 'att.live': 1, 'att.scan': 1, 'att.mark': 1, 'att.day': 1, 'att.finish': 1, 'att.history': 1, setState: 1, setRound: 1, openScoring: 1, teacherScore: 1, scores: 1, accounts: 1, resetStudent: 1,
                     listClasses: 1, saveClass: 1, classSessions: 1, classHistory: 1, removeMember: 1 };
   const WRITES = { 'att.scan': 1, 'att.mark': 1, 'att.finish': 1, 'auth.studentSignup': 1, 'auth.changePassword': 1, setState: 1, setRound: 1, openScoring: 1,
                    teacherScore: 1, submitScore: 1, resetStudent: 1, saveClass: 1, removeMember: 1 };
@@ -136,9 +137,10 @@ function doPost(e) {
       case 'live':                return json_(live_(ctx, b));
       case 'att.key':             return json_(attKey_(ctx));
       case 'att.mine':            return json_(attMine_(ctx, b));
-      case 'att.scan':            return json_(attScan_(b));
+      case 'att.scan':            return json_(attScan_(b, ctx));
+      case 'att.live':            return json_(attSetLive_(ctx, b.classId, b.mode));
       case 'att.mark':            return json_(attMark_(b));
-      case 'att.day':             return json_(attDay_(b.classId, b.date));
+      case 'att.day':             return json_(attDay_(b.classId, b.date, ctx));
       case 'att.finish':          return json_(attFinish_(b));
       case 'att.history':         return json_(attHistory_(b.classId));
       // ---- GV ----
@@ -859,7 +861,20 @@ function lateLevel_(cls) {
 }
 
 /** GV quét mã của SV. mode: "late" (đầu giờ – tính đi muộn theo giờ vào lớp) | "roll" (điểm danh – chỉ ghi có mặt) */
-function attScan_(b) {
+/* ---- Hai máy của cùng một GV: điện thoại (quét) báo lớp + kiểu đang quét; máy tính (màn chiếu) đi theo ---- */
+const liveKeyGv_ = ctx => 'attlive_' + normId_(ctx.userId);
+function attSetLive_(ctx, classId, mode) {
+  if (!classId) return { ok: false, error: 'Chưa chọn lớp.' };
+  const live = { classId: String(classId), mode: mode === 'late' ? 'late' : 'roll', at: Date.now() };
+  CacheService.getScriptCache().put(liveKeyGv_(ctx), JSON.stringify(live), 21600);
+  return { ok: true, live: live };
+}
+function attGetLive_(ctx) {
+  const hit = CacheService.getScriptCache().get(liveKeyGv_(ctx));
+  try { return hit ? JSON.parse(hit) : null; } catch (e) { return null; }
+}
+
+function attScan_(b, ctx) {
   const cls = findClass_(c => c.classId === String(b.classId || ''));
   if (!cls) return { ok: false, error: 'Chưa chọn lớp.' };
   const parts = String(b.code || '').trim().split('|');
@@ -875,6 +890,8 @@ function attScan_(b) {
   const old = d.recs[normId_(id)];
   if (old && (old.s === 'present' || old.s === 'late'))
     return { ok: true, already: true, studentId: stu.id, name: stu.name, status: old.s, level: old.l, time: old.t };
+  const live = attGetLive_(ctx);
+  if (!live || live.classId !== cls.classId || live.mode !== (b.mode === 'late' ? 'late' : 'roll')) attSetLive_(ctx, cls.classId, b.mode);
   const level = b.mode === 'late' ? lateLevel_(cls) : '';
   const rec = attWrite_(cls, date, stu, level ? 'late' : 'present', level, 'qr');
   return { ok: true, already: false, studentId: stu.id, name: stu.name, status: rec.s, level: rec.l, time: rec.t };
@@ -894,14 +911,15 @@ function attMark_(b) {
 }
 
 /** GV: danh sách lớp + trạng thái từng SV trong ngày (màn chiếu hỏi mỗi 2–3 giây → đọc từ cache) */
-function attDay_(classId, dateIn) {
+function attDay_(classId, dateIn, ctx) {
   const cls = findClass_(c => c.classId === String(classId || ''));
   if (!cls) return { ok: false, error: 'Chưa chọn lớp.' };
   const date = validDate_(dateIn);
   const d = attLoad_(cls.classId, date);
   const recs = {};
   Object.keys(d.recs).forEach(k => { const r = d.recs[k]; if (r.s) recs[k] = { s: r.s, l: r.l, t: r.t, m: r.m, u: r.u }; });
-  return { ok: true, date: date, today: today_(), now: nowTime_(), done: d.done, start: cls.start, roster: rosterOf_(cls.classId), recs: recs };
+  return { ok: true, date: date, today: today_(), now: nowTime_(), done: d.done, start: cls.start, roster: rosterOf_(cls.classId), recs: recs,
+           live: ctx ? attGetLive_(ctx) : null };
 }
 
 /** GV bấm Xong: ai chưa có mặt tính là vắng (không ghi dòng, chỉ đánh dấu buổi) + cập nhật tab tổng hợp */

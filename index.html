@@ -642,6 +642,15 @@ body.on-home #teacher > header.top { display: none; }
   .hm-body { padding: 20px; } .hm-settings > summary { padding: 16px 18px; gap: 12px; } .hm-settings .hm-sub { display: none; }
   .hm-brand { font-size: 1rem; gap: 10px; white-space: nowrap; } .hm-logo { width: 36px; height: 30px; } .hm-logout { font-size: .95rem; gap: 6px; } .hm-btn { gap: 18px; padding: 12px 22px; }
 }
+
+/* ---------- v5.2: màn chiếu (máy tính) / màn quét (điện thoại) ---------- */
+.att-mode-chip { font-weight: 700; font-size: .88rem; padding: 6px 14px; border-radius: 999px; background: var(--surface-2); }
+.att-mode-chip.late { background: color-mix(in srgb, var(--flame) 30%, var(--surface)); }
+.att-mode-chip.roll { background: color-mix(in srgb, var(--ok) 20%, var(--surface)); }
+.att-phone-hint { margin: 0; }
+body.attfs .att-phone-hint, body.attfs #attStatus:empty { display: none; }
+.scan-modes button { min-height: 44px; font-size: .92rem; }
+#tab-scan #attModeNote { margin: -4px 0 0; }
 </style>
 </head>
 <body>
@@ -746,7 +755,7 @@ body.on-home #teacher > header.top { display: none; }
         <div class="hm-body">
           <h2>Điểm danh</h2>
           <p>Quét mã QR và theo dõi giờ vào lớp.</p>
-          <a class="hm-btn" href="#att">Mở điểm danh <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="hm-btn" href="#att" id="homeAttBtn">Mở điểm danh <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </article>
       <article class="hm-card pres">
@@ -829,24 +838,17 @@ body.on-home #teacher > header.top { display: none; }
     </details>
   </section>
 
-  <!-- Điểm danh: màn chiếu / bảng điều khiển -->
+  <!-- Điểm danh – máy tính: MÀN CHIẾU (chỉ để cả lớp thấy ai đã được quét). Quét bằng điện thoại GV. -->
   <section id="tab-att" class="stack" hidden>
     <div class="panel att-bar">
       <div class="row" style="justify-content:space-between">
         <div><h2 id="attTitle">Điểm danh</h2><p class="muted small" id="attSub"></p></div>
         <div class="row">
-          <label class="sr-only" for="attDate">Ngày</label><input type="date" id="attDate" class="att-date">
-          <a class="btn primary" href="#scan" id="btnAttScan">📷 Quét mã</a>
+          <span class="att-mode-chip" id="attModeChip"></span>
           <button type="button" id="btnAttFs">Toàn màn hình</button>
         </div>
       </div>
-      <div class="row att-modes">
-        <div class="seg" role="group" aria-label="Kiểu điểm danh" style="min-width:320px">
-          <button type="button" data-attmode="late">Đầu giờ · tính đi muộn</button>
-          <button type="button" data-attmode="roll">Điểm danh · chỉ ghi có mặt</button>
-        </div>
-        <span class="muted small" id="attModeNote"></span>
-      </div>
+      <p class="muted small att-phone-hint" id="attPhoneHint">📱 Quét bằng điện thoại: đăng nhập cùng tài khoản giảng viên → <b>Mở điểm danh</b>. Màn chiếu này tự theo lớp và kiểu điểm danh trên điện thoại.</p>
       <p class="status" id="attStatus"></p>
     </div>
 
@@ -862,22 +864,26 @@ body.on-home #teacher > header.top { display: none; }
         <span class="att-break" id="attBreak"></span>
       </div>
       <div class="att-bar-track" aria-hidden="true"><i class="p" id="attBarP"></i><i class="l" id="attBarL"></i></div>
-      <div class="row">
-        <button type="button" id="btnAttDone">Xong – ai chưa quét tính vắng</button>
-        <button type="button" id="btnAttCsv">Xuất CSV buổi này</button>
-        <span class="muted small" id="attDoneNote"></span>
-      </div>
+      <p class="muted small" id="attDoneNote"></p>
     </div>
 
     <div class="att-legend muted small" aria-hidden="true">
       <span><i class="lg present"></i>Có mặt</span><span><i class="lg late"></i>Đi muộn</span><span><i class="lg wait"></i>Chưa quét</span>
-      <span><i class="lg absent"></i>Vắng</span><span><i class="lg excused"></i>Có phép</span><span>Bấm vào tên để sửa tay</span>
+      <span><i class="lg absent"></i>Vắng</span><span><i class="lg excused"></i>Có phép</span>
     </div>
     <div class="att-grid" id="attGrid"></div>
 
     <details class="panel adv-panel" id="attSemPanel">
-      <summary><h2>Tổng hợp điểm danh học kỳ</h2><span class="muted small">cũng có ở tab “ĐD – tên lớp” trong Google Sheet</span></summary>
+      <summary><h2>Công cụ giảng viên</h2><span class="muted small">sửa tay, chốt buổi, xem ngày khác, xuất CSV, tổng hợp học kỳ</span></summary>
       <div class="stack" style="margin-top:12px">
+        <p class="muted small">Bấm vào tên trong lưới để sửa tay (có mặt, muộn, vắng, có phép).</p>
+        <div class="row">
+          <label class="sr-only" for="attDate">Ngày</label><input type="date" id="attDate" class="att-date">
+          <button type="button" id="btnAttDone">Xong – ai chưa quét tính vắng</button>
+          <button type="button" id="btnAttCsv">Xuất CSV buổi này</button>
+        </div>
+        <h3>Tổng hợp học kỳ</h3>
+        <p class="muted small">Cũng có ở tab “ĐD – tên lớp” trong Google Sheet.</p>
         <div class="row"><button type="button" id="btnAttSemLoad">Tải lại</button><button type="button" id="btnAttSemCsv">Xuất CSV học kỳ</button><span class="status" id="attSemStatus"></span></div>
         <div class="tablebox"><table id="attSemTable"></table></div>
       </div>
@@ -887,9 +893,13 @@ body.on-home #teacher > header.top { display: none; }
   <!-- Điểm danh: quét bằng camera điện thoại -->
   <section id="tab-scan" class="stack" hidden>
     <div class="row" style="justify-content:space-between">
-      <a class="btn" href="#att">← Xong</a>
       <div style="text-align:right"><b id="scanClass"></b><br><span class="muted small" id="scanMode"></span></div>
     </div>
+    <div class="seg scan-modes" role="group" aria-label="Kiểu điểm danh">
+      <button type="button" data-attmode="late">Đầu giờ · tính muộn</button>
+      <button type="button" data-attmode="roll">Điểm danh · có mặt</button>
+    </div>
+    <p class="muted small" id="attModeNote"></p>
     <div class="reader-wrap">
       <div id="reader"></div>
       <div class="scan-ov" id="scanOv" aria-live="polite">
@@ -905,6 +915,10 @@ body.on-home #teacher > header.top { display: none; }
     </div>
     <h3>Vừa quét</h3>
     <ul class="scanlog" id="scanLog"></ul>
+    <div class="panel">
+      <button type="button" id="btnScanDone">Xong – chốt buổi (ai chưa quét tính vắng)</button>
+      <p class="muted small" style="margin:0">Màn chiếu trên máy tính tự cập nhật theo điện thoại này. <a href="#att">Mở màn chiếu trên máy này</a></p>
+    </div>
   </section>
 
   <!-- 1. Buổi học: chọn kiểu → bấm một nút → xem phân công -->
@@ -2469,7 +2483,8 @@ function route() {
   if (sess.role === "student") { $("#teacher").hidden = true; $("#student").hidden = false; studentRoute(h); applyTranslations(); return; }
   if (!teacherReady) initTeacher();
   $("#teacher").hidden = false; $("#student").hidden = true;
-  const tab = TABS.includes(h) ? h : "home";
+  let tab = TABS.includes(h) ? h : "home";
+  $("#homeAttBtn").setAttribute("href", IS_PHONE() ? "#scan" : "#att");
   if (curTab === "scan" && tab !== "scan") leaveScan();
   if (curTab === "att" && tab !== "att") leaveAtt();
   curTab = tab;
@@ -2701,6 +2716,7 @@ function selectClass(classId, quiet) {
   renderClassTable();
   ATT.date = ""; ATT.roster = []; ATT.recs = {}; ATT.hist = null; ATT.modeManual = false; ATT.lastU = 0;
   if (curTab === "att") enterAtt();
+  if (curTab === "scan") { ATT.log = []; enterScan(); }
   if (!quiet) toast(`Đang làm việc với lớp ${c.name}.`, "ok");
   applyTranslations();
 }
@@ -3022,7 +3038,9 @@ function renderStudent({ carry = null } = {}) {
 /* ======================= ĐIỂM DANH (GIẢNG VIÊN) ======================= */
 /* Dùng chung lớp + SV đã đăng ký. Màn chiếu hỏi "att.day" 2,5 giây/lần (backend đọc từ cache);
    điện thoại GV quét mã đổi 20 giây của SV → "att.scan" (backend kiểm chữ ký). */
-const ATT = { date: "", today: "", roster: [], recs: {}, done: false, start: "", mode: "", modeManual: false,
+/* Vai trò theo thiết bị: điện thoại (màn hình cảm ứng nhỏ) = máy quét; máy tính/máy chiếu = màn chiếu */
+const IS_PHONE = () => matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820;
+const ATT = { liveSeen: 0, date: "", today: "", roster: [], recs: {}, done: false, start: "", mode: "", modeManual: false,
               timer: null, busy: false, lastU: 0, scanner: null, scanning: false, recent: new Map(), log: [], pending: 0, hist: null };
 const ATT_LABEL = { present: "Có mặt", late: "Đi muộn", absent: "Vắng", excused: "Có phép" };
 const LATE_LABEL = { late10: "Muộn ≤10′", late20: "Muộn ≤20′", "late>20": "Muộn >20′" };
@@ -3050,6 +3068,27 @@ function renderAttMode() {
     ? (st ? `Vào lớp ${st}: quét sau giờ này ghi đi muộn (≤10′, ≤20′, >20′).` : "Lớp chưa có giờ vào lớp nên chưa tính được đi muộn. Đặt giờ ở Trang chủ → Lớp học của tôi.")
     : "Quét đến đâu ghi có mặt đến đó, không tính đi muộn.");
   setText($("#scanMode"), ATT.mode === "late" ? "Đầu giờ · tính đi muộn" : "Điểm danh · chỉ ghi có mặt");
+  const chip = $("#attModeChip"); chip.className = "att-mode-chip " + ATT.mode;
+  setText(chip, ATT.mode === "late" ? "Đầu giờ · tính đi muộn" : "Điểm danh · chỉ ghi có mặt");
+}
+/** Điện thoại báo cho màn chiếu: đang quét lớp nào, kiểu nào */
+function announceLive() {
+  if (!CLS.current || !apiUrl()) return;
+  api("att.live", { classId: CLS.current.classId, mode: ATT.mode }).catch(() => {});
+}
+/** Màn chiếu đi theo điện thoại: đổi lớp / kiểu khi điện thoại đổi (chỉ khi có thay đổi mới, trong 3 giờ gần đây) */
+function followLive(live) {
+  if (!live || curTab !== "att" || !live.at || live.at <= ATT.liveSeen || Date.now() - live.at > 3 * 3600e3) return false;
+  ATT.liveSeen = live.at;
+  if (live.mode && live.mode !== ATT.mode) { ATT.mode = live.mode; ATT.modeManual = true; renderAttMode(); }
+  if (CLS.current && live.classId !== CLS.current.classId && CLS.list.some(c => c.classId === live.classId)) {
+    const keep = ATT.liveSeen, mode = ATT.mode;
+    selectClass(live.classId, true);
+    ATT.liveSeen = keep; ATT.mode = mode; ATT.modeManual = true; renderAttMode();
+    toast(`Màn chiếu đang theo điện thoại: lớp ${CLS.current.name}.`, "ok");
+    return true;
+  }
+  return false;
 }
 
 function attHeaderText() {
@@ -3077,6 +3116,7 @@ async function loadAttDay(first) {
   try {
     const r = await api("att.day", { classId: CLS.current.classId, date: ATT.date });
     if (!r.ok) { if (first) setStatus($("#attStatus"), r.error === "unknown_action" ? "Apps Script chưa lên bản v5 (có điểm danh): dán Code.gs mới → Deploy → New version." : errText(r.error), "err"); return; }
+    if (followLive(r.live)) return;
     ATT.today = r.today; ATT.roster = r.roster; ATT.done = r.done; ATT.start = r.start;
     if (!ATT.date) { ATT.date = r.date; $("#attDate").value = r.date; }
     const before = ATT.recs; ATT.recs = r.recs;
@@ -3096,9 +3136,9 @@ function renderAttDay(before = {}, first = false) {
   $("#attBarP").style.width = (n ? 100 * c.present / n : 0) + "%";
   $("#attBarL").style.width = (n ? 100 * c.late / n : 0) + "%";
   setText($("#btnAttDone"), ATT.done ? "Mở lại buổi (bỏ đánh vắng)" : "Xong – ai chưa quét tính vắng");
-  setText($("#attDoneNote"), ATT.done ? "Đã chốt buổi: ai chưa quét tính vắng. Quét thêm vẫn được." : "");
+  setText($("#attDoneNote"), ATT.done ? "Đã chốt buổi: ai chưa quét tính vắng." : "");
+  setText($("#btnScanDone"), ATT.done ? "Mở lại buổi (bỏ đánh vắng)" : "Xong – chốt buổi (ai chưa quét tính vắng)");
   const isToday = ATT.date === ATT.today;
-  $("#btnAttScan").hidden = !isToday;
   setText($("#attTitle"), isToday ? "Điểm danh hôm nay" : "Điểm danh ngày " + new Date(ATT.date + "T00:00").toLocaleDateString("vi-VN"));
   // Người vừa quét gần nhất
   let last = null;
@@ -3162,6 +3202,7 @@ async function toggleAttDone() {
     const r = await api("att.finish", { classId: CLS.current.classId, date: ATT.date, finished: want });
     if (!r.ok) throw new Error(errText(r.error));
     ATT.done = r.done; renderAttDay(ATT.recs);
+    if (curTab === "scan") announceLive();
     toast(want ? "Đã chốt buổi và cập nhật tab tổng hợp trong Google Sheet." : "Đã mở lại buổi.", "ok");
   } catch (e) { toast(e.message, "err"); }
 }
@@ -3242,7 +3283,7 @@ function renderScanLog() {
 async function enterScan() {
   if (!CLS.current) { location.hash = "#home"; return; }
   if (!ATT.roster.length || !ATT.today || ATT.date !== ATT.today) { ATT.date = ""; await loadAttDay(true); }
-  renderAttMode(); renderScanLog();
+  renderAttMode(); renderScanLog(); announceLive();
   $("#scanCount").textContent = `${attCounts().present + attCounts().late} / ${ATT.roster.length} đã điểm danh`;
   setText($("#scanClass"), CLS.current.name);
   const msg = $("#camMsg");
@@ -3316,7 +3357,8 @@ function manualScan() {
 }
 
 function initAttendance() {
-  document.querySelectorAll("[data-attmode]").forEach(b => b.onclick = () => { ATT.mode = b.dataset.attmode; ATT.modeManual = true; renderAttMode(); });
+  document.querySelectorAll("[data-attmode]").forEach(b => b.onclick = () => { ATT.mode = b.dataset.attmode; ATT.modeManual = true; renderAttMode(); announceLive(); });
+  $("#btnScanDone").onclick = toggleAttDone;
   $("#attDate").onchange = e => { ATT.date = e.target.value || ATT.today; ATT.lastU = 0; loadAttDay(true); };
   $("#btnAttDone").onclick = toggleAttDone;
   $("#btnAttCsv").onclick = attDayCsv;
