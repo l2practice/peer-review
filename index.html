@@ -940,10 +940,47 @@ Object.assign(EN, {
   "Đã mở lượt ":"Opened Round "," cho SV chấm.":" for student ratings.","Chưa đồng bộ phân công: vào tab Phân công → Đồng bộ.":"Assignments are not synced. Open Plan → Sync.","Chưa có phân công. Vào tab Thiết lập và bấm “Xáo nhóm ngẫu nhiên”.":"No assignments yet. Open Setup and click “Shuffle students into groups”.",
   "Chưa có nhóm. Bấm “Xáo nhóm ngẫu nhiên” trước.":"No groups yet. Click “Shuffle students into groups” first.","Chưa có nhóm. Bấm ":"No groups yet. Click "," trước.":" first.","Lượt ":"Round ","đi lượt ":"go in round ","chốt":"home presenter"," SV":" students","mã buổi: ":"session code: ","Đã đồng bộ lúc ":"Synced at ","Chưa có nhóm nào.":"No groups yet."
 });
+/* Chuỗi giao diện v4/v4.1 (thêm sau, đặt cả câu để không dịch ghép từng chữ) */
+Object.assign(EN, {
+  "1. Buổi học":"1. Session","2. Trình chiếu":"2. Present","3. Kết quả":"3. Results","⚙ Lớp & cài đặt":"⚙ Classes & settings","Lớp & cài đặt":"Classes & settings",
+  "Chưa có buổi nào. Vào “Buổi học” để bốc thăm.":"No session yet. Open “Session” to draw.","Chưa tạo buổi":"No session yet","Kiểu thuyết trình":"Presentation format",
+  "Hai dãy A – B":"Two rows A – B","Dãy A":"Row A","Dãy B":"Row B","dãy A":"row A","dãy B":"row B","Từ ":"From ","Bàn":"Table","Buổi ":"Session ",
+  "Hỏi đáp & chấm (phút)":"Q&A & rating (min)","Trình bày (phút)":"Presenting (min)","Số lượt":"Rounds","Tên buổi":"Session name",
+  "Gợi ý ":"Suggested: "," lượt (= số nhóm − 1): bàn nào cũng nghe đủ các chủ đề còn lại. Ai có số thứ tự lớn hơn số lượt thì ở lại làm chốt.":" rounds (= groups − 1): every table hears all other topics. Members numbered above the round count stay as home presenters.",
+  "Mỗi lượt: một bạn của mỗi nhóm sang dãy bên kia. Gợi ý ":"Each round, one member of every group crosses to the other row. Suggested: "," lượt: mỗi bàn được nghe mỗi nhóm bên kia đúng một lần.":" rounds: every table hears each group from the other row exactly once.",
+  "Chủ đề — mỗi dòng một chủ đề (dòng 1 → N1, dòng 2 → N2…)":"Topics — one per line (line 1 → N1, line 2 → N2…)","Bốc thăm chủ đề cho các nhóm":"Draw topics for groups",
+  "Chủ đề 1 – dãy A trình bày":"Topic 1 – presented by row A","Chủ đề 2 – dãy B trình bày":"Topic 2 – presented by row B","Rubric chấm":"Rating rubric",
+  "Mỗi tiêu chí 4 mức: 100% · 75% · 50% · 25%.":"Each criterion has 4 levels: 100% · 75% · 50% · 25%.",
+  "Bốc thăm & tạo buổi":"Draw & create session","Lấy danh sách SV đã đăng ký, chia lượt và tự lưu lên Google Sheet.":"Uses the registered student list, builds the rounds and saves to Google Sheet.",
+  "Tuỳ chọn nâng cao":"Advanced options","Dùng danh sách dán tay (không lấy danh sách đăng ký)":"Use a pasted list (instead of registered students)",
+  "Bỏ trống cột Nhóm thì ứng dụng chia nhóm ngẫu nhiên thành":"Leave Group empty to split students randomly into","mỗi dòng một SV":"one student per line",
+  "Bốc thăm lại":"Draw again","Sang trình chiếu →":"Go to Present →","Ai đi đâu ở từng lượt":"Who goes where each round","Xem chi tiết: thành viên từng nhóm · mỗi bàn nghe gì":"Details: group members · what each table hears",
+  "Đã bốc thăm: ":"Drawn: ","Đã lưu lên Google Sheet.":"Saved to Google Sheet.","Đã lưu lên Google Sheet":"Saved to Google Sheet",
+  "Lượt k: người số k của mỗi nhóm dãy A sang một bàn dãy B (đã bốc thăm) trình bày “":"Round k: member k of each row-A group goes to a (drawn) row-B table to present “","”; cùng lúc người số k của mỗi nhóm dãy B sang dãy A trình bày “":"”; at the same time member k of each row-B group goes to row A to present “","”. Bàn nghe xong mới chấm.":"”. Tables rate after listening.",
+  "Lượt k: người số k của mỗi nhóm sang bàn bên phải k bàn, trình bày chủ đề của nhóm mình. Bàn nghe xong mới chấm.":"Round k: member k of each group moves k tables to the right and presents their group's topic. Tables rate after listening.",
+  "Chưa có phân công. Vào “Buổi học” → Bốc thăm & tạo buổi.":"No assignments yet. Open “Session” → Draw & create session.","Buổi chưa lưu lên Google Sheet. Vào “Buổi học” → Bốc thăm & tạo buổi.":"Session not saved to Google Sheet. Open “Session” → Draw & create session.",
+  "Kết quả trực tiếp":"Live results","Quét để vào trang chấm":"Scan to open the rating page","Đăng nhập sẵn. Phiếu chấm tự mở khi bạn trình bày xong.":"Stay signed in. The rating form opens when the presentation ends.",
+  "Chọn buổi":"Choose session","Chọn":"Select","Sửa":"Edit","Trạng thái":"Status","Đang dạy":"Teaching","Đang mở":"Open","đang chọn":"selected",
+  "Bớt 1 phút ở giai đoạn đang chạy":"Remove 1 minute from the current phase","Thêm 1 phút ở giai đoạn đang chạy":"Add 1 minute to the current phase","Lượt trước":"Previous round",
+  "Người trình bày đã nói xong: mở phiếu chấm ngay":"Presenter has finished: open rating now","Toàn màn hình":"Full screen","Tải lại điểm":"Reload scores",
+  " lượt đã chấm · ":" ratings sent · "," điểm nhận được":" scores received"," nhóm":" groups",
+  "Công nghệ trong giảng dạy – SPA K21":"Technology in Teaching – SPA K21","Công cụ AI cho Speaking":"AI tools for Speaking","VD: ":"e.g. "," cho ":" for ",
+  "Lưu điểm GV":"Save teacher score","Phân công":"Assignments","Hiểu biết công cụ":"Tool knowledge","Demo trên bài học thật":"Demo on a real lesson","Nhận định phản biện":"Critical evaluation","Trình bày & thời gian":"Delivery & timing"
+});
 let LANG = storeLanguage();
 const TEXT_SOURCE = new WeakMap();
 function storeLanguage() { try { return localStorage.getItem("jigsaw_language") || "vi"; } catch { return "vi"; } }
-function tr(value) { let s = String(value); if (LANG !== "en") return s; for (const [vi,en] of Object.entries(EN).sort((a,b) => b[0].length-a[0].length)) s = s.split(vi).join(en); return s; }
+/* Dịch một lượt bằng một regex: khóa bắt đầu/kết thúc bằng chữ chỉ khớp cả từ,
+   nên khóa ngắn như " đ" (điểm) không còn cắn vào "cài đặt" → "cài ptsặt". */
+let TR_RE = null;
+function trRegex() {
+  if (TR_RE) return TR_RE;
+  const esc = k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), letter = /[\p{L}\p{M}]/u;
+  const parts = Object.keys(EN).sort((a,b) => b.length-a.length).map(k =>
+    (letter.test(k[0]) ? "(?<![\\p{L}\\p{M}])" : "") + esc(k) + (letter.test(k.slice(-1)) ? "(?![\\p{L}\\p{M}])" : ""));
+  return TR_RE = new RegExp(parts.join("|"), "gu");
+}
+function tr(value) { const s = String(value); return LANG === "en" ? s.replace(trRegex(), m => EN[m] ?? m) : s; }
 function setText(node, value) { const s = String(value); node.dataset.sourceText = s; node.textContent = tr(s); }
 function applyTranslations(root = document.body) {
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -952,7 +989,7 @@ function applyTranslations(root = document.body) {
     if (!TEXT_SOURCE.has(n)) TEXT_SOURCE.set(n, n.nodeValue);
     n.nodeValue = tr(TEXT_SOURCE.get(n));
   }
-  root.querySelectorAll("[placeholder],[aria-label],title").forEach(node => {
+  root.querySelectorAll("[placeholder],[aria-label],[title]").forEach(node => {
     for (const attr of ["placeholder","aria-label","title"]) if (node.hasAttribute(attr)) {
       const key = `data-source-${attr}`;
       if (!node.hasAttribute(key)) node.setAttribute(key, node.getAttribute(attr));
