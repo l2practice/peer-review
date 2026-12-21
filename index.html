@@ -576,6 +576,8 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
 body.attfs header.top, body.attfs .att-bar .att-modes, body.attfs #attSemPanel { display: none; }
 body.attfs .wrap { max-width: none; }
 body.attfs .att-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+button.danger { color: #a3352a; border-color: rgb(163 53 42 / .35); }
+button.danger:hover { background: rgb(163 53 42 / .08); }
 .att-menu { position: fixed; inset: 0; z-index: 40; background: rgb(27 38 50 / .4); display: grid; place-items: center; padding: 16px; }
 .att-menu > div { background: var(--surface); border-radius: 20px; padding: 20px; display: grid; gap: 8px; width: min(360px, 100%); box-shadow: var(--shadow-soft); }
 .att-menu h3 { margin: 0; } .att-menu .muted { margin: 0 0 6px; }
@@ -911,7 +913,7 @@ th.sortable:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
     <div class="panel">
       <div class="row" style="justify-content:space-between">
         <h2>Danh sách sinh viên của lớp</h2>
-        <div class="row"><button id="btnLoadAcc">Tải danh sách</button><span class="status" id="accStatus"></span></div>
+        <div class="row"><button id="btnLoadAcc">Tải danh sách</button><button type="button" class="danger" id="btnClearRoster">Xoá toàn bộ danh sách</button><span class="status" id="accStatus"></span></div>
       </div>
       <details class="roster-add" id="rosterAdd">
         <summary><b>+ Nhập danh sách SV</b> <span class="muted small">(dán từ Excel: MSSV, Họ tên, Ngày sinh, Nhóm – cột STT, ngày sinh, nhóm có thể có hoặc không)</span></summary>
@@ -1310,7 +1312,7 @@ const EN = {
   "Mở điểm danh":"Open attendance","Mở thuyết trình":"Open presentations","Quản lý sinh viên và lịch học":"Manage students and class schedules",
   "Lớp và tài khoản sinh viên dùng chung cho điểm danh và thuyết trình: sửa ở đây là cả hai cùng đổi.":"Classes and student accounts are shared by attendance and presentations: changes here apply to both.",
   "Lớp học của tôi":"My classes","+ Tạo lớp mới":"+ New class","Danh sách sinh viên của lớp":"Class roster","+ Nhập danh sách SV":"+ Import student list","Thêm vào danh sách lớp":"Add to roster",
-  "Xoá khỏi lớp":"Remove from class","Đã kích hoạt":"Activated","Chưa đăng ký":"Not registered","Ngày sinh":"Date of birth","Giờ tan lớp":"End time","Tài khoản":"Account",
+  "Xoá khỏi lớp":"Remove from class","Xoá toàn bộ danh sách":"Clear entire list","Đã kích hoạt":"Activated","Chưa đăng ký":"Not registered","Ngày sinh":"Date of birth","Giờ tan lớp":"End time","Tài khoản":"Account",
   "Mở mã điểm danh":"Show attendance code","Vào chấm thuyết trình":"Rate presentations","Nghe bạn trình bày, chấm điểm và xem điểm của mình.":"Listen, rate classmates and see your own scores.",
   "Hiện mã QR để giảng viên quét.":"Show your QR code for the teacher to scan.","Đang trong giờ học: ":"In class now: ","Xin chào, ":"Hello, ",
   "Hướng dẫn cho sinh viên":"Student guide","Hướng dẫn cho giảng viên":"Teacher guide","Hướng dẫn sử dụng":"User guide",
@@ -2682,6 +2684,7 @@ function initTeacher() {
   $("#btnGvSubmit").onclick = submitGv;
   $("#btnSaveCfg").onclick = saveCfg;
   $("#btnLoadAcc").onclick = loadAccounts;
+  $("#btnClearRoster").onclick = clearRoster;
   $("#btnSaveClass").onclick = saveClassForm;
   $("#btnNewClass").onclick = () => editClass(null);
   $("#btnCloseClass").onclick = () => { $("#clsFormPanel").hidden = true; };
@@ -2984,6 +2987,21 @@ async function saveClassForm() {
     $("#clsFormPanel").dataset.classId = r.cls.classId;
     await loadClasses(r.cls.classId);
   } catch (e) { setStatus(st, e.message || "Không lưu được.", "err"); }
+}
+/* ---------- GV: xoá cả danh sách lớp (khi nhập nhầm) ---------- */
+async function clearRoster() {
+  const cls = CLS.current, st = $("#accStatus");
+  if (!cls) return setStatus(st, "Chưa chọn lớp.", "err");
+  const n = $("#accTable tbody") ? $("#accTable tbody").rows.length : (cls.students || 0);
+  if (!confirm(tr(`Xoá toàn bộ ${n || ""} SV khỏi lớp ${cls.name}?`).replace("  ", " ") + "\n" + tr("Tài khoản SV, điểm danh và điểm đã chấm vẫn giữ. Nhập lại danh sách là SV vào lớp như cũ."))) return;
+  const b = $("#btnClearRoster"); b.disabled = true; setStatus(st, "Đang xoá…");
+  try {
+    const r = await api("clearRoster", { classId: cls.classId }); if (!r.ok) throw new Error(errText(r.error));
+    const c = CLS.list.find(x => x.classId === cls.classId); if (c) { c.students = 0; renderClassTable(); }
+    await loadAccounts();
+    setStatus(st, `Đã xoá ${r.removed} SV khỏi lớp ${cls.name}. Dán lại danh sách đúng ở mục “+ Nhập danh sách SV”.`, "ok");
+  } catch (e) { setStatus(st, e.message || "Không xoá được.", "err"); }
+  b.disabled = false;
 }
 /* ---------- GV: tài khoản SV ---------- */
 async function loadAccounts() {

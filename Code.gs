@@ -111,9 +111,9 @@ function doPost(e) {
 
   const PUBLIC = { ping: 1, classInfo: 1, 'auth.lookup': 1, 'auth.studentLogin': 1, 'auth.studentSignup': 1, 'auth.teacherLogin': 1 };
   const TEACHER = { importRoster: 1, 'att.live': 1, 'att.scan': 1, 'att.mark': 1, 'att.day': 1, 'att.finish': 1, 'att.history': 1, setState: 1, setRound: 1, openScoring: 1, teacherScore: 1, scores: 1, accounts: 1, resetStudent: 1,
-                    listClasses: 1, saveClass: 1, classSessions: 1, classHistory: 1, removeMember: 1 };
+                    listClasses: 1, saveClass: 1, classSessions: 1, classHistory: 1, removeMember: 1, clearRoster: 1 };
   const WRITES = { importRoster: 1, 'att.scan': 1, 'att.mark': 1, 'att.finish': 1, 'auth.studentSignup': 1, 'auth.changePassword': 1, setState: 1, setRound: 1, openScoring: 1,
-                   teacherScore: 1, submitScore: 1, resetStudent: 1, saveClass: 1, removeMember: 1 };
+                   teacherScore: 1, submitScore: 1, resetStudent: 1, saveClass: 1, removeMember: 1, clearRoster: 1 };
 
   const lock = WRITES[b.action] ? LockService.getScriptLock() : null;
   try {
@@ -169,6 +169,7 @@ function doPost(e) {
       case 'accounts':      return json_({ ok: true, rows: listMembers_(b.classId) });
       case 'resetStudent':  return json_(resetStudent_(b.studentId));
       case 'removeMember':  return json_(removeMember_(b.classId, b.studentId));
+      case 'clearRoster':   return json_(clearRoster_(b.classId));
       default:              return json_({ ok: false, error: 'unknown_action' });
     }
   } catch (err) {
@@ -271,6 +272,24 @@ function removeMember_(classId, studentId) {
     }
   }
   return { ok: false, error: 'Không tìm thấy SV trong lớp.' };
+}
+
+/** Xoá toàn bộ danh sách SV của một lớp (giữ tài khoản SV, điểm danh và điểm đã có). Ghi lại sheet một lần. */
+function clearRoster_(classId) {
+  classId = String(classId || '');
+  if (!classId) return { ok: false, error: 'Chưa chọn lớp.' };
+  const sh = ensureSheet_(SH.members, MEM_HEADERS);
+  const v = sh.getDataRange().getValues();
+  if (v.length <= 1) return { ok: true, removed: 0 };
+  const keep = [], gone = [];
+  v.slice(1).forEach(r => (String(r[0]) === classId ? gone : keep).push(r));
+  if (!gone.length) return { ok: true, removed: 0 };
+  sh.getRange(2, 1, v.length - 1, v[0].length).clearContent();
+  if (keep.length) sh.getRange(2, 1, keep.length, v[0].length).setValues(keep);
+  const cache = CacheService.getScriptCache();
+  const keys = gone.map(r => memKey_(r[1]));
+  for (let i = 0; i < keys.length; i += 100) cache.removeAll(keys.slice(i, i + 100));
+  return { ok: true, removed: gone.length };
 }
 
 /* ================= Đăng ký / đăng nhập ================= */
