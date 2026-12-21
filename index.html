@@ -616,7 +616,7 @@ body.on-home #teacher > header.top { display: none; }
 .hm-title { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: clamp(2.4rem, 6.2vw, 4.6rem); letter-spacing: -.035em; line-height: 1.05;
   text-align: center; margin: 30px 0 18px; color: var(--ink); }
 .hm-class { display: flex; justify-content: center; margin-bottom: 34px; }
-.hm-class select { width: min(380px, 100%); min-height: 54px; font-size: 1.15rem; font-weight: 600; padding: 10px 22px; border-radius: 12px; background-color: var(--surface); border: 1.5px solid var(--ink); }
+.hm-class select { width: auto; min-width: min(380px, 100%); max-width: 100%; text-align: center; text-align-last: center; min-height: 54px; font-size: 1.15rem; font-weight: 600; padding: 10px 44px 10px 22px; border-radius: 12px; background-color: var(--surface); border: 1.5px solid var(--ink); }
 .hm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 26px; }
 .hm-card { --hc: #3f6b45; --hc-line: #3f6b45; display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--hc-line) 55%, var(--line)); }
 .hm-card.pres { --hc: #a4492a; --hc-line: #c9744f; }
@@ -1290,6 +1290,14 @@ const to10 = (picks, list) => Math.round(picks.reduce((a, x) => a + x, 0) / crit
 /* ======================= TIỆN ÍCH ======================= */
 const $ = (s, r = document) => r.querySelector(s);
 const EN = {
+  "Không gian lớp học":"Classroom Space","Quét mã QR và theo dõi giờ vào lớp.":"Scan QR codes and track arrival times.","Tổ chức Jigsaw hoặc chia hai dãy A – B.":"Run Jigsaw or split the room into rows A – B.",
+  "Mở điểm danh":"Open attendance","Mở thuyết trình":"Open presentations","Quản lý sinh viên và lịch học":"Manage students and class schedules",
+  "Lớp và tài khoản sinh viên dùng chung cho điểm danh và thuyết trình: sửa ở đây là cả hai cùng đổi.":"Classes and student accounts are shared by attendance and presentations: changes here apply to both.",
+  "Lớp học của tôi":"My classes","+ Tạo lớp mới":"+ New class","Danh sách sinh viên của lớp":"Class roster","+ Nhập danh sách SV":"+ Import student list","Thêm vào danh sách lớp":"Add to roster",
+  "Xoá khỏi lớp":"Remove from class","Đã kích hoạt":"Activated","Chưa đăng ký":"Not registered","Ngày sinh":"Date of birth","Giờ tan lớp":"End time","Tài khoản":"Account",
+  "Mở mã điểm danh":"Show attendance code","Vào chấm thuyết trình":"Rate presentations","Nghe bạn trình bày, chấm điểm và xem điểm của mình.":"Listen, rate classmates and see your own scores.",
+  "Hiện mã QR để giảng viên quét.":"Show your QR code for the teacher to scan.","Đang trong giờ học: ":"In class now: ","Xin chào, ":"Hello, ",
+  "Hướng dẫn cho sinh viên":"Student guide","Hướng dẫn cho giảng viên":"Teacher guide","Hướng dẫn sử dụng":"User guide",
   "Trang chủ":"Home","Điểm danh hôm nay":"Today's attendance","Điểm danh":"Attendance","Thuyết trình":"Presentations","Chấm thuyết trình":"Rate presentations","Quét mã":"Scan","Xong":"Done",
   "Đầu giờ · tính đi muộn":"Start of class · track lateness","Điểm danh · chỉ ghi có mặt":"Roll call · present only","Vừa điểm danh":"Just checked in","Sẵn sàng":"Ready","Chờ lượt quét đầu tiên…":"Waiting for the first scan…",
   "Xong – ai chưa quét tính vắng":"Done – mark the rest absent","Mở lại buổi (bỏ đánh vắng)":"Reopen session","Xuất CSV buổi này":"Export this session (CSV)","Tổng hợp điểm danh học kỳ":"Semester attendance","Xuất CSV học kỳ":"Export semester (CSV)",
