@@ -661,6 +661,15 @@ body.attfs .att-phone-hint, body.attfs #attStatus:empty { display: none; }
 .roster-add summary { cursor: pointer; }
 .acc-on { color: var(--ok); font-weight: 700; } .acc-off { color: var(--muted); }
 .st-now { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--accent-soft); font-weight: 700; }
+/* Trang chủ SV: thẻ có hình như trang GV, cả thẻ bấm được */
+.st-card { color: var(--ink); text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+.st-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-soft); }
+.st-card:focus-visible { outline: 3px solid var(--hc); outline-offset: 3px; }
+.st-grid { gap: 18px; }
+.st-grid .hm-body { padding: 18px 22px 22px; }
+.st-grid .hm-body h2 { font-size: 1.7rem; }
+.st-grid .hm-body p { font-size: 1rem; margin-bottom: 12px; }
+.st-grid .hm-btn { font-size: 1.02rem; padding: 11px 22px; gap: 16px; }
 </style>
 </head>
 <body>
@@ -1148,9 +1157,15 @@ body.attfs .att-phone-hint, body.attfs #attStatus:empty { display: none; }
   </header>
   <div id="stHome" class="stack" hidden>
     <p class="st-now" id="stNow" hidden></p>
-    <div class="home-grid">
-      <a class="home-card" href="#qr" style="--gc:var(--g4)"><span class="home-ico" aria-hidden="true">✓</span><b>Điểm danh</b><span>Hiện mã QR để giảng viên quét.</span></a>
-      <a class="home-card" href="#score" style="--gc:var(--g2)"><span class="home-ico" aria-hidden="true">▶</span><b>Chấm thuyết trình</b><span>Nghe bạn trình bày, chấm điểm và xem điểm của mình.</span></a>
+    <div class="hm-grid st-grid">
+      <a class="hm-card att st-card" href="#qr">
+        <img src="home-attendance.webp" alt="" width="720" height="353">
+        <div class="hm-body"><h2>Điểm danh</h2><p>Hiện mã QR để giảng viên quét.</p><span class="hm-btn">Mở mã điểm danh <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a class="hm-card pres st-card" href="#score">
+        <img src="home-presentation.webp" alt="" width="720" height="353">
+        <div class="hm-body"><h2>Chấm thuyết trình</h2><p>Nghe bạn trình bày, chấm điểm và xem điểm của mình.</p><span class="hm-btn">Vào chấm thuyết trình <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
     </div>
     <div class="panel" id="stAttSummary" hidden><h2>Điểm danh của bạn</h2><div id="stAttRows" class="stack"></div></div>
     <div class="row"><button type="button" data-logout>Đăng xuất</button></div>
