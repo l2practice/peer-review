@@ -560,6 +560,7 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
 .att-bar-track .p { background: var(--ok); } .att-bar-track .l { background: var(--flame); }
 .att-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 .att-legend .lg { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+.att-legend .att-hint { margin-left: auto; color: var(--ink, #1f2a24); font-weight: 600; }
 .lg.present, .acell.present { --st: var(--ok); } .lg.late, .acell.late { --st: var(--flame); } .lg.absent, .acell.absent { --st: var(--danger); }
 .lg.excused, .acell.excused { --st: var(--g6); } .lg.wait, .acell.wait { --st: var(--line); }
 .att-legend .lg { background: var(--st); }
@@ -812,7 +813,7 @@ th.sortable:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
 <div id="teacher">
   <header class="top">
     <div>
-      <h1>Jigsaw Micro-present</h1>
+      <h1 id="appTitle">Jigsaw Micro-present</h1>
       <p class="muted small" id="sessionLine"></p>
     </div>
     <div class="toolbar-controls" aria-label="Giao diện">
@@ -966,6 +967,7 @@ th.sortable:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
     <div class="att-legend muted small" aria-hidden="true">
       <span><i class="lg present"></i>Có mặt</span><span><i class="lg late"></i>Đi muộn</span><span><i class="lg wait"></i>Chưa quét</span>
       <span><i class="lg absent"></i>Vắng</span><span><i class="lg excused"></i>Có phép</span>
+      <span class="att-hint">✎ Bấm vào tên để sửa tay</span>
     </div>
     <div class="att-grid" id="attGrid"></div>
 
@@ -2591,6 +2593,12 @@ async function saveCfg() {
 const TABS = ["home", "att", "scan", "setup", "run", "results"];
 const PRES_TABS = ["setup", "run", "results"];
 let curTab = "";
+/** Tên app theo trang: điểm danh → Check Attendance, thuyết trình → Peer Review, trang chủ giữ tên chung. */
+const APP_NAME = "Jigsaw Micro-present";
+function setAppTitle(t) {
+  document.title = t || APP_NAME;
+  const h = $("#appTitle"); if (h) h.textContent = t || APP_NAME;
+}
 function route() {
   const sess = AUTH.get();
   syncHelpFab();
@@ -2612,6 +2620,7 @@ function route() {
   $("#sessionLine").hidden = !PRES_TABS.includes(tab);
   $("#homeLink").hidden = tab === "home";
   document.querySelectorAll("nav.tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
+  setAppTitle(tab === "att" || tab === "scan" ? "Check Attendance" : PRES_TABS.includes(tab) ? "Peer Review" : "");
   document.body.classList.toggle("on-home", tab === "home");
   const sel = $("#classSelect");
   if (tab === "home") $("#homeClassSlot").append(sel);
@@ -3082,7 +3091,8 @@ function studentRoute(h) {
   $("#stHome").hidden = pane !== "home"; $("#stAtt").hidden = pane !== "att"; $("#stMain").hidden = pane !== "score";
   $("#stHomeLink").hidden = pane === "home";
   document.body.classList.toggle("st-score", pane === "score");
-  setText($("#stTitle"), pane === "att" ? "Điểm danh" : pane === "score" ? "Chấm micro-present" : "Xin chào, " + s.name.split(" ").pop());
+  setText($("#stTitle"), pane === "att" ? "Check Attendance" : pane === "score" ? "Peer Review" : "Xin chào, " + s.name.split(" ").pop());
+  document.title = pane === "att" ? "Check Attendance" : pane === "score" ? "Peer Review" : APP_NAME;
   if (pane !== "score") $("#stSession").textContent = s.name + " · MSSV " + s.id;
   if (pane === "att") startAttQr();
   else if (pane === "score") { if (stPane !== "score") initStudent(); }
@@ -3491,8 +3501,8 @@ async function toggleAttDone() {
     toast(want ? "Đã chốt buổi và cập nhật tab tổng hợp trong Google Sheet." : "Đã mở lại buổi.", "ok");
   } catch (e) { toast(e.message, "err"); }
 }
-/** Mã trạng thái trong CSV: có mặt = trống, vắng / chưa quét = off, đi muộn = late10 | late20 | late>20, có phép = excused */
-const ATT_CSV = r => !r ? "off" : r.s === "present" ? "" : r.s === "late" ? (r.l || "late10") : r.s === "absent" ? "off" : r.s === "excused" ? "excused" : "off";
+/** Mã trạng thái trong CSV: có mặt = trống, vắng / chưa quét = off, đi muộn = late10 | late20 | late>20, có phép = Off (SR) */
+const ATT_CSV = r => !r ? "off" : r.s === "present" ? "" : r.s === "late" ? (r.l || "late10") : r.s === "absent" ? "off" : r.s === "excused" ? "Off (SR)" : "off";
 function attDayCsv() {
   const lines = [["MSSV", "Họ tên", "Nhóm", "Trạng thái", "Giờ", "Cách ghi"]];
   ATT.roster.forEach(s => { const r = ATT.recs[s.id.toLowerCase()];
@@ -3530,7 +3540,7 @@ function renderAttHistory() {
 function attHistCsv() {
   if (!ATT.hist) return toast("Bấm “Tải lại” trước.", "err");
   const lines = [["Nhóm", "MSSV", "Họ tên", ...ATT.hist.dates, "Có mặt", "Đi muộn", "Vắng", "Có phép"]];
-  const code = { "": "off", C: "", M10: "late10", M20: "late20", "M>20": "late>20", M: "late10", V: "off", P: "excused" };
+  const code = { "": "off", C: "", M10: "late10", M20: "late20", "M>20": "late>20", M: "late10", V: "off", P: "Off (SR)" };
   attHistRows().forEach(x => lines.push([x.s.group ? "N" + x.s.group : "", x.s.id, x.s.name, ...x.cells.map(c => code[c] ?? c), x.here, x.late, x.absent, x.excused]));
   downloadCsv(lines, `diem-danh-hoc-ky-${slug(CLS.current.code)}.csv`);
 }
