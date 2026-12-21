@@ -670,9 +670,67 @@ body.attfs .att-phone-hint, body.attfs #attStatus:empty { display: none; }
 .st-grid .hm-body h2 { font-size: 1.7rem; }
 .st-grid .hm-body p { font-size: 1rem; margin-bottom: 12px; }
 .st-grid .hm-btn { font-size: 1.02rem; padding: 11px 22px; gap: 16px; }
+
+/* ---------- v5.4: hướng dẫn sử dụng ---------- */
+.help-fab { position: fixed; right: 20px; bottom: 20px; z-index: 45; width: 54px; height: 54px; min-height: 0; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; font-family: var(--display); font-size: 1.6rem; font-weight: 800; line-height: 1;
+  background: #2c3b4d; color: #f8f5ef; border: 3px solid var(--bg); box-shadow: 0 10px 26px rgb(27 38 50 / .3); }
+.help-fab:hover { transform: translateY(-2px); } .help-fab:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+body.st-score .help-fab { bottom: 96px; }
+body.fs .help-fab, body.attfs .help-fab, body.guide-open .help-fab { display: none; }
+.guide { position: fixed; inset: 0; z-index: 60; background: rgb(27 38 50 / .45); display: grid; place-items: center; padding: 18px; }
+.gd-card { width: min(980px, 100%); height: min(86vh, 820px); display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px rgb(0 0 0 / .3); }
+.gd-head { display: flex; align-items: center; gap: 14px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+.gd-head h2 { margin: 0; font-size: 1.35rem; } .gd-head p { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
+.gd-head > div { flex: 1; }
+.gd-badge { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-ink, var(--ink)); font-weight: 800; font-size: 1.3rem; flex: none; }
+.gd-close { width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; font-size: 1.1rem; flex: none; }
+.gd-wrap { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px 1fr; }
+.gd-toc { overflow: auto; padding: 14px 10px; border-right: 1px solid var(--line); display: grid; align-content: start; gap: 4px; background: var(--surface-2); }
+.gd-toc a { display: block; padding: 9px 12px; border-radius: 12px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: .92rem; }
+.gd-toc a:hover { background: var(--surface); } .gd-toc a.on { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
+.gd-body { position: relative; overflow: auto; padding: 8px 28px 40vh; scroll-behavior: smooth; }
+.gd-ch { padding: 18px 0 8px; border-bottom: 1px dashed var(--line); }
+.gd-ch h3 { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; margin: 0 0 10px; }
+.gd-num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #2c3b4d; color: #f8f5ef; font-size: .9rem; flex: none; }
+.gd-ch p { line-height: 1.6; margin: 8px 0; }
+.gd-h { margin: 14px 0 4px; font-size: 1rem; }
+.gd-steps { margin: 8px 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 8px; }
+.gd-steps li { counter-increment: s; position: relative; padding: 10px 12px 10px 46px; border-radius: 14px; background: var(--surface-2); line-height: 1.5; }
+.gd-steps li::before { content: counter(s); position: absolute; left: 12px; top: 10px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--accent-ink, #fff); font-weight: 800; font-size: .8rem; }
+.gd-tip { margin: 10px 0; padding: 12px 14px 12px 44px; position: relative; border-radius: 14px; line-height: 1.55;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.gd-tip::before { content: "💡"; position: absolute; left: 14px; top: 11px; }
+.gd-qa { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
+.gd-qa summary { cursor: pointer; font-weight: 700; } .gd-qa p { margin: 8px 0 2px; }
+@media (max-width: 760px) {
+  .guide { padding: 0; place-items: stretch; }
+  .gd-card { height: 100%; border-radius: 0; }
+  .gd-wrap { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .gd-toc { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 8px; gap: 6px; }
+  .gd-toc a { white-space: nowrap; padding: 7px 12px; border-radius: 999px; background: var(--surface); }
+  .gd-toc a.on { box-shadow: inset 0 0 0 2px var(--accent); }
+  .gd-body { padding: 4px 16px 50vh; }
+  .help-fab { right: 14px; bottom: 14px; width: 50px; height: 50px; }
+}
 </style>
 </head>
 <body>
+<button type="button" id="helpFab" class="help-fab" aria-label="Hướng dẫn sử dụng" title="Hướng dẫn sử dụng"><span aria-hidden="true">?</span></button>
+<div id="guide" class="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="gd-card">
+    <header class="gd-head">
+      <span class="gd-badge" aria-hidden="true">?</span>
+      <div><h2 id="guideTitle">Hướng dẫn sử dụng</h2><p id="guideSub"></p></div>
+      <button type="button" id="guideClose" class="gd-close" aria-label="Đóng hướng dẫn">✕</button>
+    </header>
+    <div class="gd-wrap">
+      <nav class="gd-toc" id="guideToc" aria-label="Mục lục"></nav>
+      <div class="gd-body" id="guideBody"></div>
+    </div>
+  </div>
+</div>
 <!-- ===================== ĐĂNG NHẬP: nền tràn trang, khung nổi phía trên ===================== -->
 <div id="login" class="auth" hidden>
   <div class="auth-deco deco-navy"></div><div class="auth-deco deco-arc"></div>
@@ -2513,6 +2571,7 @@ const PRES_TABS = ["setup", "run", "results"];
 let curTab = "";
 function route() {
   const sess = AUTH.get();
+  syncHelpFab();
   let h = location.hash.replace("#", "");
   if (h === "plan") h = "setup";                       // liên kết cũ
   if (h === "config") h = "home";                      // Lớp & cài đặt nay nằm ở trang chủ
@@ -2934,6 +2993,7 @@ function studentRoute(h) {
   if (pane !== "score") { clearTimeout(ST.poll); ST.live = null; }
   $("#stHome").hidden = pane !== "home"; $("#stAtt").hidden = pane !== "att"; $("#stMain").hidden = pane !== "score";
   $("#stHomeLink").hidden = pane === "home";
+  document.body.classList.toggle("st-score", pane === "score");
   setText($("#stTitle"), pane === "att" ? "Điểm danh" : pane === "score" ? "Chấm micro-present" : "Xin chào, " + s.name.split(" ").pop());
   if (pane !== "score") $("#stSession").textContent = s.name + " · MSSV " + s.id;
   if (pane === "att") startAttQr();
@@ -3580,9 +3640,205 @@ async function renderStudentHome() {
   } catch {}
 }
 
+/* ======================= HƯỚNG DẪN SỬ DỤNG (nút "?" góc dưới bên phải) ======================= */
+/* SV: thấy từ màn đăng nhập và trong app. GV: chỉ thấy sau khi đăng nhập (nội dung theo vai trò). */
+const GUIDE = {
+  student: {
+    title: "Hướng dẫn cho sinh viên",
+    sub: "Đăng ký, đăng nhập, điểm danh, chấm thuyết trình và xem điểm",
+    chapters: [
+      { id: "su", icon: "🪪", title: "Đăng ký tài khoản", body: [
+        ["p", "Mỗi bạn đăng ký <b>một lần</b>, dùng cho mọi môn học với giảng viên."],
+        ["ol", [
+          "Ở màn đăng nhập, bấm <b>Đăng ký</b>.",
+          "Nhập <b>mã số sinh viên</b> rồi bấm <b>Tiếp tục</b>.",
+          "App hiện <b>họ tên</b> và các <b>lớp</b> giảng viên đã xếp cho bạn. Kiểm tra đúng là bạn.",
+          "Nếu được hỏi, <b>chọn nhóm</b> cho từng lớp.",
+          "Đặt <b>mật khẩu</b> (ít nhất 6 ký tự), nhập lại lần nữa, bấm <b>Tạo tài khoản</b>."
+        ]],
+        ["tip", "Báo <b>“MSSV chưa có trong danh sách lớp”</b>: kiểm tra lại MSSV. Nếu đúng mà vẫn báo, nhắn giảng viên thêm bạn vào danh sách. Nếu giảng viên đưa <b>mã lớp</b>, bấm <b>Tôi có mã lớp</b> và làm theo."],
+        ["tip", "Báo <b>“MSSV này đã có tài khoản”</b>: bạn đăng ký rồi, chỉ cần đăng nhập."]
+      ]},
+      { id: "li", icon: "🔑", title: "Đăng nhập và mật khẩu", body: [
+        ["ol", [
+          "Nhập <b>MSSV</b> và <b>mật khẩu</b>, bấm <b>Đăng nhập</b>.",
+          "Chỉ đánh dấu <b>Ghi nhớ đăng nhập</b> trên điện thoại của riêng bạn.",
+          "Vào được rồi, trang chủ có hai thẻ: <b>Điểm danh</b> và <b>Chấm thuyết trình</b>."
+        ]],
+        ["tip", "<b>Quên mật khẩu?</b> Báo giảng viên đặt lại. Mật khẩu tạm là <b>chính MSSV của bạn</b>; đăng nhập xong app sẽ yêu cầu bạn đặt mật khẩu mới."],
+        ["p", "Đổi mật khẩu bất cứ lúc nào: <b>Chấm thuyết trình</b> → <b>Đổi mật khẩu</b>."]
+      ]},
+      { id: "att", icon: "✅", title: "Điểm danh bằng mã QR", body: [
+        ["ol", [
+          "Trang chủ → <b>Điểm danh</b>. Mã QR của bạn hiện ra.",
+          "Đưa màn hình cho giảng viên quét. Nên <b>tăng độ sáng</b> và giữ điện thoại yên.",
+          "Được ghi nhận, điện thoại báo <b>“✓ Đã điểm danh”</b> kèm tên môn và giờ."
+        ]],
+        ["tip", "Mã <b>tự đổi sau mỗi 20 giây</b>. Ảnh chụp màn hình gửi bạn khác sẽ hết hạn, không điểm danh hộ được."],
+        ["p", "Đầu giờ, giảng viên có thể tính <b>đi muộn</b> theo giờ vào lớp: <b>Muộn ≤10′</b>, <b>≤20′</b> hoặc <b>&gt;20′</b>. Không có điện thoại? Báo giảng viên nhập MSSV giúp bạn."]
+      ]},
+      { id: "rate", icon: "📝", title: "Chấm thuyết trình cho bạn", body: [
+        ["ol", [
+          "Quét mã QR trên màn chiếu, hoặc vào Trang chủ → <b>Chấm thuyết trình</b>. App tự mở <b>đúng môn đang học</b> (đổi ở ô <b>Lớp</b> nếu cần).",
+          "Mỗi lượt, màn hình cho biết <b>ai đang trình bày ở bàn bạn</b> và chủ đề.",
+          "Trong lúc bạn ấy trình bày, phiếu chấm <b>khoá</b>: hãy lắng nghe.",
+          "Bạn ấy trình bày xong, phiếu <b>tự mở</b> (không cần tải lại trang). Chọn mức điểm cho từng tiêu chí, viết góp ý, bấm <b>Gửi</b>.",
+          "Gửi xong, bạn xem được <b>điểm cả bàn</b> dành cho bạn ấy chạy trực tiếp."
+        ]],
+        ["tip", "Góp ý <b>ẩn danh</b>: người trình bày không biết ai viết. Hãy góp ý cụ thể, lịch sự. Gửi lại trong cùng lượt sẽ <b>ghi đè</b> phiếu cũ."]
+      ]},
+      { id: "pres", icon: "🎤", title: "Khi đến lượt bạn trình bày", body: [
+        ["ol", [
+          "Màn hình báo <b>“Bạn trình bày ở bàn N…”</b>: mang máy sang bàn đó. Lượt này bạn không chấm.",
+          "Trình bày xong, các bạn ở bàn chấm. <b>Điểm của bạn hiện trực tiếp</b> trên điện thoại: điểm trung bình, từng tiêu chí và góp ý ẩn danh.",
+          "Hết lượt, quay về bàn của nhóm mình."
+        ]]
+      ]},
+      { id: "score", icon: "📊", title: "Xem điểm thuyết trình và chuyên cần", body: [
+        ["h", "Điểm thuyết trình cá nhân"],
+        ["p", "<b>Chấm thuyết trình</b> → mở <b>Lịch sử qua các tuần</b>: điểm <b>bạn nhận được</b> ở từng buổi (không hiện tên người chấm) và những bạn <b>bạn đã chấm</b>."],
+        ["h", "Điểm chuyên cần (điểm danh)"],
+        ["p", "Trang chủ → <b>Điểm danh của bạn</b>: số buổi <b>có mặt</b>, <b>muộn</b>, <b>vắng</b> trên tổng số buổi, theo từng môn."],
+        ["tip", "Buổi giảng viên đã chốt mà bạn chưa được quét sẽ tính <b>vắng</b>. Thấy sai, báo giảng viên sửa sớm."]
+      ]},
+      { id: "faq", icon: "❓", title: "Câu hỏi thường gặp", body: [
+        ["qa", "Không thấy phiếu chấm?", "Bạn ấy chưa trình bày xong, hoặc lượt này <b>bạn</b> là người trình bày."],
+        ["qa", "Mở nhầm môn?", "Ở trang chấm, chọn lại môn trong ô <b>Lớp</b>."],
+        ["qa", "Giảng viên quét không được?", "Tăng độ sáng, giữ yên, đưa gần hơn. Vẫn không được thì thoát ra và mở lại <b>Điểm danh</b>."],
+        ["qa", "Sai họ tên hoặc nhóm?", "Báo giảng viên sửa trong danh sách lớp."],
+        ["qa", "Trang không đổi gì?", "Kiểm tra mạng, rồi tải lại trang."]
+      ]}
+    ]
+  },
+  teacher: {
+    title: "Hướng dẫn cho giảng viên",
+    sub: "Lớp học, danh sách sinh viên, điểm danh và thuyết trình",
+    chapters: [
+      { id: "home", icon: "🏠", title: "Trang chủ", body: [
+        ["p", "<b>Không gian lớp học</b> gồm: ô <b>chọn lớp</b> ở giữa, thẻ <b>Điểm danh</b>, thẻ <b>Thuyết trình</b> và thanh <b>Lớp &amp; cài đặt</b>. Nút <b>⌂ Trang chủ</b> ở các màn khác đưa thầy cô về đây."],
+        ["tip", "Lớp có thứ và giờ học thì app <b>tự chọn lớp đang trong giờ</b> (từ 30 phút trước giờ vào đến giờ tan). Thầy cô tự chọn lớp khác thì app không tự đổi lại trong 2 giờ."]
+      ]},
+      { id: "cls", icon: "🏫", title: "Tạo lớp và lịch học", body: [
+        ["ol", [
+          "Trang chủ → <b>Lớp &amp; cài đặt</b> → <b>+ Tạo lớp mới</b>.",
+          "Điền <b>tên lớp</b>, <b>học kỳ</b>, <b>mã lớp</b> (bấm <b>Tạo mã</b>), <b>số nhóm</b>, <b>tối đa SV/nhóm</b>.",
+          "Điền <b>giờ vào lớp</b>, <b>giờ tan lớp</b> và tick <b>thứ học</b>. Giờ vào dùng để tính đi muộn.",
+          "Bấm <b>Lưu lớp</b>. Hết học kỳ, tick <b>Lưu trữ</b> để ẩn lớp."
+        ]],
+        ["tip", "Một lớp sinh viên học <b>hai môn</b> với thầy cô: tạo <b>hai lớp</b> trong app, mỗi lớp lịch riêng, nhập cùng danh sách SV. SV đăng ký một lần là vào cả hai."]
+      ]},
+      { id: "roster", icon: "👥", title: "Danh sách sinh viên", body: [
+        ["ol", [
+          "Chọn lớp → <b>Danh sách sinh viên của lớp</b> → <b>+ Nhập danh sách SV</b>.",
+          "Dán từ Excel 3 cột: <b>MSSV</b>, <b>Họ tên</b>, <b>Nhóm</b> (để trống nhóm thì SV tự chọn khi đăng ký).",
+          "Bấm <b>Thêm vào danh sách lớp</b>. Dán lại MSSV cũ sẽ cập nhật tên/nhóm."
+        ]],
+        ["p", "SV đăng ký chỉ bằng <b>MSSV</b>: họ tên lấy theo danh sách, không cần mã lớp. MSSV không có trong danh sách sẽ không đăng ký được. Cột <b>Tài khoản</b> cho biết ai <b>đã kích hoạt</b>, ai <b>chưa đăng ký</b>."],
+        ["tip", "SV quên mật khẩu: bấm <b>Đặt lại mật khẩu</b>, mật khẩu tạm là MSSV. Lớp không nhập danh sách: gửi <b>mã lớp</b> để SV tự đăng ký."]
+      ]},
+      { id: "att", icon: "✅", title: "Điểm danh: điện thoại quét, máy tính chiếu", body: [
+        ["p", "Đăng nhập <b>cùng tài khoản giảng viên</b> trên cả hai máy. Nút <b>Mở điểm danh</b> tự mở đúng màn theo thiết bị."],
+        ["h", "Điện thoại (màn quét)"],
+        ["ol", [
+          "<b>Mở điểm danh</b> → cho phép dùng camera.",
+          "Chọn kiểu: <b>Đầu giờ · tính muộn</b> (theo giờ vào lớp) hoặc <b>Điểm danh · có mặt</b>.",
+          "Đưa mã QR trên điện thoại SV vào khung. Tên hiện ngay, có tiếng bíp khi ghi xong.",
+          "SV không có điện thoại: nhập MSSV → <b>Ghi có mặt</b>.",
+          "Cuối buổi: <b>Xong – chốt buổi</b> → ai chưa quét tính vắng."
+        ]],
+        ["h", "Máy tính (màn chiếu)"],
+        ["p", "<b>Mở điểm danh</b> → <b>Toàn màn hình</b>. Màn chiếu hiện người vừa điểm danh, tiến độ và cả lớp; <b>tự theo lớp và kiểu</b> đang quét trên điện thoại."],
+        ["tip", "<b>Công cụ giảng viên</b> (cuối màn chiếu): bấm tên SV để sửa tay (có mặt, muộn, vắng, có phép), xem ngày khác, xuất CSV, tổng hợp học kỳ. Google Sheet có tab <b>“ĐD – tên lớp”</b> tự cập nhật khi chốt buổi."]
+      ]},
+      { id: "pset", icon: "🧩", title: "Thuyết trình: tạo buổi", body: [
+        ["ol", [
+          "Trang chủ → <b>Mở thuyết trình</b> → tab <b>Buổi học</b>.",
+          "Chọn kiểu: <b>Jigsaw</b> (mỗi nhóm một chủ đề) hoặc <b>Hai dãy A – B</b> (2 chủ đề, dãy A trình bày cho dãy B và ngược lại).",
+          "Nhập tên buổi, chủ đề, số lượt, thời gian <b>trình bày</b> và <b>hỏi đáp &amp; chấm</b>, chọn rubric.",
+          "Bấm <b>Bốc thăm &amp; tạo buổi</b>. Xem bảng ai đi đâu ở từng lượt; chưa ưng thì <b>Bốc thăm lại</b>."
+        ]],
+        ["tip", "App lấy danh sách SV đã đăng ký theo nhóm, tự lưu lên Google Sheet. Sửa chủ đề, rubric, thời gian sau đó cũng tự lưu."]
+      ]},
+      { id: "prun", icon: "⏱️", title: "Thuyết trình: điều khiển trên lớp", body: [
+        ["ol", [
+          "Tab <b>Trình chiếu</b> → <b>Toàn màn hình</b>. SV quét QR trên màn để vào trang chấm (nên đăng nhập sẵn).",
+          "Bấm <b>Bắt đầu</b>: đồng hồ trình bày chạy, phiếu chấm của SV <b>khoá</b>.",
+          "Hết giờ trình bày (hoặc bấm <b>Mở chấm</b> khi SV nói xong sớm): phiếu mở, <b>bảng điểm chạy trực tiếp</b> trên màn chiếu.",
+          "Bấm <b>Lượt tiếp ▶</b> cho lượt sau. Dùng <b>−1 / +1 phút</b>, <b>Đặt lại giờ</b> khi cần."
+        ]]
+      ]},
+      { id: "pres", icon: "📈", title: "Kết quả và tổng kết", body: [
+        ["p", "Tab <b>Kết quả</b>: điểm từng buổi, <b>GV chấm thêm</b>, <b>Xuất CSV</b>, tổng kết học kỳ. Trong Google Sheet: menu <b>Jigsaw</b> → cập nhật bảng tổng hợp điểm và bảng điểm danh của mọi lớp."]
+      ]},
+      { id: "faq", icon: "🛠️", title: "Mẹo và sự cố", body: [
+        ["qa", "Không thấy giao diện mới?", "Tải lại trang bằng <b>Ctrl+Shift+R</b> (Mac: <b>Cmd+Shift+R</b>)."],
+        ["qa", "Báo “Apps Script chưa lên bản mới”?", "Dán <b>Code.gs</b> mới → chạy <b>setup()</b> → Deploy → <b>New version</b>."],
+        ["qa", "Giờ điểm danh bị lệch?", "Apps Script → Project Settings → Time zone: <b>(GMT+07:00) Ho Chi Minh</b>."],
+        ["qa", "Màn chiếu không theo điện thoại?", "Hai máy phải cùng tài khoản giảng viên, điện thoại đang ở màn quét."],
+        ["qa", "Camera không mở?", "Cho phép trình duyệt dùng camera rồi tải lại trang."]
+      ]}
+    ]
+  }
+};
+
+function guideRole() { const s = AUTH.get(); return s && s.role === "teacher" ? "teacher" : "student"; }
+function renderGuideBlock(b) {
+  const html = (tag, cls, h) => { const n = el(tag, cls ? { class: cls } : {}); n.innerHTML = h; return n; };
+  if (b[0] === "p") return html("p", "", b[1]);
+  if (b[0] === "h") return el("h4", { class: "gd-h" }, b[1]);
+  if (b[0] === "tip") return html("div", "gd-tip", b[1]);
+  if (b[0] === "ol") { const ol = el("ol", { class: "gd-steps" }); b[1].forEach(x => ol.append(html("li", "", x))); return ol; }
+  if (b[0] === "qa") { const d = el("details", { class: "gd-qa" }, el("summary", {}, b[1])); d.append(html("p", "", b[2])); return d; }
+  return null;
+}
+function openGuide(chapterId) {
+  const g = GUIDE[guideRole()];
+  const box = $("#guide");
+  $("#guideTitle").textContent = g.title; $("#guideSub").textContent = g.sub;
+  const toc = $("#guideToc"); toc.replaceChildren();
+  const body = $("#guideBody"); body.replaceChildren();
+  g.chapters.forEach((c, i) => {
+    toc.append(el("a", { href: "#", "data-ch": c.id, onclick: e => { e.preventDefault(); showChapter(c.id); } }, el("span", { "aria-hidden": "true" }, c.icon), " ", c.title));
+    const sec = el("section", { class: "gd-ch", id: "gd-" + c.id, "aria-labelledby": "gdh-" + c.id },
+      el("h3", { id: "gdh-" + c.id }, el("span", { class: "gd-num" }, i + 1), " ", c.title));
+    c.body.forEach(b => { const n = renderGuideBlock(b); if (n) sec.append(n); });
+    body.append(sec);
+  });
+  box.hidden = false; document.body.classList.add("guide-open");
+  applyTranslations(box);
+  showChapter(chapterId || g.chapters[0].id, true);
+  $("#guideClose").focus();
+}
+function showChapter(id, instant) {
+  document.querySelectorAll("#guideToc a").forEach(a => { const on = a.dataset.ch === id; a.classList.toggle("on", on); if (on) a.scrollIntoView({ block: "nearest", inline: "nearest" }); });
+  const sec = $("#gd-" + id); if (!sec) return;
+  const body = $("#guideBody");
+  body.scrollTo({ top: sec.offsetTop - 8, behavior: instant ? "auto" : "smooth" });
+}
+function closeGuide() { $("#guide").hidden = true; document.body.classList.remove("guide-open"); $("#helpFab").focus(); }
+/** Nút "?": SV thấy cả ở màn đăng nhập; GV chỉ thấy khi đã đăng nhập (trước đó nút mở hướng dẫn SV) */
+function syncHelpFab() {
+  const s = AUTH.get();
+  const fab = $("#helpFab");
+  fab.setAttribute("aria-label", s && s.role === "teacher" ? "Hướng dẫn cho giảng viên" : "Hướng dẫn sử dụng");
+  fab.title = fab.getAttribute("aria-label");
+}
+function initGuide() {
+  $("#helpFab").onclick = () => openGuide();
+  $("#guideClose").onclick = closeGuide;
+  $("#guide").addEventListener("click", e => { if (e.target.id === "guide") closeGuide(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#guide").hidden) closeGuide(); });
+  $("#guideBody").addEventListener("scroll", () => {
+    const body = $("#guideBody"); let cur = null;
+    body.querySelectorAll(".gd-ch").forEach(s => { if (s.offsetTop - body.scrollTop < 80) cur = s.id.slice(3); });
+    if (cur) document.querySelectorAll("#guideToc a").forEach(a => a.classList.toggle("on", a.dataset.ch === cur));
+  }, { passive: true });
+}
+
 /* ======================= KHỞI ĐỘNG ======================= */
 window.addEventListener("hashchange", route);
 bindAppearance();
+initGuide();
 route();
 </script>
 </body>
