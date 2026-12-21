@@ -438,6 +438,10 @@ table.sem td.tip, table.sem td[data-tip] { cursor: help; }
 table.sem td.tip:hover, table.sem td.tip:focus { background: var(--surface-2); outline: none; }
 #tipBox { position: fixed; z-index: 30; max-width: 340px; background: var(--ink); color: var(--surface); padding: 10px 12px; border-radius: 10px;
   font-size: .82rem; line-height: 1.45; white-space: pre-line; pointer-events: none; box-shadow: 0 8px 24px rgb(0 0 0 / .25); }
+.count-btn { padding: 2px 12px; min-height: 0; font-weight: 700; text-decoration: underline dotted; }
+.ratings-card { width: min(1100px, 96vw); max-height: 90vh; display: flex; flex-direction: column; gap: 8px; }
+.ratings-box { overflow: auto; min-height: 0; flex: 1; }
+.ratings-box thead th { position: sticky; top: 0; background: var(--surface-2); }
 table.sem td.todo { color: var(--danger); font-style: italic; }
 details.adv summary { cursor: pointer; font-weight: 600; color: var(--muted); }
 #planPanel h3 { margin-top: 4px; }
@@ -1011,7 +1015,7 @@ Object.assign(EN, {
   "Mỗi SV trình bày ít nhất (lần / học kỳ)":"Each student presents at least (times / semester)","Bốc thăm ưu tiên người chưa đủ số lần này; người đã đủ vẫn có thể bị gọi (xác suất thấp hơn) nên ai cũng phải chuẩn bị.":"The draw favours students below this count; others can still be called (less often), so everyone must prepare.",
   "Giấu các lượt chưa tới (khi chiếu màn hình)":"Hide upcoming rounds (when projecting)","Bấm ":"Click ","để thay người trình bày bằng bạn khác cùng nhóm (vắng, đã đi nhiều lần…). Chỉ đổi được trước khi mở chấm lượt đó.":"to replace a presenter with another member of the same group (absent, presented many times…). Only before rating opens for that round.",
   "Tổng kết học kỳ":"Semester summary","mỗi SV đi mấy lần, điểm từng lần · người chấm chấm mấy lần, bỏ mấy lượt":"presentations and scores per student · ratings given and missed","Người chấm":"Raters","CSV tổng hợp":"Summary CSV","CSV chi tiết":"Detailed CSV","Tải lại toàn bộ từ Google Sheet (sau khi chấm bù buổi cũ)":"Reload everything from Google Sheet (after late scoring of past sessions)"," buổi cũ lấy từ máy, tải mới ":" past sessions from this device, newly loaded ",
-  "Đổi người trình bày":"Replace presenter","Huỷ":"Cancel","đã đi ":"presented "," lần":" times","đang được bốc":"currently drawn","ẩn đến khi tới lượt":"hidden until that round","Số lần":"Times","Lần ":"Time ","chưa đi":"not yet","Được giao":"Assigned","Bỏ":"Missed","TB điểm đã cho":"Avg score given","Lệch so với bạn cùng bàn":"Deviation from tablemates","TB":"Avg","Chấm: ":"Rated: ","Chủ đề: ":"Topic: ","Điểm thành phần:":"Criteria scores:","Điểm bạn cho: ":"Score given: ","TB lần đó (mọi phiếu): ":"Average that time (all ratings): ","so với bạn cùng bàn":"vs tablemates","Bỏ chấm:":"Missed:"," Chưa có lịch sử học kỳ (Code.gs cần v4.2) → bốc thăm ngẫu nhiên đều.":" No semester history yet (needs Code.gs v4.2) → uniform random draw.","Đã bốc thăm · ẩn đến khi tới lượt":"Drawn · hidden until that round"," Ưu tiên ":" Prioritising "," SV chưa đủ ":" students below "," Cả lớp đã đủ ":" Whole class has reached ",": bốc thăm vẫn ưu tiên người đi ít hơn.":": the draw still favours those who presented less."," bạn chấm":" raters","Chưa có bạn nào chấm.":"No ratings yet.","GV: ":"Teacher: ","Chưa chấm: ":"Did not rate: ","Điểm lần này: ":"Score this time: ","Phân công":"Assignments","Hiểu biết công cụ":"Tool knowledge","Demo trên bài học thật":"Demo on a real lesson","Nhận định phản biện":"Critical evaluation","Trình bày & thời gian":"Delivery & timing"
+  "Đổi người trình bày":"Replace presenter","Huỷ":"Cancel","đã đi ":"presented "," lần":" times","đang được bốc":"currently drawn","ẩn đến khi tới lượt":"hidden until that round","Số lần":"Times","Lần ":"Time ","chưa đi":"not yet","Được giao":"Assigned","Bỏ":"Missed","TB điểm đã cho":"Avg score given","Lệch so với bạn cùng bàn":"Deviation from tablemates","TB":"Avg","Chấm: ":"Rated: ","Chủ đề: ":"Topic: ","Điểm thành phần:":"Criteria scores:","Điểm bạn cho: ":"Score given: ","TB lần đó (mọi phiếu): ":"Average that time (all ratings): ","so với bạn cùng bàn":"vs tablemates","Bỏ chấm:":"Missed:","Xem điểm từng lần chấm":"Show every rating"," lần chấm · TB điểm đã cho ":" ratings · avg given "," · lệch ":" · deviation ","Chấm ai":"Rated","Điểm bạn cho":"Score given","TB lần đó":"Avg that time","Lệch":"Deviation"," Chưa có lịch sử học kỳ (Code.gs cần v4.2) → bốc thăm ngẫu nhiên đều.":" No semester history yet (needs Code.gs v4.2) → uniform random draw.","Đã bốc thăm · ẩn đến khi tới lượt":"Drawn · hidden until that round"," Ưu tiên ":" Prioritising "," SV chưa đủ ":" students below "," Cả lớp đã đủ ":" Whole class has reached ",": bốc thăm vẫn ưu tiên người đi ít hơn.":": the draw still favours those who presented less."," bạn chấm":" raters","Chưa có bạn nào chấm.":"No ratings yet.","GV: ":"Teacher: ","Chưa chấm: ":"Did not rate: ","Điểm lần này: ":"Score this time: ","Phân công":"Assignments","Hiểu biết công cụ":"Tool knowledge","Demo trên bài học thật":"Demo on a real lesson","Nhận định phản biện":"Critical evaluation","Trình bày & thời gian":"Delivery & timing"
 });
 let LANG = storeLanguage();
 const TEXT_SOURCE = new WeakMap();
@@ -2003,12 +2007,27 @@ function presTip(p, x) {
     tr("Điểm lần này: ") + (f1(x.final) || "–")];
   return lines.filter(Boolean).join("\n");
 }
-function ratingTip(x) {
-  const crit = Object.entries(x.detail || {}).map(([n, v]) => `  • ${n}: ${v}`).join("\n");
-  return [tr(`Chấm: ${x.presenter}`), `${x.session} · ${tr("Lượt " + x.round)}`, x.topic ? tr("Chủ đề: ") + x.topic : null,
-    crit ? tr("Điểm thành phần:") + "\n" + crit : null,
-    tr("Điểm bạn cho: ") + f1(x.total) + "/10",
-    x.presAvg === null ? null : tr("TB lần đó (mọi phiếu): ") + f1(x.presAvg) + (x.others === null ? "" : `  (${fsign(x.total - x.others)} ${tr("so với bạn cùng bàn")})`)].filter(Boolean).join("\n");
+/** Bấm số "Đã chấm": bảng mọi lần chấm của một SV (một học kỳ có thể vài trăm phiếu → không dàn cột) */
+function openRatings(p) {
+  const crit = [...new Set(p.ratings.flatMap(x => Object.keys(x.detail || {})))];
+  const bg = el("div", { class: "modal-bg" }), close = () => { bg.remove(); document.removeEventListener("keydown", esc); };
+  const esc = e => { if (e.key === "Escape") close(); };
+  const rows = p.ratings.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.round - b.round);
+  bg.append(el("div", { class: "panel ratings-card", role: "dialog", "aria-modal": "true", "aria-label": p.name },
+    el("div", { class: "row", style: "justify-content:space-between" },
+      el("h2", {}, p.name), el("button", { type: "button", onclick: close, "aria-label": "Đóng" }, "✕")),
+    el("p", { class: "muted small" }, `${p.ratings.length} lần chấm · TB điểm đã cho ${f1(mean(p.given))} · lệch ${fsign(mean(p.devs)) || "—"}`),
+    el("div", { class: "tablebox ratings-box" }, el("table", { class: "sem" },
+      el("thead", {}, el("tr", {}, ["#", "Buổi", "Lượt", "Chấm ai", ...crit, "Điểm bạn cho", "TB lần đó", "Lệch"].map(h => el("th", {}, h)))),
+      el("tbody", {}, rows.map((x, i) => { const d = x.others === null ? null : x.total - x.others;
+        return el("tr", {}, el("td", { class: "num muted" }, i + 1), el("td", {}, x.session), el("td", { class: "num" }, x.round),
+          el("td", {}, x.presenter, el("span", { class: "sub" }, x.topic)),
+          crit.map(c => el("td", { class: "num" }, x.detail && x.detail[c] !== undefined ? x.detail[c] : "")),
+          el("td", { class: "num" }, el("b", {}, f1(x.total))), el("td", { class: "num" }, f1(x.presAvg)),
+          el("td", { class: "num" + (d !== null && Math.abs(d) >= 1.5 ? " warn" : "") }, d === null ? "" : fsign(d))); }))))));
+  bg.addEventListener("click", e => { if (e.target === bg) close(); });
+  document.addEventListener("keydown", esc);
+  document.body.append(bg); applyTranslations(bg);
 }
 const f1 = x => x === null || x === undefined || isNaN(x) ? "" : (Math.round(x * 10) / 10).toFixed(1);
 const fsign = x => x === null || isNaN(x) ? "" : (x > 0 ? "+" : "") + f1(x);
@@ -2036,16 +2055,12 @@ function renderSemester() {
       el("td", { class: "num" }, el("b", {}, f1(mean(p.pres.map(x => x.final).filter(x => x !== null)))))))));
   } else {
     setText($("#semHelp"), "Được giao = số lượt có người trình bày tại bàn mình (trừ lượt mình đi). Lệch = điểm bạn cho trừ TB các bạn cùng bàn chấm cùng người: dương là chấm rộng tay, âm là khắt khe.");
-    const maxR = Math.max(1, ...L.map(p => p.ratings.length));
-    t.append(el("thead", {}, el("tr", {}, ["Nhóm", "MSSV", "Họ tên", "Được giao", "Đã chấm", "Bỏ"].map(h => el("th", {}, h)),
-      Array.from({ length: maxR }, (_, i) => el("th", {}, "Lần " + (i + 1))),
-      ["TB điểm đã cho", "Lệch so với bạn cùng bàn"].map(h => el("th", {}, h)))));
+    t.append(el("thead", {}, el("tr", {}, ["Nhóm", "MSSV", "Họ tên", "Được giao", "Đã chấm", "Bỏ", "TB điểm đã cho", "Lệch so với bạn cùng bàn"].map(h => el("th", {}, h)))));
     t.append(el("tbody", {}, L.map(p => el("tr", {},
       el("td", {}, p.group), el("td", { class: "num" }, p.id), el("td", {}, p.name),
-      el("td", { class: "num" }, p.assigned), el("td", { class: "num" }, p.rated),
+      el("td", { class: "num" }, p.assigned),
+      el("td", { class: "num" }, p.ratings.length ? el("button", { type: "button", class: "count-btn", title: "Xem điểm từng lần chấm", onclick: () => openRatings(p) }, p.rated) : p.rated),
       el("td", { class: "num" + (p.missed.length ? " warn" : ""), "data-tip": p.missed.length ? tr("Bỏ chấm:") + "\n" + p.missed.join("\n") : null, tabindex: p.missed.length ? "0" : null }, p.missed.length),
-      Array.from({ length: maxR }, (_, i) => { const x = p.ratings[i]; if (!x) return el("td", {});
-        return el("td", { class: "num tip", tabindex: "0", "data-tip": ratingTip(x) }, el("b", {}, f1(x.total)), el("span", { class: "sub" }, `${x.date || ""} · L${x.round}`)); }),
       el("td", { class: "num" }, f1(mean(p.given))),
       el("td", { class: "num" + (Math.abs(mean(p.devs) || 0) >= 1.5 ? " warn" : "") }, fsign(mean(p.devs)))))));
   }
@@ -2077,10 +2092,8 @@ function semCsv(long) {
     L.forEach(p => p.pres.forEach(x => rows.push([x.session, x.date, x.round, p.group, p.id, p.name, x.topic, x.n, f1(x.peerAvg), f1(x.gvAvg), f1(x.final)])));
     downloadCsv(rows, `chi-tiet-trinh-bay-${cls}.csv`);
   } else if (!long) {
-    const maxR = Math.max(1, ...L.map(p => p.ratings.length));
-    downloadCsv([["Nhom", "MSSV", "Ho ten", "Duoc giao", "Da cham", "Bo", "Cac luot bo"].concat(...Array.from({ length: maxR }, (_, i) => [`Lan ${i + 1} - Diem`, `Lan ${i + 1} - Cham ai`]), ["TB diem da cho", "Lech so voi ban cung ban"])]
-      .concat(L.map(p => [p.group, p.id, p.name, p.assigned, p.rated, p.missed.length, p.missed.join("; ")]
-        .concat(...Array.from({ length: maxR }, (_, i) => p.ratings[i] ? [f1(p.ratings[i].total), `${p.ratings[i].presenter} (${p.ratings[i].session} · L${p.ratings[i].round})`] : ["", ""]), [f1(mean(p.given)), fsign(mean(p.devs))]))), `tong-ket-nguoi-cham-${cls}.csv`);
+    downloadCsv([["Nhom", "MSSV", "Ho ten", "Duoc giao", "Da cham", "Bo", "Cac luot bo", "TB diem da cho", "Lech so voi ban cung ban"]]
+      .concat(L.map(p => [p.group, p.id, p.name, p.assigned, p.rated, p.missed.length, p.missed.join("; "), f1(mean(p.given)), fsign(mean(p.devs))])), `tong-ket-nguoi-cham-${cls}.csv`);
   } else {
     downloadCsv([["Buoi", "Ngay", "Luot", "MSSV nguoi cham", "Nguoi cham", "Nguoi trinh bay", "Diem thanh phan", "Diem da cho", "TB cac ban khac", "Lech"]]
       .concat(SEM.rep.detail.map(d => [d.session, d.date, d.round, d.raterId, d.raterName, d.presenter, Object.entries(d.detail || {}).map(([n, v]) => `${n}: ${v}`).join("; "), d.total, f1(d.others), d.others === null ? "" : fsign(d.total - d.others)])), `chi-tiet-phieu-cham-${cls}.csv`);
