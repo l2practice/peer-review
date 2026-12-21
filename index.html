@@ -6,7 +6,7 @@
 <title>Jigsaw Micro-present</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lexend:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lexend:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* Layout: thanh điều hướng theo bước (Thiết lập → Phân công → Trình chiếu → Kết quả); trang SV (#score) là một cột cho điện thoại. */
@@ -538,7 +538,6 @@ body.scoring .clock > .row:not(.timeset) button:not(.primary) { background: var(
 .home-card span { color: var(--muted); line-height: 1.5; }
 .home-card .home-ico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-size: 1.5rem; font-weight: 800; color: #fff; background: var(--gc); }
 .home-link { min-height: 40px; }
-#tab-home a:not(.home-card) { color: var(--accent); font-weight: 600; }
 .days { display: flex; flex-wrap: wrap; gap: 6px; }
 .days label { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); font-weight: 600; font-size: .86rem; cursor: pointer; }
 .days label:has(input:checked) { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -605,6 +604,44 @@ body.attfs .att-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1f
 .att-ok b { font-size: 1.15rem; color: var(--ok); }
 .att-sum { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
 .att-sum b { margin-right: 4px; }
+
+/* ---------- v5.1: trang chủ GV theo bản thiết kế ---------- */
+body.on-home #teacher > header.top { display: none; }
+#tab-home { gap: 0; }
+.hm-top { display: flex; justify-content: space-between; align-items: center; padding: 6px 2px 16px; border-bottom: 1px solid var(--line); }
+.hm-brand { display: inline-flex; align-items: center; gap: 14px; font-size: 1.35rem; letter-spacing: -.01em; }
+.hm-brand b { font-weight: 700; }
+.hm-sep { width: 1px; height: 28px; background: var(--line); display: inline-block; }
+.hm-logout { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; border: 0; background: transparent; box-shadow: none; color: var(--ink); font-weight: 600; font-size: 1.05rem; padding: 6px 4px; }
+.hm-title { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: clamp(2.4rem, 6.2vw, 4.6rem); letter-spacing: -.035em; line-height: 1.05;
+  text-align: center; margin: 30px 0 18px; color: var(--ink); }
+.hm-class { display: flex; justify-content: center; margin-bottom: 34px; }
+.hm-class select { width: min(380px, 100%); min-height: 54px; font-size: 1.15rem; font-weight: 600; padding: 10px 22px; border-radius: 12px; background-color: var(--surface); border: 1.5px solid var(--ink); }
+.hm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 26px; }
+.hm-card { --hc: #3f6b45; --hc-line: #3f6b45; display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--hc-line) 55%, var(--line)); }
+.hm-card.pres { --hc: #a4492a; --hc-line: #c9744f; }
+.hm-card img { display: block; width: 100%; height: auto; aspect-ratio: 720 / 353; object-fit: cover; border-bottom: 1px solid color-mix(in srgb, var(--hc-line) 35%, var(--line)); }
+.hm-body { display: grid; gap: 6px; justify-items: start; padding: 26px 34px 30px; }
+.hm-body h2 { font-family: var(--display); font-size: clamp(1.9rem, 3.2vw, 2.6rem); font-weight: 800; letter-spacing: -.03em; margin: 0; }
+.hm-body p { margin: 0 0 18px; font-size: 1.12rem; color: var(--ink); opacity: .85; }
+.hm-btn { display: inline-flex; align-items: center; gap: 30px; padding: 14px 32px; border-radius: 10px; background: var(--hc); color: #fff !important; font-weight: 600; font-size: 1.2rem;
+  text-decoration: none; box-shadow: 0 6px 16px color-mix(in srgb, var(--hc) 28%, transparent); transition: transform .15s ease, filter .15s ease; }
+.hm-btn:hover { filter: brightness(1.08); } .hm-btn:active { transform: translateY(1px); }
+.hm-btn:focus-visible { outline: 3px solid var(--hc); outline-offset: 3px; }
+.hm-settings { margin-top: 26px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); }
+.hm-settings > summary { list-style: none; display: flex; align-items: center; gap: 22px; padding: 18px 34px; cursor: pointer; }
+.hm-settings > summary::-webkit-details-marker { display: none; }
+.hm-settings > summary b { font-size: 1.35rem; font-weight: 700; }
+.hm-settings .hm-sub { color: var(--muted); font-size: 1.05rem; flex: 1; }
+.hm-chev { margin-left: auto; flex: none; transition: transform .2s ease; } .hm-settings[open] .hm-chev { transform: rotate(90deg); }
+.hm-settings-body { padding: 0 20px 20px; }
+.hm-settings-body > .panel { box-shadow: none; border: 1px solid var(--line); }
+:root[data-theme="dark"] .hm-card.att { --hc: #4e7d57; } :root[data-theme="dark"] .hm-card.pres { --hc: #b5583a; }
+:root[data-theme="dark"] .hm-card img { filter: brightness(.88); }
+@media (max-width: 640px) {
+  .hm-body { padding: 20px; } .hm-settings > summary { padding: 16px 18px; gap: 12px; } .hm-settings .hm-sub { display: none; }
+  .hm-brand { font-size: 1rem; gap: 10px; white-space: nowrap; } .hm-logo { width: 36px; height: 30px; } .hm-logout { font-size: .95rem; gap: 6px; } .hm-btn { gap: 18px; padding: 12px 22px; }
+}
 </style>
 </head>
 <body>
@@ -697,19 +734,40 @@ body.attfs .att-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1f
 
   <!-- Trang chủ GV: chọn Điểm danh hoặc Thuyết trình -->
   <section id="tab-home" class="stack" hidden>
-    <div class="home-grid">
-      <a class="home-card" href="#att" style="--gc:var(--g4)">
-        <span class="home-ico" aria-hidden="true">✓</span>
-        <b>Điểm danh</b>
-        <span>Quét mã QR trên điện thoại sinh viên. Màn chiếu cho cả lớp thấy ai đã có mặt, tự tính đi muộn theo giờ vào lớp.</span>
-      </a>
-      <a class="home-card" href="#setup" style="--gc:var(--g2)">
-        <span class="home-ico" aria-hidden="true">▶</span>
-        <b>Thuyết trình</b>
-        <span>Jigsaw hoặc hai dãy A – B. Bốc thăm, đồng hồ, chấm chéo và điểm hiện trực tiếp.</span>
-      </a>
+    <div class="hm-top">
+      <span class="hm-brand"><svg class="hm-logo" width="48" height="40" viewBox="0 0 48 40" aria-hidden="true"><rect x="2" y="2" width="22" height="22" rx="5" fill="#4e6e58"/><rect x="18" y="14" width="22" height="22" rx="5" fill="#d9894f"/><rect x="18" y="14" width="6" height="10" fill="#7a7a4f"/></svg><span class="hm-sep" aria-hidden="true"></span><b>Jigsaw Micro-present</b></span>
+      <button type="button" class="hm-logout" data-logout><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/><path d="M10 12h10M16 8l4 4-4 4"/></svg>Đăng xuất</button>
     </div>
-    <p class="muted small">Lớp và tài khoản sinh viên dùng chung cho điểm danh và thuyết trình: sửa ở đây là cả hai cùng đổi.</p>
+    <h1 class="hm-title">Không gian lớp học</h1>
+    <div class="hm-class" id="homeClassSlot"></div>
+    <div class="hm-grid">
+      <article class="hm-card att">
+        <img src="home-attendance.webp" alt="" width="720" height="353" loading="eager">
+        <div class="hm-body">
+          <h2>Điểm danh</h2>
+          <p>Quét mã QR và theo dõi giờ vào lớp.</p>
+          <a class="hm-btn" href="#att">Mở điểm danh <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </article>
+      <article class="hm-card pres">
+        <img src="home-presentation.webp" alt="" width="720" height="353" loading="eager">
+        <div class="hm-body">
+          <h2>Thuyết trình</h2>
+          <p>Tổ chức Jigsaw hoặc chia hai dãy A – B.</p>
+          <a class="hm-btn" href="#setup">Mở thuyết trình <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </article>
+    </div>
+    <details class="hm-settings" id="homeSettings">
+      <summary>
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/><circle cx="15" cy="12" r="2" fill="var(--surface)"/><circle cx="9" cy="18" r="2" fill="var(--surface)"/></svg>
+        <span class="hm-sep" aria-hidden="true"></span>
+        <b>Lớp &amp; cài đặt</b>
+        <span class="hm-sub">Quản lý sinh viên và lịch học</span>
+        <svg class="hm-chev" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </summary>
+      <div class="stack hm-settings-body">
+        <p class="muted small">Lớp và tài khoản sinh viên dùng chung cho điểm danh và thuyết trình: sửa ở đây là cả hai cùng đổi.</p>
     <div class="panel">
       <div class="row" style="justify-content:space-between">
         <h2>Lớp học của tôi</h2>
@@ -765,6 +823,8 @@ body.attfs .att-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1f
       <div class="stack" style="margin-top:12px">
         <div class="field"><label for="apiUrl">URL Web App (Apps Script, kết thúc bằng /exec)</label><input id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
         <div class="row"><button class="primary" id="btnSaveCfg">Lưu & kiểm tra kết nối</button><span class="status" id="cfgStatus"></span></div>
+      </div>
+    </details>
       </div>
     </details>
   </section>
@@ -2418,6 +2478,10 @@ function route() {
   $("#sessionLine").hidden = !PRES_TABS.includes(tab);
   $("#homeLink").hidden = tab === "home";
   document.querySelectorAll("nav.tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
+  document.body.classList.toggle("on-home", tab === "home");
+  const sel = $("#classSelect");
+  if (tab === "home") $("#homeClassSlot").append(sel);
+  else if (sel.parentElement.id === "homeClassSlot") $("#homeLink").after(sel);
   if (tab === "att") enterAtt();
   if (tab === "scan") enterScan();
   if (tab === "run") { renderRun(); renderQr(); }
@@ -2658,6 +2722,7 @@ function renderClassTable() {
   t.append(tb);
 }
 function editClass(c) {
+  if ($("#homeSettings")) $("#homeSettings").open = true;
   $("#clsFormPanel").dataset.classId = c ? c.classId : "";
   setText($("#clsFormTitle"), c ? "Sửa lớp: " + c.name : "Tạo lớp mới");
   $("#clsName").value = c ? c.name : ""; $("#clsSemester").value = c ? (c.semester || "") : "";
