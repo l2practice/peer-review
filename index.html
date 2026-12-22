@@ -582,6 +582,11 @@ button.danger:hover { background: rgb(163 53 42 / .08); }
 .att-menu > div { background: var(--surface); border-radius: 20px; padding: 20px; display: grid; gap: 8px; width: min(360px, 100%); box-shadow: var(--shadow-soft); }
 .att-menu h3 { margin: 0; } .att-menu .muted { margin: 0 0 6px; }
 .att-menu button { text-align: left; }
+.pick-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.pick-list:empty { display: none; }
+.pick-list button { width: 100%; text-align: left; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; padding: 10px 12px; min-height: 48px; }
+.pick-list .pick-st { margin-left: auto; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: rgb(0 0 0 / .06); }
+.pick-list .pick-st.present { color: #2f6b45; } .pick-list .pick-st.late { color: #a5651c; } .pick-list .pick-st.absent { color: #a3352a; } .pick-list .pick-st.excused { color: #2f5e93; }
 .att-menu:has(.att-pop) { background: transparent; display: block; padding: 0; }
 .att-menu .att-pop { background: var(--surface); border-radius: 14px; padding: 6px; display: grid; gap: 2px; width: auto; min-width: 170px; box-shadow: 0 10px 30px rgb(27 38 50 / .22); border: 1px solid rgb(0 0 0 / .08); }
 .att-pop button { font: 600 15px/1.2 inherit; border: 0; background: transparent; padding: 9px 12px; border-radius: 9px; display: flex; align-items: center; gap: 10px; min-height: 0; box-shadow: none; }
@@ -1017,8 +1022,9 @@ th.sortable:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
     <p class="status" id="camMsg"></p>
     <div class="row" style="justify-content:space-between"><b class="num" id="scanCount">0 / 0</b><span class="muted small" id="scanQueue"></span></div>
     <div class="panel">
-      <h3>Sinh viên không có điện thoại? Nhập MSSV</h3>
-      <div class="row"><input id="manualId" inputmode="text" autocomplete="off" placeholder="VD: 1254030104" style="flex:1;min-width:160px"><button class="primary" type="button" id="btnManual">Ghi có mặt</button></div>
+      <h3>Sinh viên không có điện thoại? Gõ tên hoặc MSSV</h3>
+      <div class="row"><input id="manualId" type="search" inputmode="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="VD: Lan, Thanh Lan hoặc 1231120031" aria-controls="manualList" style="flex:1;min-width:160px"><button class="primary" type="button" id="btnManual">Ghi có mặt</button></div>
+      <ul class="pick-list" id="manualList" role="listbox" aria-label="Sinh viên khớp"></ul>
     </div>
     <h3>Vừa quét</h3>
     <ul class="scanlog" id="scanLog"></ul>
@@ -3681,11 +3687,45 @@ async function submitScan(code, id, stu, manual) {
   ATT.log.unshift(entry); renderScanLog();
   const c = attCounts(); $("#scanCount").textContent = `${c.present + c.late} / ${ATT.roster.length} đã điểm danh`;
 }
+/* Gõ tên (không dấu cũng được) hoặc MSSV → hiện danh sách khớp, chạm để ghi có mặt */
+const fold = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
+function manualMatches(q) {
+  const f = fold(q); if (!f) return [];
+  const words = f.split(/\s+/);
+  return ATT.roster.map(s => {
+    const id = s.id.toLowerCase(), nm = fold(s.name), parts = nm.split(/\s+/);
+    let score = -1;
+    if (id === f) score = 100;
+    else if (/\d/.test(f) && id.includes(f)) score = id.startsWith(f) ? 60 : 50;
+    else if (words.every(w => parts.some(p => p.startsWith(w)))) score = (parts[parts.length - 1].startsWith(words[words.length - 1]) ? 40 : 30) - parts.length * 0.1;
+    else if (nm.includes(f)) score = 10;
+    return { s, score };
+  }).filter(x => x.score >= 0).sort((a, b) => b.score - a.score || a.s.name.localeCompare(b.s.name, "vi")).slice(0, 8).map(x => x.s);
+}
+function renderManualList() {
+  const ul = $("#manualList"), q = $("#manualId").value, list = manualMatches(q);
+  ul.replaceChildren(...list.map(s => {
+    const r = ATT.recs[s.id.toLowerCase()];
+    return el("li", {}, el("button", { type: "button", role: "option", onclick: () => manualPick(s) },
+      el("b", {}, s.name), el("span", { class: "muted small" }, ` ${s.id}${s.group ? " · N" + s.group : ""}`),
+      r ? el("span", { class: "pick-st " + r.s }, recText(r)) : null));
+  }));
+  if (q.trim() && !list.length) ul.append(el("li", { class: "muted small" }, "Không có ai khớp. Gõ đủ MSSV rồi bấm Ghi có mặt."));
+}
+function manualPick(stu) {
+  const n = $("#manualId"); n.value = ""; renderManualList();
+  scanOverlay(stu.name, stu.id, "wait", "Đang ghi…");
+  submitScan("", stu.id, stu, true);
+}
 function manualScan() {
-  const n = $("#manualId"), id = n.value.trim(); if (!id) return;
-  const stu = ATT.roster.find(s => s.id.toLowerCase() === id.toLowerCase());
-  n.value = ""; scanOverlay(stu ? stu.name : id, id, "wait", "Đang ghi…");
-  submitScan("", id, stu, true);
+  const n = $("#manualId"), q = n.value.trim(); if (!q) return;
+  const exact = ATT.roster.find(s => s.id.toLowerCase() === q.toLowerCase());
+  const list = exact ? [exact] : manualMatches(q);
+  if (list.length === 1) return manualPick(list[0]);
+  if (list.length > 1) { renderManualList(); return toast("Có nhiều người khớp – chạm vào đúng tên trong danh sách."); }
+  // Không có trong danh sách lớp: vẫn gửi MSSV lên máy chủ như trước
+  n.value = ""; renderManualList(); scanOverlay(q, q, "wait", "Đang ghi…");
+  submitScan("", q, null, true);
 }
 
 function initAttendance() {
@@ -3705,7 +3745,8 @@ function initAttendance() {
   };
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("attfs"); });
   $("#btnManual").onclick = manualScan;
-  $("#manualId").addEventListener("keydown", e => { if (e.key === "Enter") manualScan(); });
+  $("#manualId").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); manualScan(); } });
+  $("#manualId").addEventListener("input", renderManualList);
 }
 
 /* ======================= ĐIỂM DANH (SINH VIÊN): mã QR đổi mỗi 20 giây ======================= */
