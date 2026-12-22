@@ -42,6 +42,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
+/* iPhone (Safari): không tự phóng chữ, không cho trang rộng hơn màn hình */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { overflow-x: clip; }
 body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); }
 .wrap { max-width: 1440px; margin: 0 auto; padding-block: 20px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -64,6 +67,8 @@ nav.tabs a:focus-visible, button:focus-visible, input:focus-visible, textarea:fo
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 12px; min-width: 0; box-shadow: 0 8px 24px rgba(27,38,50,.055); }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .stack { display: grid; gap: 16px; }
+/* Safari tính bề rộng tối thiểu của ô grid theo nội dung (ô chọn lớp dài, bảng lớp) → đẩy cả trang lệch phải. Cho co lại. */
+.stack > * { min-width: 0; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .toolbar-controls { display:flex; gap:8px; align-items:center; }
 .toolbar-controls select { width:auto; min-width:112px; min-height:42px; padding:7px 10px; font-size:.86rem; }
@@ -632,7 +637,8 @@ body.on-home #teacher > header.top { display: none; }
   text-align: center; margin: 30px 0 18px; color: var(--ink); }
 .hm-class { display: flex; justify-content: center; margin-bottom: 34px; }
 .hm-class select { width: auto; min-width: min(380px, 100%); max-width: 100%; text-align: center; text-align-last: center; min-height: 54px; font-size: 1.15rem; font-weight: 600; padding: 10px 44px 10px 22px; border-radius: 12px; background-color: var(--surface); border: 1.5px solid var(--ink); }
-.hm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 26px; }
+.hm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 26px; }
+.hm-grid > *, .hm-class > * { min-width: 0; }
 .hm-card { --hc: #3f6b45; --hc-line: #3f6b45; display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--hc-line) 55%, var(--line)); }
 .hm-card.pres { --hc: #a4492a; --hc-line: #c9744f; }
 .hm-card img { display: block; width: 100%; height: auto; aspect-ratio: 720 / 353; object-fit: cover; border-bottom: 1px solid color-mix(in srgb, var(--hc-line) 35%, var(--line)); }
@@ -654,6 +660,7 @@ body.on-home #teacher > header.top { display: none; }
 :root[data-theme="dark"] .hm-card.att { --hc: #4e7d57; } :root[data-theme="dark"] .hm-card.pres { --hc: #b5583a; }
 :root[data-theme="dark"] .hm-card img { filter: brightness(.88); }
 @media (max-width: 640px) {
+  .hm-class select { width: 100%; min-width: 0; }
   .hm-body { padding: 20px; } .hm-settings > summary { padding: 16px 18px; gap: 12px; } .hm-settings .hm-sub { display: none; }
   .hm-brand { font-size: 1rem; gap: 10px; white-space: nowrap; } .hm-logo { width: 36px; height: 30px; } .hm-logout { font-size: .95rem; gap: 6px; } .hm-btn { gap: 18px; padding: 12px 22px; }
 }
