@@ -75,6 +75,7 @@ nav.tabs a:focus-visible, button:focus-visible, input:focus-visible, textarea:fo
 .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .field { display: grid; gap: 4px; }
 .field label { font-weight: 600; font-size: .88rem; }
+@media (pointer: coarse) { input, textarea, select { font-size: max(16px, 1em) !important; } }
 input, textarea, select { font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; }
 textarea { min-height: 180px; resize: vertical; font-size: .9rem; line-height: 1.45; }
 input[type=number] { width: 90px; }
@@ -3643,6 +3644,7 @@ async function enterScan() {
       { fps: 12, qrbox: (w, h) => { const s = Math.floor(Math.min(w, h) * 0.72); return { width: s, height: s }; } },
       onScan, () => {});
     ATT.scanning = true; ATT.starting = false;
+    if (location.hash !== "#scan") return leaveScan();   // đã rời trang trong lúc camera đang mở
     setStatus(msg, "Đưa mã QR của SV vào khung. Không cần bấm gì.", "ok");
   } catch (e) {
     ATT.starting = false;
@@ -3651,6 +3653,14 @@ async function enterScan() {
 }
 function leaveScan() {
   if (ATT.scanner && ATT.scanning) { ATT.scanning = false; ATT.scanner.stop().then(() => { try { ATT.scanner.clear(); } catch {} }).catch(() => {}); }
+  resetViewport();
+}
+/** Rời màn quét: bỏ focus ô nhập (iPhone tự phóng to khi gõ) và kéo trang về sát lề trái, để trang chủ không bị lệch. */
+function resetViewport() {
+  const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur();
+  document.body.classList.remove("attfs");
+  if (scrollX) window.scrollTo(0, scrollY);
+  document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0;
 }
 /** Mã SV: "AT1|MSSV|cửa sổ|chữ ký". Hiện tên ngay theo danh sách lớp, rồi chờ máy chủ kiểm chữ ký. */
 function onScan(text) {
