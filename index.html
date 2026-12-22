@@ -2635,6 +2635,8 @@ function route() {
   $("#teacher").hidden = false; $("#student").hidden = true;
   let tab = TABS.includes(h) ? h : "home";
   $("#homeAttBtn").setAttribute("href", IS_PHONE() ? "#scan" : "#att");
+  // Điện thoại GV: tải sẵn thư viện quét khi rảnh, bấm "Mở điểm danh" là mở camera ngay
+  if (IS_PHONE() && !window.Html5Qrcode) (window.requestIdleCallback || (f => setTimeout(f, 800)))(() => loadQrLib().catch(() => {}));
   if (curTab === "scan" && tab !== "scan") leaveScan();
   if (curTab === "att" && tab !== "att") leaveAtt();
   curTab = tab;
@@ -3594,7 +3596,10 @@ function attHistCsv() {
 }
 
 /* ---------- Quét bằng camera ---------- */
-const QR_LIB = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
+// Thư viện quét đặt ngay trong repo (cùng máy chủ, có cache) thay vì tải từ unpkg mỗi lần
+const QR_LIB = "html5-qrcode.min.js";
+let qrLibP = null;
+const loadQrLib = () => qrLibP || (qrLibP = loadScript(QR_LIB).catch(e => { qrLibP = null; throw e; }));
 function loadScript(src) {
   return new Promise((ok, fail) => {
     if (window.Html5Qrcode) return ok();
@@ -3628,18 +3633,21 @@ function renderScanLog() {
 }
 async function enterScan() {
   if (!CLS.current) { location.hash = "#home"; return; }
-  if (!ATT.roster.length || !ATT.today || ATT.date !== ATT.today) { ATT.date = ""; await loadAttDay(true); }
-  renderAttMode(); renderScanLog(); announceLive();
-  $("#scanCount").textContent = `${attCounts().present + attCounts().late} / ${ATT.roster.length} đã điểm danh`;
   setText($("#scanClass"), CLS.current.name);
+  // Mở camera song song với việc tải danh sách lớp (trước đây phải chờ máy chủ Google trả danh sách rồi mới mở camera)
+  const showRoster = () => { renderAttMode(); renderScanLog(); announceLive();
+    $("#scanCount").textContent = `${attCounts().present + attCounts().late} / ${ATT.roster.length} đã điểm danh`; };
+  if (!ATT.roster.length || !ATT.today || ATT.date !== ATT.today) { ATT.date = ""; loadAttDay(true).then(showRoster, showRoster); }
+  showRoster();
   const msg = $("#camMsg");
   if (!window.isSecureContext) return setStatus(msg, "Camera chỉ chạy trên trang https.", "err");
   try {
     setStatus(msg, "Đang mở camera…");
-    await loadScript(QR_LIB);
+    await loadQrLib();
     if (location.hash !== "#scan" || ATT.scanning || ATT.starting) return;
     ATT.starting = true;
-    ATT.scanner = ATT.scanner || new Html5Qrcode("reader", { verbose: false });
+    ATT.scanner = ATT.scanner || new Html5Qrcode("reader", { verbose: false, formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+      experimentalFeatures: { useBarCodeDetectorIfSupported: true } });   // chỉ đọc QR; Android dùng bộ đọc có sẵn của máy (nhanh hơn)
     await ATT.scanner.start({ facingMode: "environment" },
       { fps: 12, qrbox: (w, h) => { const s = Math.floor(Math.min(w, h) * 0.72); return { width: s, height: s }; } },
       onScan, () => {});
