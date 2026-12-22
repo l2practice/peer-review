@@ -712,6 +712,13 @@ body.fs .help-fab, body.attfs .help-fab, body.guide-open .help-fab { display: no
 .gd-toc { overflow: auto; padding: 14px 10px; border-right: 1px solid var(--line); display: grid; align-content: start; gap: 4px; background: var(--surface-2); }
 .gd-toc a { display: block; padding: 9px 12px; border-radius: 12px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: .92rem; }
 .gd-toc a:hover { background: var(--surface); } .gd-toc a.on { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
+.gd-fig { margin: 14px 0 18px; display: grid; justify-items: center; gap: 6px; }
+.gd-fig a { display: block; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 6px 18px rgb(27 38 50 / .10); background: var(--surface); }
+.gd-fig img { display: block; width: 100%; height: auto; }
+.gd-fig.phone a { max-width: 260px; border-radius: 22px; } .gd-fig.mid a { max-width: 380px; }
+.gd-figrow { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.gd-figrow .gd-fig { flex: 1 1 200px; max-width: 260px; }
+.gd-fig figcaption { font-size: .9rem; color: var(--muted); text-align: center; max-width: 520px; }
 .gd-body { position: relative; overflow: auto; padding: 8px 28px 40vh; scroll-behavior: smooth; }
 .gd-ch { padding: 18px 0 8px; border-bottom: 1px dashed var(--line); }
 .gd-ch h3 { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; margin: 0 0 10px; }
@@ -3857,6 +3864,7 @@ const GUIDE = {
           "Nếu được hỏi, <b>chọn nhóm</b> cho từng lớp.",
           "Đặt <b>mật khẩu</b> (ít nhất 6 ký tự), nhập lại lần nữa, bấm <b>Tạo tài khoản</b>."
         ]],
+        ["img", "guide/st-signup.webp", "Nhập MSSV: app hiện tên và lớp của bạn, sau đó đặt mật khẩu.", "phone"],
         ["tip", "Báo <b>“MSSV chưa có trong danh sách lớp”</b>: kiểm tra lại MSSV. Nếu đúng mà vẫn báo, nhắn giảng viên thêm bạn vào danh sách. Nếu giảng viên đưa <b>mã lớp</b>, bấm <b>Tôi có mã lớp</b> và làm theo."],
         ["tip", "Báo <b>“MSSV này đã có tài khoản”</b>: bạn đăng ký rồi, chỉ cần đăng nhập."]
       ]},
@@ -3866,6 +3874,7 @@ const GUIDE = {
           "Chỉ đánh dấu <b>Ghi nhớ đăng nhập</b> trên điện thoại của riêng bạn.",
           "Vào được rồi, trang chủ có hai thẻ: <b>Điểm danh</b> và <b>Chấm thuyết trình</b>."
         ]],
+        ["img", "guide/st-home.webp", "Trang chủ sinh viên: thẻ Điểm danh và thẻ Chấm thuyết trình.", "phone"],
         ["tip", "<b>Quên mật khẩu?</b> Báo giảng viên đặt lại. Mật khẩu tạm là <b>chính MSSV của bạn</b>; đăng nhập xong app sẽ yêu cầu bạn đặt mật khẩu mới."],
         ["p", "Đổi mật khẩu bất cứ lúc nào: <b>Chấm thuyết trình</b> → <b>Đổi mật khẩu</b>."]
       ]},
@@ -3875,8 +3884,9 @@ const GUIDE = {
           "Đưa màn hình cho giảng viên quét. Nên <b>tăng độ sáng</b> và giữ điện thoại yên.",
           "Được ghi nhận, điện thoại báo <b>“✓ Đã điểm danh”</b> kèm tên môn và giờ."
         ]],
+        ["img", "guide/st-qr.webp", "Mã QR điểm danh của bạn: đưa màn hình này cho giảng viên quét.", "phone"],
         ["tip", "Mã <b>tự đổi sau mỗi 20 giây</b>. Ảnh chụp màn hình gửi bạn khác sẽ hết hạn, không điểm danh hộ được."],
-        ["p", "Đầu giờ, giảng viên có thể tính <b>đi muộn</b> theo giờ vào lớp: <b>Muộn ≤10′</b>, <b>≤20′</b> hoặc <b>&gt;20′</b>. Không có điện thoại? Báo giảng viên nhập MSSV giúp bạn."]
+        ["p", "Đầu giờ, giảng viên có thể tính <b>đi muộn</b> theo giờ vào lớp: <b>Muộn ≤10′</b>, <b>≤20′</b> hoặc <b>&gt;20′</b>. Không có điện thoại? Báo giảng viên ghi tay giúp bạn."]
       ]},
       { id: "rate", icon: "📝", title: "Chấm thuyết trình cho bạn", body: [
         ["ol", [
@@ -3886,6 +3896,8 @@ const GUIDE = {
           "Bạn ấy trình bày xong, phiếu <b>tự mở</b> (không cần tải lại trang). Chọn mức điểm cho từng tiêu chí, viết góp ý, bấm <b>Gửi</b>.",
           "Gửi xong, bạn xem được <b>điểm cả bàn</b> dành cho bạn ấy chạy trực tiếp."
         ]],
+        ["img", "guide/st-locked.webp", "Bạn ấy đang trình bày: phiếu khoá, hãy lắng nghe.", "phone"],
+        ["img", "guide/st-after.webp", "Trình bày xong: phiếu mở, chọn mức điểm từng tiêu chí rồi bấm Gửi điểm.", "phone"],
         ["tip", "Góp ý <b>ẩn danh</b>: người trình bày không biết ai viết. Hãy góp ý cụ thể, lịch sự. Gửi lại trong cùng lượt sẽ <b>ghi đè</b> phiếu cũ."]
       ]},
       { id: "pres", icon: "🎤", title: "Khi đến lượt bạn trình bày", body: [
@@ -3893,7 +3905,8 @@ const GUIDE = {
           "Màn hình báo <b>“Bạn trình bày ở bàn N…”</b>: mang máy sang bàn đó. Lượt này bạn không chấm.",
           "Trình bày xong, các bạn ở bàn chấm. <b>Điểm của bạn hiện trực tiếp</b> trên điện thoại: điểm trung bình, từng tiêu chí và góp ý ẩn danh.",
           "Hết lượt, quay về bàn của nhóm mình."
-        ]]
+        ]],
+        ["img", "guide/st-presenter.webp", "Màn hình của người trình bày: điểm trung bình, từng tiêu chí và góp ý chạy trực tiếp.", "phone"]
       ]},
       { id: "score", icon: "📊", title: "Xem điểm thuyết trình và chuyên cần", body: [
         ["h", "Điểm thuyết trình cá nhân"],
@@ -3917,6 +3930,7 @@ const GUIDE = {
     chapters: [
       { id: "home", icon: "🏠", title: "Trang chủ", body: [
         ["p", "<b>Không gian lớp học</b> gồm: ô <b>chọn lớp</b> ở giữa, thẻ <b>Điểm danh</b>, thẻ <b>Thuyết trình</b> và thanh <b>Lớp &amp; cài đặt</b>. Nút <b>⌂ Trang chủ</b> ở các màn khác đưa thầy cô về đây."],
+        ["img", "guide/gv-home.webp", "Trang chủ giảng viên: chọn lớp ở giữa, rồi mở Điểm danh hoặc Thuyết trình.", "wide"],
         ["tip", "Lớp có thứ và giờ học thì app <b>tự chọn lớp đang trong giờ</b> (từ 30 phút trước giờ vào đến giờ tan). Thầy cô tự chọn lớp khác thì app không tự đổi lại trong 2 giờ."]
       ]},
       { id: "cls", icon: "🏫", title: "Tạo lớp và lịch học", body: [
@@ -3926,6 +3940,7 @@ const GUIDE = {
           "Điền <b>giờ vào lớp</b>, <b>giờ tan lớp</b> và tick <b>thứ học</b>. Giờ vào dùng để tính đi muộn.",
           "Bấm <b>Lưu lớp</b>. Hết học kỳ, tick <b>Lưu trữ</b> để ẩn lớp."
         ]],
+        ["img", "guide/gv-classes.webp", "Lớp &amp; cài đặt: bảng lớp học và khung Tạo lớp mới (giờ vào, giờ tan, thứ học).", "wide"],
         ["tip", "Một lớp sinh viên học <b>hai môn</b> với thầy cô: tạo <b>hai lớp</b> trong app, mỗi lớp lịch riêng, nhập cùng danh sách SV. SV đăng ký một lần là vào cả hai."]
       ]},
       { id: "roster", icon: "👥", title: "Danh sách sinh viên", body: [
@@ -3934,6 +3949,8 @@ const GUIDE = {
           "Dán từ Excel 3 cột: <b>MSSV</b>, <b>Họ tên</b>, <b>Nhóm</b> (để trống nhóm thì SV tự chọn khi đăng ký).",
           "Bấm <b>Thêm vào danh sách lớp</b>. Dán lại MSSV cũ sẽ cập nhật tên/nhóm."
         ]],
+        ["img", "guide/gv-roster.webp", "Dán danh sách từ Excel; bảng bên dưới cho biết ai đã kích hoạt tài khoản.", "wide"],
+        ["tip", "Nhập nhầm cả lớp? Bấm <b>Xoá toàn bộ danh sách</b> rồi dán lại. Tài khoản, điểm danh và điểm đã chấm của SV vẫn giữ."],
         ["p", "SV đăng ký chỉ bằng <b>MSSV</b>: họ tên lấy theo danh sách, không cần mã lớp. MSSV không có trong danh sách sẽ không đăng ký được. Cột <b>Tài khoản</b> cho biết ai <b>đã kích hoạt</b>, ai <b>chưa đăng ký</b>."],
         ["tip", "SV quên mật khẩu: bấm <b>Đặt lại mật khẩu</b>, mật khẩu tạm là MSSV. Lớp không nhập danh sách: gửi <b>mã lớp</b> để SV tự đăng ký."]
       ]},
@@ -3944,12 +3961,16 @@ const GUIDE = {
           "<b>Mở điểm danh</b> → cho phép dùng camera.",
           "Chọn kiểu: <b>Đầu giờ · tính muộn</b> (theo giờ vào lớp) hoặc <b>Điểm danh · có mặt</b>.",
           "Đưa mã QR trên điện thoại SV vào khung. Tên hiện ngay, có tiếng bíp khi ghi xong.",
-          "SV không có điện thoại: nhập MSSV → <b>Ghi có mặt</b>.",
+          "SV không có điện thoại: gõ <b>tên</b> (không dấu cũng được) hoặc <b>MSSV</b> → chạm vào đúng tên trong danh sách hiện ra.",
           "Cuối buổi: <b>Xong – chốt buổi</b> → ai chưa quét tính vắng."
         ]],
+        ["img", "guide/gv-scan.webp", "Điện thoại: quét xong, tên SV hiện ngay trên khung camera.", "phone"],
+        ["img", "guide/gv-scan-pick.webp", "SV không có điện thoại: gõ vài chữ của tên, chạm để ghi có mặt.", "phone"],
         ["h", "Máy tính (màn chiếu)"],
         ["p", "<b>Mở điểm danh</b> → <b>Toàn màn hình</b>. Màn chiếu hiện người vừa điểm danh, tiến độ và cả lớp; <b>tự theo lớp và kiểu</b> đang quét trên điện thoại."],
-        ["tip", "<b>Công cụ giảng viên</b> (cuối màn chiếu): bấm tên SV để sửa tay (có mặt, muộn, vắng, có phép), xem ngày khác, xuất CSV, tổng hợp học kỳ. Google Sheet có tab <b>“ĐD – tên lớp”</b> tự cập nhật khi chốt buổi."]
+        ["img", "guide/gv-att.webp", "Máy tính: màn chiếu cho cả lớp thấy ai vừa điểm danh và tiến độ.", "wide"],
+        ["img", "guide/gv-att-menu.webp", "Bấm vào tên SV để chọn: present, Off, late10, late20, late&gt;20, Off (SR).", "mid"],
+        ["tip", "Bấm <b>tên SV</b> trên màn chiếu để sửa tay. Mã trong file CSV: có mặt = <b>để trống</b>, vắng = <b>off</b>, đi muộn = <b>late10 / late20 / late&gt;20</b>, có phép = <b>Off (SR)</b>. <b>Công cụ giảng viên</b> (cuối màn chiếu): xem ngày khác, xuất CSV, tổng hợp học kỳ. Google Sheet có tab <b>“ĐD – tên lớp”</b> tự cập nhật khi chốt buổi."]
       ]},
       { id: "pset", icon: "🧩", title: "Thuyết trình: tạo buổi", body: [
         ["ol", [
@@ -3958,6 +3979,8 @@ const GUIDE = {
           "Nhập tên buổi, chủ đề, số lượt, thời gian <b>trình bày</b> và <b>hỏi đáp &amp; chấm</b>, chọn rubric.",
           "Bấm <b>Bốc thăm &amp; tạo buổi</b>. Xem bảng ai đi đâu ở từng lượt; chưa ưng thì <b>Bốc thăm lại</b>."
         ]],
+        ["img", "guide/gv-setup.webp", "Tab Buổi học: chọn kiểu Jigsaw hoặc Hai dãy A – B, nhập chủ đề và thời gian.", "wide"],
+        ["img", "guide/gv-plan.webp", "Sau khi bốc thăm: bảng ai đi bàn nào ở từng lượt.", "wide"],
         ["tip", "App lấy danh sách SV đã đăng ký theo nhóm, tự lưu lên Google Sheet. Sửa chủ đề, rubric, thời gian sau đó cũng tự lưu."]
       ]},
       { id: "prun", icon: "⏱️", title: "Thuyết trình: điều khiển trên lớp", body: [
@@ -3966,9 +3989,12 @@ const GUIDE = {
           "Bấm <b>Bắt đầu</b>: đồng hồ trình bày chạy, phiếu chấm của SV <b>khoá</b>.",
           "Hết giờ trình bày (hoặc bấm <b>Mở chấm</b> khi SV nói xong sớm): phiếu mở, <b>bảng điểm chạy trực tiếp</b> trên màn chiếu.",
           "Bấm <b>Lượt tiếp ▶</b> cho lượt sau. Dùng <b>−1 / +1 phút</b>, <b>Đặt lại giờ</b> khi cần."
-        ]]
+        ]],
+        ["img", "guide/gv-run.webp", "Đang trình bày: đồng hồ chạy, mã QR để SV vào trang chấm.", "wide"],
+        ["img", "guide/gv-live.webp", "Mở chấm: điểm từng người trình bày cập nhật trực tiếp.", "wide"]
       ]},
       { id: "pres", icon: "📈", title: "Kết quả và tổng kết", body: [
+        ["img", "guide/gv-results.webp", "Tab Kết quả: điểm từng SV trong buổi, chấm thêm và xuất CSV.", "wide"],
         ["p", "Tab <b>Kết quả</b>: điểm từng buổi, <b>GV chấm thêm</b>, <b>Xuất CSV</b>, tổng kết học kỳ. Trong Google Sheet: menu <b>Jigsaw</b> → cập nhật bảng tổng hợp điểm và bảng điểm danh của mọi lớp."]
       ]},
       { id: "faq", icon: "🛠️", title: "Mẹo và sự cố", body: [
@@ -3989,6 +4015,10 @@ function renderGuideBlock(b) {
   if (b[0] === "h") return el("h4", { class: "gd-h" }, b[1]);
   if (b[0] === "tip") return html("div", "gd-tip", b[1]);
   if (b[0] === "ol") { const ol = el("ol", { class: "gd-steps" }); b[1].forEach(x => ol.append(html("li", "", x))); return ol; }
+  if (b[0] === "img") {   // ["img", src, chú thích, "phone" | "wide" | "mid"] – chạm để xem ảnh lớn
+    const im = el("img", { src: b[1], alt: b[2].replace(/<[^>]+>/g, ""), loading: "lazy", decoding: "async" });
+    return el("figure", { class: "gd-fig " + (b[3] || "wide") }, el("a", { href: b[1], target: "_blank", rel: "noopener" }, im), html("figcaption", "", b[2]));
+  }
   if (b[0] === "qa") { const d = el("details", { class: "gd-qa" }, el("summary", {}, b[1])); d.append(html("p", "", b[2])); return d; }
   return null;
 }
@@ -4002,7 +4032,17 @@ function openGuide(chapterId) {
     toc.append(el("a", { href: "#", "data-ch": c.id, onclick: e => { e.preventDefault(); showChapter(c.id); } }, el("span", { "aria-hidden": "true" }, c.icon), " ", c.title));
     const sec = el("section", { class: "gd-ch", id: "gd-" + c.id, "aria-labelledby": "gdh-" + c.id },
       el("h3", { id: "gdh-" + c.id }, el("span", { class: "gd-num" }, i + 1), " ", c.title));
-    c.body.forEach(b => { const n = renderGuideBlock(b); if (n) sec.append(n); });
+    c.body.forEach(b => {
+      const n = renderGuideBlock(b); if (!n) return;
+      // Hai ảnh điện thoại liền nhau: đặt cạnh nhau cho đỡ dài
+      const last = sec.lastElementChild, ph = x => x && x.classList.contains("gd-fig") && x.classList.contains("phone");
+      if (ph(n) && last && (last.classList.contains("gd-figrow") || ph(last))) {
+        const row = last.classList.contains("gd-figrow") ? last : el("div", { class: "gd-figrow" });
+        if (row !== last) { last.replaceWith(row); row.append(last); }
+        row.append(n); return;
+      }
+      sec.append(n);
+    });
     body.append(sec);
   });
   box.hidden = false; document.body.classList.add("guide-open");
